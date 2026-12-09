@@ -1,8 +1,9 @@
+
 import streamlit as st
 import plotly.express as px
 import pandas as pd
-from pathlib import Path
 
+from src.steamgriddb import get_game_cover
 from dashboard.layout import show_page_header
 from src.sorting_sales import quick_sort_sales
 
@@ -19,7 +20,7 @@ MUTED = "#94A3B8"
 
 
 def _apply_overview_style():
-    """Style khusus komponen Overview; mengikuti palet di dashboard/layout.py."""
+    """Style khusus komponen Overview."""
     st.markdown(
         """
         <style>
@@ -70,7 +71,7 @@ def _apply_overview_style():
 
 
 def _style_chart(fig, height=420):
-    """Terapkan styling Plotly yang konsisten pada semua grafik."""
+    """Terapkan styling Plotly."""
     fig.update_layout(
         template="plotly_dark",
         height=height,
@@ -100,16 +101,22 @@ def show_overview(df):
     # DATA PREPARATION
     # =========================
     total_games = len(df)
-    total_sales = pd.to_numeric(df["Global_Sales"], errors="coerce").sum()
+    total_sales = pd.to_numeric(
+        df["Global_Sales"], errors="coerce"
+    ).sum()
     total_genres = df["Genre"].nunique()
 
     # =========================
     # KEY METRICS
     # =========================
-    st.markdown('<div class="pv-section-kicker">DATABASE SNAPSHOT</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="pv-section-kicker">DATABASE SNAPSHOT</div>',
+        unsafe_allow_html=True
+    )
     st.subheader("At a glance")
 
     metric_columns = st.columns(3, gap="medium")
+
     metrics = [
         ("🕹️", "TOTAL GAME RECORDS", f"{total_games:,}"),
         ("🌐", "GLOBAL SALES", f"{total_sales:,.2f} M"),
@@ -135,9 +142,14 @@ def show_overview(df):
     # TOP 10 BEST-SELLING GAMES
     # Uses Orang 2's manual Quick Sort
     # =========================
-    st.markdown('<div class="pv-section-kicker">BEST SELLERS</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="pv-section-kicker">BEST SELLERS</div>',
+        unsafe_allow_html=True
+    )
     st.subheader("Top 10 best-selling games")
-    st.caption("Game dengan Global Sales tertinggi di seluruh dataset.")
+    st.caption(
+        "Game dengan Global Sales tertinggi di seluruh dataset."
+    )
 
     top_games = quick_sort_sales(df).head(10).copy()
 
@@ -152,8 +164,13 @@ def show_overview(df):
             "Global_Sales": "Global sales (million)",
             "Name": "Game title",
         },
-        hover_data={"Platform": True, "Year": True, "Global_Sales": ":.2f"},
+        hover_data={
+            "Platform": True,
+            "Year": True,
+            "Global_Sales": ":.2f"
+        },
     )
+
     fig_top.update_traces(
         marker_line_width=0,
         texttemplate="%{x:.2f} M",
@@ -166,6 +183,7 @@ def show_overview(df):
             "<extra></extra>"
         ),
     )
+
     fig_top.update_layout(
         yaxis=dict(
             categoryorder="total ascending",
@@ -181,6 +199,7 @@ def show_overview(df):
         ),
         margin=dict(l=12, r=70, t=18, b=42),
     )
+
     st.plotly_chart(fig_top, use_container_width=True)
 
     st.write("")
@@ -188,10 +207,17 @@ def show_overview(df):
     # =========================
     # GENRE + REGION ANALYSIS
     # =========================
-    genre_column, region_column = st.columns([1.25, 1], gap="large")
+    genre_column, region_column = st.columns(
+        [1.25, 1],
+        gap="large"
+    )
 
+    # GENRE SALES
     with genre_column:
-        st.markdown('<div class="pv-section-kicker">GENRE BREAKDOWN</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="pv-section-kicker">GENRE BREAKDOWN</div>',
+            unsafe_allow_html=True
+        )
         st.subheader("Sales by genre")
         st.caption("Total Global Sales untuk setiap genre.")
 
@@ -199,7 +225,8 @@ def show_overview(df):
             df.groupby("Genre", as_index=False)["Global_Sales"]
             .sum()
         )
-        # Tetap memakai Quick Sort manual milik anggota tim.
+
+        # Menggunakan Quick Sort manual anggota tim
         genre_sales = quick_sort_sales(genre_sales)
 
         fig_genre = px.bar(
@@ -209,17 +236,26 @@ def show_overview(df):
             orientation="h",
             color="Global_Sales",
             color_continuous_scale=[BLUE, PINK],
-            labels={"Global_Sales": "Sales (million)", "Genre": "Genre"},
+            labels={
+                "Global_Sales": "Sales (million)",
+                "Genre": "Genre"
+            },
             text="Global_Sales",
         )
+
         fig_genre.update_traces(
             marker_line_width=0,
             texttemplate="%{x:.1f} M",
             textposition="outside",
             textfont=dict(color=TEXT, size=10),
             cliponaxis=False,
-            hovertemplate="<b>%{y}</b><br>Sales: %{x:.2f} million<extra></extra>",
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                "Sales: %{x:.2f} million"
+                "<extra></extra>"
+            ),
         )
+
         fig_genre.update_layout(
             yaxis=dict(
                 title="",
@@ -236,16 +272,29 @@ def show_overview(df):
             margin=dict(l=8, r=55, t=18, b=40),
             height=430,
         )
-        st.plotly_chart(fig_genre, use_container_width=True)
 
+        st.plotly_chart(
+            fig_genre,
+            use_container_width=True
+        )
+
+    # REGIONAL SALES
     with region_column:
-        st.markdown('<div class="pv-section-kicker">REGIONAL PERFORMANCE</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="pv-section-kicker">REGIONAL PERFORMANCE</div>',
+            unsafe_allow_html=True
+        )
         st.subheader("Sales by region")
         st.caption("Kontribusi penjualan dari setiap wilayah.")
 
         region_sales = pd.DataFrame(
             {
-                "Region": ["North America", "Europe", "Japan", "Other"],
+                "Region": [
+                    "North America",
+                    "Europe",
+                    "Japan",
+                    "Other"
+                ],
                 "Sales": [
                     df["NA_Sales"].sum(),
                     df["EU_Sales"].sum(),
@@ -268,13 +317,20 @@ def show_overview(df):
                 "Other": "#818CF8",
             },
         )
+
         fig_region.update_traces(
             textposition="inside",
             textinfo="percent",
             insidetextfont=dict(color=TEXT, size=11),
             marker=dict(line=dict(color=BG, width=3)),
-            hovertemplate="<b>%{label}</b><br>Sales: %{value:.2f} million<br>Share: %{percent}<extra></extra>",
+            hovertemplate=(
+                "<b>%{label}</b><br>"
+                "Sales: %{value:.2f} million<br>"
+                "Share: %{percent}"
+                "<extra></extra>"
+            ),
         )
+
         fig_region.update_layout(
             showlegend=True,
             legend=dict(
@@ -288,79 +344,64 @@ def show_overview(df):
             margin=dict(l=8, r=8, t=18, b=55),
             height=430,
         )
-        st.plotly_chart(fig_region, use_container_width=True)
+
+        st.plotly_chart(
+            fig_region,
+            use_container_width=True
+        )
 
     # =========================
     # GAME COLLECTION
-    # Display game covers from local assets
+    # SteamGridDB API
     # =========================
     st.write("")
+
     st.markdown(
         '<div class="pv-section-kicker">FROM THE ARCHIVE</div>',
         unsafe_allow_html=True
     )
+
     st.subheader("Game collection")
     st.caption(
         "Explore game covers from the PIXELVAULT archive."
     )
 
-    # Lokasi folder cover
-    project_root = Path(__file__).resolve().parent.parent
-    cover_folder = project_root / "assets" / "game_covers"
+    # Ambil 12 game terlaris dengan judul unik
+    collection_games = (
+        quick_sort_sales(df)
+        .drop_duplicates(subset=["Name"])
+        .head(12)
+    )
 
-    if cover_folder.exists():
+    # Empat kolom tampilan
+    collection_columns = st.columns(4, gap="medium")
 
-        # Ambil 12 game terlaris dengan nama unik
-        top_games = quick_sort_sales(df)
-        top_games = top_games.drop_duplicates(subset=["Name"]).head(12)
+    with st.spinner("Loading game covers from SteamGridDB..."):
 
-        # Ambil semua file gambar di folder cover
-        image_extensions = {".png", ".jpg", ".jpeg", ".webp"}
-        cover_files = [
-           file for file in cover_folder.iterdir()
-            if file.is_file() and file.suffix.lower() in image_extensions    
-        ]
-        st.write("Jumlah cover ditemukan:", len(cover_files))
-        st.write("Nama file cover:", [file.name for file in cover_files])
+        for index, (_, game) in enumerate(
+            collection_games.iterrows()
+        ):
 
-        # Tampilkan cover dalam 4 kolom
-        collection_columns = st.columns(4, gap="medium")
-
-        displayed_count = 0
-
-        for _, game in top_games.iterrows():
             game_name = str(game["Name"])
 
-            # Cari cover yang nama filenya diawali nama game
-            matching_covers = [
-                file for file in cover_files
-                if file.stem.lower().startswith(game_name.lower())
-            ]
+            # Cari cover melalui SteamGridDB API
+            cover_url = get_game_cover(game_name)
 
-            if matching_covers:
-                cover_file = matching_covers[0]
+            column = collection_columns[index % 4]
 
-                column = collection_columns[displayed_count % 4]
+            with column:
 
-                with column:
+                if cover_url:
                     st.image(
-                        str(cover_file),
+                        cover_url,
                         use_container_width=True
                     )
+                else:
+                    st.info("Cover unavailable")
 
-                    st.markdown(f"**{game_name}**")
-                    st.caption(
-                        f"{game['Platform']} · "
-                        f"{game['Global_Sales']} million sales"
-                    )
+                st.markdown(f"**{game_name}**")
 
-                displayed_count += 1
-
-        if displayed_count == 0:
-            st.info(
-                "Belum ada cover yang cocok dengan game di dataset. "
-                "Periksa nama file di assets/game_covers."
-            )
-
-    else:
-        st.warning("Folder assets/game_covers tidak ditemukan.")
+                st.caption(
+                    f"{game['Platform']} · "
+                    f"{game['Global_Sales']} million sales"
+                )
