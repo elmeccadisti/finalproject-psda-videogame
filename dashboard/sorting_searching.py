@@ -2,6 +2,8 @@
 import streamlit as st
 
 from dashboard.layout import show_page_header
+from src.sorting_sales import benchmark_quick_sort_sales
+from src.sorting_year import benchmark_merge_sort_year
 
 
 def show_sorting_searching(df):
@@ -20,6 +22,15 @@ def show_sorting_searching(df):
 
     if "search_status" not in st.session_state:
         st.session_state["search_status"] = ""
+
+    if "sort_result" not in st.session_state:
+        st.session_state["sort_result"] = df.copy()
+
+    if "sort_execution_time" not in st.session_state:
+        st.session_state["sort_execution_time"] = None
+
+    if "sort_algorithm" not in st.session_state:
+        st.session_state["sort_algorithm"] = "Data asli"
 
     # PANEL SORTING DAN SEARCHING
     col_sort, col_search = st.columns(2, gap="large")
@@ -51,22 +62,79 @@ def show_sorting_searching(df):
 
         if sort_submit:
 
-            if sort_option == "Data asli":
+            try:
+                if sort_option == "Data asli":
+
+                    st.session_state["sort_result"] = df.copy()
+                    st.session_state["sort_execution_time"] = None
+                    st.session_state["sort_algorithm"] = "Data asli"
+                    st.session_state["sort_status"] = (
+                        "Menampilkan data dalam urutan asli dataset."
+                    )
+
+                elif sort_option == "Penjualan tertinggi":
+
+                    result, execution_time = benchmark_quick_sort_sales(df)
+
+                    st.session_state["sort_result"] = result
+                    st.session_state["sort_execution_time"] = execution_time
+                    st.session_state["sort_algorithm"] = "Quick Sort"
+                    st.session_state["sort_status"] = (
+                        "Berhasil mengurutkan data berdasarkan "
+                        "Global Sales dari tertinggi ke terendah."
+                    )
+
+                elif sort_option == "Tahun rilis":
+
+                    result, execution_time = benchmark_merge_sort_year(df)
+
+                    st.session_state["sort_result"] = result
+                    st.session_state["sort_execution_time"] = execution_time
+                    st.session_state["sort_algorithm"] = "Merge Sort"
+                    st.session_state["sort_status"] = (
+                        "Berhasil mengurutkan data berdasarkan "
+                        "tahun rilis secara ascending. Tahun kosong "
+                        "ditempatkan di bagian akhir."
+                    )
+
+                elif sort_option == "Nama game A-Z":
+
+                    st.session_state["sort_result"] = df.copy()
+                    st.session_state["sort_execution_time"] = None
+                    st.session_state["sort_algorithm"] = "Belum terhubung"
+                    st.session_state["sort_status"] = (
+                        "Fitur Merge Sort berdasarkan nama game "
+                        "akan dihubungkan setelah kode Orang 3 tersedia."
+                    )
+
+                # Kembali ke halaman pertama setelah sorting
+                st.session_state["dataset_page"] = 1
+
+            except Exception as e:
 
                 st.session_state["sort_status"] = (
-                    "Menampilkan data dalam urutan asli dataset."
-                )
-
-            else:
-
-                st.session_state["sort_status"] = (
-                    f"Metode '{sort_option}' dipilih. "
-                    "Algoritma akan dihubungkan setelah fungsi "
-                    "anggota tim tersedia."
+                    f"Terjadi kesalahan saat sorting: {e}"
                 )
 
         if st.session_state["sort_status"]:
             st.info(st.session_state["sort_status"])
+
+        # INFORMASI HASIL SORTING
+        if st.session_state["sort_execution_time"] is not None:
+
+            metric_col1, metric_col2 = st.columns(2)
+
+            with metric_col1:
+                st.metric(
+                    "Algoritma",
+                    st.session_state["sort_algorithm"]
+                )
+
+            with metric_col2:
+                st.metric(
+                    "Waktu Eksekusi",
+                    f"{st.session_state['sort_execution_time']:.6f} detik"
+                )
 
     # ==============================
     # PANEL SEARCHING
@@ -118,7 +186,7 @@ def show_sorting_searching(df):
                 st.session_state["search_status"] = (
                     f"Rank {search_value} dipilih. "
                     "Binary Search akan dihubungkan setelah "
-                    "fungsi anggota tim tersedia."
+                    "fungsi Orang 4 tersedia."
                 )
 
             elif not search_value.strip():
@@ -145,8 +213,11 @@ def show_sorting_searching(df):
     # ==============================
     st.subheader("📋 Dataset Explorer")
 
+    # Menggunakan hasil sorting jika tersedia
+    display_df = st.session_state["sort_result"]
+
     st.write(
-        f"Total data: **{len(df):,} game records**"
+        f"Total data: **{len(display_df):,} game records**"
     )
 
     col1, col2 = st.columns([1, 1])
@@ -162,7 +233,7 @@ def show_sorting_searching(df):
 
     total_pages = max(
         1,
-        (len(df) + page_size - 1) // page_size
+        (len(display_df) + page_size - 1) // page_size
     )
 
     # Memastikan nomor halaman tetap valid
@@ -186,13 +257,13 @@ def show_sorting_searching(df):
 
     # Menghitung batas data yang ditampilkan
     start = (page - 1) * page_size
-    end = min(start + page_size, len(df))
+    end = min(start + page_size, len(display_df))
 
-    page_data = df.iloc[start:end]
+    page_data = display_df.iloc[start:end]
 
     st.caption(
         f"Menampilkan data {start + 1:,}–"
-        f"{end:,} dari {len(df):,} data"
+        f"{end:,} dari {len(display_df):,} data"
     )
 
     st.dataframe(
