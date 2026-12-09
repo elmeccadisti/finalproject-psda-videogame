@@ -1,10 +1,7 @@
 
 import streamlit as st
 
-# Import Data Loader dari Orang 1
 from src.data_loader import load_data
-
-# Import halaman dashboard
 from dashboard.layout import apply_retro_style
 from dashboard.overview import show_overview
 from dashboard.sorting_searching import show_sorting_searching
@@ -16,19 +13,15 @@ from dashboard.sorting_searching import show_sorting_searching
 st.set_page_config(
     page_title="PixelVault | Video Game Sales",
     page_icon="🎮",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
-
-# =====================================
-# RETRO STYLE
-# =====================================
 apply_retro_style()
 
 
 # =====================================
 # LOAD DATASET
-# Menggunakan fungsi milik Orang 1
 # =====================================
 @st.cache_data
 def get_dataset():
@@ -46,43 +39,49 @@ except FileNotFoundError:
     st.stop()
 
 except Exception as e:
-    st.error(f"Terjadi kesalahan saat memuat dataset: {e}")
+    st.error(f"Dataset gagal dimuat: {e}")
     st.stop()
 
 
 # =====================================
-# INFORMASI DATASET
+# DEFINISI HALAMAN
 # =====================================
-st.sidebar.markdown("---")
-st.sidebar.caption("PIXELVAULT DATA CENTER")
-st.sidebar.metric("Total Game Records", f"{len(df):,}")
-st.sidebar.markdown("---")
-
-
-# =====================================
-# NAVIGATION
-# =====================================
-page = st.sidebar.radio(
-    "🎮 NAVIGATION",
-    ["Overview", "Sorting & Searching"]
-)
-
-
-# =====================================
-# MENAMPILKAN HALAMAN
-# =====================================
-if page == "Overview":
-
+def overview_page():
     show_overview(df)
 
-elif page == "Sorting & Searching":
 
+def sorting_searching_page():
     show_sorting_searching(df)
 
-st.subheader("🎮 Test Game Cover")
 
-st.image(
-    "assets/game_covers/Wii Sports [Nintendo Wii] - box art 760x1080 - box scan, Australia.png",
-    caption="Wii Sports",
-    width=200
+# =====================================
+# NAVIGASI HORIZONTAL
+# =====================================
+pages = [
+    st.Page(
+        overview_page,
+        title="Overview",
+        icon=":material/dashboard:",
+        url_path="overview",
+        default=True,
+    ),
+    st.Page(
+        sorting_searching_page,
+        title="Sorting & Searching",
+        icon=":material/manage_search:",
+        url_path="sorting-searching",
+    ),
+]
+
+nav = st.navigation(pages, position="top")
+nav.run()
+
+
+# =====================================
+# FOOTER
+# =====================================
+st.divider()
+st.caption(
+    f"PIXELVAULT | {len(df):,} game records "
+    "from Video Game Sales Dataset."
 )
