@@ -3,12 +3,14 @@ import streamlit as st
 import plotly.express as px
 import pandas as pd
 
-from src.steamgriddb import get_game_cover
 from dashboard.layout import show_page_header
+from dashboard.game_collection import show_top_100_collection
 from src.sorting_sales import quick_sort_sales
 
 
-# Palet visual PIXELVAULT
+# =====================================
+# PIXELVAULT COLOR PALETTE
+# =====================================
 BG = "#111827"
 CARD = "#1E293B"
 BORDER = "#334155"
@@ -19,8 +21,11 @@ TEXT = "#F1F5F9"
 MUTED = "#94A3B8"
 
 
+# =====================================
+# OVERVIEW STYLE
+# =====================================
 def _apply_overview_style():
-    """Style khusus komponen Overview."""
+
     st.markdown(
         """
         <style>
@@ -32,6 +37,7 @@ def _apply_overview_style():
             padding: 20px 20px 18px 20px;
             min-height: 132px;
         }
+
         .pv-stat-label {
             color: #94A3B8;
             font-size: 12px;
@@ -39,6 +45,7 @@ def _apply_overview_style():
             letter-spacing: 1.3px;
             margin-bottom: 12px;
         }
+
         .pv-stat-value {
             color: #F1F5F9;
             font-size: clamp(23px, 2.2vw, 31px);
@@ -46,10 +53,12 @@ def _apply_overview_style():
             line-height: 1.2;
             overflow-wrap: anywhere;
         }
+
         .pv-stat-icon {
             font-size: 20px;
             margin-bottom: 9px;
         }
+
         .pv-section-kicker {
             color: #38BDF8;
             font-family: monospace;
@@ -58,6 +67,7 @@ def _apply_overview_style():
             letter-spacing: 2px;
             margin-bottom: 4px;
         }
+
         .pv-chart-panel {
             background: #1E293B;
             border: 1px solid #334155;
@@ -70,26 +80,46 @@ def _apply_overview_style():
     )
 
 
+# =====================================
+# CHART STYLE
+# =====================================
 def _style_chart(fig, height=420):
-    """Terapkan styling Plotly."""
+
     fig.update_layout(
         template="plotly_dark",
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Arial, sans-serif", color=TEXT, size=12),
-        margin=dict(l=18, r=24, t=24, b=42),
+        font=dict(
+            family="Arial, sans-serif",
+            color=TEXT,
+            size=12
+        ),
+        margin=dict(
+            l=18,
+            r=24,
+            t=24,
+            b=42
+        ),
         coloraxis_showscale=False,
         hoverlabel=dict(
             bgcolor=CARD,
             bordercolor=BORDER,
-            font=dict(color=TEXT, family="Arial, sans-serif"),
+            font=dict(
+                color=TEXT,
+                family="Arial, sans-serif"
+            ),
         ),
     )
+
     return fig
 
 
+# =====================================
+# OVERVIEW PAGE
+# =====================================
 def show_overview(df):
+
     _apply_overview_style()
 
     show_page_header(
@@ -97,22 +127,26 @@ def show_overview(df):
         "Video game sales archive · Explore the history of gaming sales.",
     )
 
-    # =========================
+    # =====================================
     # DATA PREPARATION
-    # =========================
+    # =====================================
     total_games = len(df)
+
     total_sales = pd.to_numeric(
-        df["Global_Sales"], errors="coerce"
+        df["Global_Sales"],
+        errors="coerce"
     ).sum()
+
     total_genres = df["Genre"].nunique()
 
-    # =========================
+    # =====================================
     # KEY METRICS
-    # =========================
+    # =====================================
     st.markdown(
         '<div class="pv-section-kicker">DATABASE SNAPSHOT</div>',
         unsafe_allow_html=True
     )
+
     st.subheader("At a glance")
 
     metric_columns = st.columns(3, gap="medium")
@@ -123,8 +157,13 @@ def show_overview(df):
         ("🎯", "GAME GENRES", f"{total_genres:,}"),
     ]
 
-    for column, (icon, label, value) in zip(metric_columns, metrics):
+    for column, (icon, label, value) in zip(
+        metric_columns,
+        metrics
+    ):
+
         with column:
+
             st.markdown(
                 f"""
                 <div class="pv-stat-card">
@@ -138,15 +177,17 @@ def show_overview(df):
 
     st.write("")
 
-    # =========================
+    # =====================================
     # TOP 10 BEST-SELLING GAMES
-    # Uses Orang 2's manual Quick Sort
-    # =========================
+    # QUICK SORT FROM ORANG 2
+    # =====================================
     st.markdown(
         '<div class="pv-section-kicker">BEST SELLERS</div>',
         unsafe_allow_html=True
     )
+
     st.subheader("Top 10 best-selling games")
+
     st.caption(
         "Game dengan Global Sales tertinggi di seluruh dataset."
     )
@@ -197,36 +238,50 @@ def show_overview(df):
             gridcolor="#293548",
             zeroline=False,
         ),
-        margin=dict(l=12, r=70, t=18, b=42),
+        margin=dict(
+            l=12,
+            r=70,
+            t=18,
+            b=42
+        ),
     )
 
-    st.plotly_chart(fig_top, use_container_width=True)
+    st.plotly_chart(
+        fig_top,
+        use_container_width=True
+    )
 
     st.write("")
 
-    # =========================
+    # =====================================
     # GENRE + REGION ANALYSIS
-    # =========================
+    # =====================================
     genre_column, region_column = st.columns(
         [1.25, 1],
         gap="large"
     )
 
+    # =====================================
     # GENRE SALES
+    # =====================================
     with genre_column:
+
         st.markdown(
             '<div class="pv-section-kicker">GENRE BREAKDOWN</div>',
             unsafe_allow_html=True
         )
+
         st.subheader("Sales by genre")
-        st.caption("Total Global Sales untuk setiap genre.")
+
+        st.caption(
+            "Total Global Sales untuk setiap genre."
+        )
 
         genre_sales = (
             df.groupby("Genre", as_index=False)["Global_Sales"]
             .sum()
         )
 
-        # Menggunakan Quick Sort manual anggota tim
         genre_sales = quick_sort_sales(genre_sales)
 
         fig_genre = px.bar(
@@ -269,7 +324,12 @@ def show_overview(df):
                 gridcolor="#293548",
                 zeroline=False,
             ),
-            margin=dict(l=8, r=55, t=18, b=40),
+            margin=dict(
+                l=8,
+                r=55,
+                t=18,
+                b=40
+            ),
             height=430,
         )
 
@@ -278,14 +338,21 @@ def show_overview(df):
             use_container_width=True
         )
 
+    # =====================================
     # REGIONAL SALES
+    # =====================================
     with region_column:
+
         st.markdown(
             '<div class="pv-section-kicker">REGIONAL PERFORMANCE</div>',
             unsafe_allow_html=True
         )
+
         st.subheader("Sales by region")
-        st.caption("Kontribusi penjualan dari setiap wilayah.")
+
+        st.caption(
+            "Kontribusi penjualan dari setiap wilayah."
+        )
 
         region_sales = pd.DataFrame(
             {
@@ -322,7 +389,9 @@ def show_overview(df):
             textposition="inside",
             textinfo="percent",
             insidetextfont=dict(color=TEXT, size=11),
-            marker=dict(line=dict(color=BG, width=3)),
+            marker=dict(
+                line=dict(color=BG, width=3)
+            ),
             hovertemplate=(
                 "<b>%{label}</b><br>"
                 "Sales: %{value:.2f} million<br>"
@@ -341,7 +410,12 @@ def show_overview(df):
                 x=0.5,
                 font=dict(color=MUTED, size=10),
             ),
-            margin=dict(l=8, r=8, t=18, b=55),
+            margin=dict(
+                l=8,
+                r=8,
+                t=18,
+                b=55
+            ),
             height=430,
         )
 
@@ -350,58 +424,10 @@ def show_overview(df):
             use_container_width=True
         )
 
-    # =========================
-    # GAME COLLECTION
-    # SteamGridDB API
-    # =========================
+    # =====================================
+    # TOP 100 GAME COLLECTION
+    # QUICK SORT FROM ORANG 2
+    # =====================================
     st.write("")
 
-    st.markdown(
-        '<div class="pv-section-kicker">FROM THE ARCHIVE</div>',
-        unsafe_allow_html=True
-    )
-
-    st.subheader("Game collection")
-    st.caption(
-        "Explore game covers from the PIXELVAULT archive."
-    )
-
-    # Ambil 12 game terlaris dengan judul unik
-    collection_games = (
-        quick_sort_sales(df)
-        .drop_duplicates(subset=["Name"])
-        .head(12)
-    )
-
-    # Empat kolom tampilan
-    collection_columns = st.columns(4, gap="medium")
-
-    with st.spinner("Loading game covers from SteamGridDB..."):
-
-        for index, (_, game) in enumerate(
-            collection_games.iterrows()
-        ):
-
-            game_name = str(game["Name"])
-
-            # Cari cover melalui SteamGridDB API
-            cover_url = get_game_cover(game_name)
-
-            column = collection_columns[index % 4]
-
-            with column:
-
-                if cover_url:
-                    st.image(
-                        cover_url,
-                        use_container_width=True
-                    )
-                else:
-                    st.info("Cover unavailable")
-
-                st.markdown(f"**{game_name}**")
-
-                st.caption(
-                    f"{game['Platform']} · "
-                    f"{game['Global_Sales']} million sales"
-                )
+    show_top_100_collection(df)

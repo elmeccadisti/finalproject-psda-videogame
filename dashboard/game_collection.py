@@ -6,49 +6,69 @@ from src.steamgriddb import get_game_covers
 from dashboard.layout import show_page_header
 
 
+# =====================================
+# CONFIGURATION
+# =====================================
 PAGE_SIZE = 20
 
 
+# =====================================
+# SORT AND REMOVE DUPLICATES
+# =====================================
+@st.cache_data(show_spinner=False)
 def _get_unique_games(df):
-     """
-    Menggunakan Quick Sort buatan tim untuk mengurutkan
-    game berdasarkan Global_Sales secara descending.
     """
+    Menggunakan Quick Sort buatan Orang 2 untuk
+    mengurutkan Global_Sales secara descending.
+
+    Setelah sorting, ambil satu record untuk
+    setiap judul game.
+    """
+
     ranked = quick_sort_sales(df)
-    
-    # Ambil satu record untuk setiap judul game
+
     unique_games = ranked.drop_duplicates(
         subset=["Name"],
         keep="first"
     )
-    
+
     return unique_games.reset_index(drop=True)
 
 
+# =====================================
+# GAME GRID
+# =====================================
 def _render_game_grid(games):
-    """
-    Menampilkan cover game dalam grid.
-    Cover hanya diminta untuk game yang sedang ditampilkan.
-    """
+
     if games.empty:
         st.info("Tidak ada game yang ditemukan.")
         return
 
-    names = games["Name"].astype(str).tolist()
+    game_names = games["Name"].astype(str).tolist()
 
     with st.spinner("Memuat cover game..."):
-        cover_map = get_game_covers(names)
+        cover_map = get_game_covers(game_names)
 
     columns = st.columns(4, gap="medium")
 
     for index, (_, game) in enumerate(games.iterrows()):
-        name = str(game["Name"])
-        cover_url = cover_map.get(name)
 
-        with columns[index % 4]:
+        game_name = str(game["Name"])
+        cover_url = cover_map.get(game_name)
+
+        column = columns[index % 4]
+
+        with column:
+
             if cover_url:
-                st.image(cover_url, use_container_width=True)
+
+                st.image(
+                    cover_url,
+                    use_container_width=True
+                )
+
             else:
+
                 st.markdown(
                     """
                     <div style="
@@ -69,7 +89,7 @@ def _render_game_grid(games):
                     unsafe_allow_html=True
                 )
 
-            st.markdown(f"**{name}**")
+            st.markdown(f"**{game_name}**")
 
             platform = game.get("Platform", "-")
             sales = game.get("Global_Sales", 0)
@@ -79,42 +99,62 @@ def _render_game_grid(games):
             )
 
 
+# =====================================
+# PAGINATION
+# =====================================
 def _render_paginated_games(games, key_prefix):
+
     total_games = len(games)
 
     if total_games == 0:
         st.info("Tidak ada game yang ditemukan.")
         return
 
-    total_pages = (total_games + PAGE_SIZE - 1) // PAGE_SIZE
+    total_pages = (
+        total_games + PAGE_SIZE - 1
+    ) // PAGE_SIZE
+
+    # Identitas key mengikuti isi hasil filter
+    first_game = str(games.iloc[0]["Name"])
 
     page = st.selectbox(
-        "Halaman",
+        "Pilih halaman",
         options=list(range(1, total_pages + 1)),
-        format_func=lambda value: f"Halaman {value} dari {total_pages}",
-        key=f"{key_prefix}_page"
+        format_func=lambda value: (
+            f"Halaman {value} dari {total_pages}"
+        ),
+        key=f"{key_prefix}_page_{first_game}"
     )
 
     start = (page - 1) * PAGE_SIZE
     end = start + PAGE_SIZE
 
     st.caption(
-        f"Menampilkan {start + 1}–{min(end, total_games)} "
-        f"dari {total_games:,} game"
+        f"Menampilkan {start + 1}–"
+        f"{min(end, total_games)} dari {total_games:,} game"
     )
 
-    _render_game_grid(games.iloc[start:end])
+    current_games = games.iloc[start:end]
+
+    _render_game_grid(current_games)
 
 
+# =====================================
+# TOP 100 COLLECTION
+# =====================================
 def show_top_100_collection(df):
-    """
-    Bagian Top 100 untuk halaman Overview.
-    Menggunakan pagination agar tidak memuat 100 cover sekaligus.
-    """
+
     st.write("")
+
+    st.markdown(
+        '<div class="pv-section-kicker">BEST SELLERS ARCHIVE</div>',
+        unsafe_allow_html=True
+    )
+
     st.subheader("Top 100 best-selling games")
+
     st.caption(
-        "100 game dengan penjualan global tertinggi."
+        "100 judul game dengan penjualan global tertinggi."
     )
 
     unique_games = _get_unique_games(df).head(100)
@@ -125,11 +165,11 @@ def show_top_100_collection(df):
     )
 
 
+# =====================================
+# COMPLETE GAME COLLECTION
+# =====================================
 def show_game_collection(df):
-    """
-    Halaman katalog seluruh judul game unik.
-    Mendukung pencarian dan pagination.
-    """
+
     show_page_header(
         "Game Collection",
         "Explore the complete PIXELVAULT video game archive."
@@ -137,14 +177,20 @@ def show_game_collection(df):
 
     unique_games = _get_unique_games(df)
 
-    st.write(f"**{len(unique_games):,} unique game titles**")
+    st.markdown(
+        f"**{len(unique_games):,} unique game titles**"
+    )
+
+    st.write("")
 
     search_query = st.text_input(
         "Search game title",
-        placeholder="Example: Super Mario, Pokemon, Wii Sports..."
+        placeholder="Example: Super Mario, Pokemon, Wii Sports...",
+        key="game_collection_search"
     )
 
     if search_query.strip():
+
         filtered_games = unique_games[
             unique_games["Name"]
             .astype(str)
@@ -154,7 +200,9 @@ def show_game_collection(df):
                 na=False
             )
         ].reset_index(drop=True)
+
     else:
+
         filtered_games = unique_games
 
     st.caption(

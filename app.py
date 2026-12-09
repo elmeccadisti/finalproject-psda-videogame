@@ -3,12 +3,13 @@ import streamlit as st
 
 from src.data_loader import load_data
 from dashboard.layout import apply_retro_style
+from dashboard.game_collection import show_game_collection
 from dashboard.overview import show_overview
 from dashboard.sorting_searching import show_sorting_searching
 
 
 # =====================================
-# KONFIGURASI HALAMAN
+# PAGE CONFIGURATION
 # =====================================
 st.set_page_config(
     page_title="PixelVault | Video Game Sales",
@@ -44,7 +45,7 @@ except Exception as e:
 
 
 # =====================================
-# DEFINISI HALAMAN
+# PAGE FUNCTIONS
 # =====================================
 def overview_page():
     show_overview(df)
@@ -54,10 +55,15 @@ def sorting_searching_page():
     show_sorting_searching(df)
 
 
+def game_collection_page():
+    show_game_collection(df)
+
+
 # =====================================
-# NAVIGASI HORIZONTAL
+# HORIZONTAL NAVIGATION
 # =====================================
 pages = [
+
     st.Page(
         overview_page,
         title="Overview",
@@ -65,15 +71,28 @@ pages = [
         url_path="overview",
         default=True,
     ),
+
     st.Page(
         sorting_searching_page,
         title="Sorting & Searching",
         icon=":material/manage_search:",
         url_path="sorting-searching",
     ),
+
+    st.Page(
+        game_collection_page,
+        title="Game Collection",
+        icon=":material/sports_esports:",
+        url_path="game-collection",
+    ),
+
 ]
 
-nav = st.navigation(pages, position="top")
+nav = st.navigation(
+    pages,
+    position="top"
+)
+
 nav.run()
 
 
@@ -81,6 +100,7 @@ nav.run()
 # FOOTER
 # =====================================
 st.divider()
+
 st.caption(
     f"PIXELVAULT | {len(df):,} game records "
     "from Video Game Sales Dataset."
