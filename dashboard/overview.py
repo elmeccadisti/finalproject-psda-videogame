@@ -317,10 +317,11 @@ def show_overview(df):
         # Ambil semua file gambar di folder cover
         image_extensions = {".png", ".jpg", ".jpeg", ".webp"}
         cover_files = [
-            st.write("Jumlah cover ditemukan:", len(cover_files))
-            for file in cover_files:
-                st.write(file.name)
+           file for file in cover_folder.iterdir()
+            if file.is_file() and file.suffix.lower() in image_extensions    
         ]
+        st.write("Jumlah cover ditemukan:", len(cover_files))
+        st.write("Nama file cover:", [file.name for file in cover_files])
 
         # Tampilkan cover dalam 4 kolom
         collection_columns = st.columns(4, gap="medium")
