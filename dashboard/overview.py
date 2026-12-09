@@ -317,8 +317,9 @@ def show_overview(df):
         # Ambil semua file gambar di folder cover
         image_extensions = {".png", ".jpg", ".jpeg", ".webp"}
         cover_files = [
-            file for file in cover_folder.iterdir()
-            if file.is_file() and file.suffix.lower() in image_extensions
+            st.write("Jumlah cover ditemukan:", len(cover_files))
+            for file in cover_files:
+                st.write(file.name)
         ]
 
         # Tampilkan cover dalam 4 kolom
