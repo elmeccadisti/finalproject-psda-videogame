@@ -5,6 +5,13 @@ from dashboard.layout import show_page_header
 from src.sorting_sales import benchmark_quick_sort_sales
 from src.sorting_year import benchmark_merge_sort_year
 
+# Import algoritma searching Orang 4
+from src.searching_substring import linear_search_substring
+from src.searching_rank import (
+    binary_search_rank,
+    compare_rank_search
+)
+
 
 def show_sorting_searching(df):
 
@@ -31,6 +38,12 @@ def show_sorting_searching(df):
 
     if "sort_algorithm" not in st.session_state:
         st.session_state["sort_algorithm"] = "Data asli"
+
+    if "search_result" not in st.session_state:
+        st.session_state["search_result"] = None
+
+    if "rank_comparison" not in st.session_state:
+        st.session_state["rank_comparison"] = None
 
     # PANEL SORTING DAN SEARCHING
     col_sort, col_search = st.columns(2, gap="large")
@@ -181,32 +194,161 @@ def show_sorting_searching(df):
 
         if search_submit:
 
-            if search_option == "Rank":
+            try:
+                # SEARCHING BERDASARKAN RANK
+                if search_option == "Rank":
+
+                    result = binary_search_rank(df, search_value)
+
+                    comparison = compare_rank_search(
+                        df,
+                        search_value
+                    )
+
+                    st.session_state["search_result"] = result
+                    st.session_state["rank_comparison"] = comparison
+
+                    if result.empty:
+                        st.session_state["search_status"] = (
+                            f"Game dengan Rank {search_value} "
+                            "tidak ditemukan."
+                        )
+                    else:
+                        game_name = result.iloc[0]["Name"]
+
+                        st.session_state["search_status"] = (
+                            f"Game dengan Rank {search_value} "
+                            f"berhasil ditemukan: {game_name}."
+                        )
+
+                # LINEAR SEARCH SUBSTRING
+                elif search_option == "Kata di tengah judul":
+
+                    if not search_value.strip():
+
+                        st.session_state["search_status"] = (
+                            "Masukkan kata kunci terlebih dahulu."
+                        )
+
+                        st.session_state["search_result"] = None
+                        st.session_state["rank_comparison"] = None
+
+                    else:
+
+                        result = linear_search_substring(
+                            df,
+                            search_value
+                        )
+
+                        st.session_state["search_result"] = result
+                        st.session_state["rank_comparison"] = None
+
+                        if result.empty:
+                            st.session_state["search_status"] = (
+                                f"Tidak ditemukan game yang mengandung "
+                                f"kata '{search_value}'."
+                            )
+                        else:
+                            st.session_state["search_status"] = (
+                                f"Ditemukan {len(result):,} game "
+                                f"yang mengandung kata '{search_value}'."
+                            )
+
+                # SEARCHING ORANG 3
+                elif search_option in [
+                    "Nama persis",
+                    "Awalan nama (Prefix)"
+                ]:
+
+                    st.session_state["search_result"] = None
+                    st.session_state["rank_comparison"] = None
+
+                    if not search_value.strip():
+                        st.session_state["search_status"] = (
+                            "Masukkan kata kunci terlebih dahulu."
+                        )
+                    else:
+                        st.session_state["search_status"] = (
+                            f"Fitur '{search_option}' akan "
+                            "dihubungkan setelah kode Orang 3 tersedia."
+                        )
+
+            except Exception as e:
 
                 st.session_state["search_status"] = (
-                    f"Rank {search_value} dipilih. "
-                    "Binary Search akan dihubungkan setelah "
-                    "fungsi Orang 4 tersedia."
+                    f"Terjadi kesalahan saat searching: {e}"
                 )
 
-            elif not search_value.strip():
-
-                st.session_state["search_status"] = (
-                    "Masukkan kata kunci terlebih dahulu."
-                )
-
-            else:
-
-                st.session_state["search_status"] = (
-                    f"Kata kunci '{search_value}' dengan metode "
-                    f"'{search_option}' dipilih. Algoritma pencarian "
-                    "akan dihubungkan setelah fungsi anggota tim tersedia."
-                )
+                st.session_state["search_result"] = None
+                st.session_state["rank_comparison"] = None
 
         if st.session_state["search_status"]:
             st.info(st.session_state["search_status"])
 
+        # PERBANDINGAN LINEAR DAN BINARY SEARCH RANK
+        comparison = st.session_state["rank_comparison"]
+
+        if comparison is not None:
+
+            st.markdown("**📈 Perbandingan Algoritma Rank**")
+
+            st.caption(
+                f"Jumlah data yang diuji: "
+                f"{comparison['n_data']:,} records"
+            )
+
+            metric_col1, metric_col2 = st.columns(2)
+
+            with metric_col1:
+                st.metric(
+                    "Linear Search Steps",
+                    comparison["linear_steps"]
+                )
+
+                st.caption(
+                    f"Waktu: "
+                    f"{comparison['linear_time_sec']:.8f} detik"
+                )
+
+            with metric_col2:
+                st.metric(
+                    "Binary Search Steps",
+                    comparison["binary_steps"]
+                )
+
+                st.caption(
+                    f"Waktu: "
+                    f"{comparison['binary_time_sec']:.8f} detik"
+                )
+
     st.markdown("---")
+
+    # ==============================
+    # HASIL SEARCHING
+    # ==============================
+    if st.session_state["search_result"] is not None:
+
+        st.subheader("🎯 Hasil Pencarian")
+
+        search_df = st.session_state["search_result"]
+
+        st.write(
+            f"Ditemukan **{len(search_df):,} game records**."
+        )
+
+        if not search_df.empty:
+
+            st.dataframe(
+                search_df,
+                use_container_width=True,
+                hide_index=True
+            )
+
+        else:
+
+            st.warning("Tidak ada data yang cocok dengan pencarian.")
+
+        st.markdown("---")
 
     # ==============================
     # DATASET EXPLORER
