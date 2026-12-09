@@ -7,116 +7,137 @@ from dashboard.layout import show_page_header
 from src.sorting_sales import quick_sort_sales
 
 
-def show_overview(df):
-    # =========================
-    # RETRO ARCADE STYLE
-    # =========================
-    st.markdown("""
+# Palet visual PIXELVAULT
+BG = "#111827"
+CARD = "#1E293B"
+BORDER = "#334155"
+BLUE = "#38BDF8"
+PINK = "#F472B6"
+YELLOW = "#FBBF24"
+TEXT = "#F1F5F9"
+MUTED = "#94A3B8"
+
+
+def _apply_overview_style():
+    """Style khusus komponen Overview; mengikuti palet di dashboard/layout.py."""
+    st.markdown(
+        """
         <style>
-        .main {
-            background-color: #101020;
+        .pv-stat-card {
+            background: linear-gradient(145deg, #1E293B, #172338);
+            border: 1px solid #334155;
+            border-top: 3px solid #38BDF8;
+            border-radius: 13px;
+            padding: 20px 20px 18px 20px;
+            min-height: 132px;
         }
-
-        .stat-card {
-            background: linear-gradient(145deg, #202044, #15152D);
-            border: 2px solid #00F5FF;
-            border-radius: 14px;
-            padding: 25px 15px;
-            text-align: center;
-            box-shadow: 0 0 12px rgba(0, 245, 255, 0.25),
-                        4px 4px 0px #FF2E97;
-            transition: 0.3s ease;
-            min-height: 150px;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 0 20px rgba(0, 245, 255, 0.5),
-                        5px 5px 0px #FF2E97;
-        }
-
-        .stat-icon {
-            font-size: 28px;
-            margin-bottom: 10px;
-            filter: drop-shadow(2px 2px #F72585);
-        }
-
-        .stat-label {
-            color: #00F5FF;
-            font-size: 13px;
-            font-weight: bold;
-            letter-spacing: 2px;
+        .pv-stat-label {
+            color: #94A3B8;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
             margin-bottom: 12px;
         }
-
-        .stat-value {
-            color: #FFE66D;
-            font-size: 30px;
-            font-weight: 900;
+        .pv-stat-value {
+            color: #F1F5F9;
+            font-size: clamp(23px, 2.2vw, 31px);
+            font-weight: 750;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+        .pv-stat-icon {
+            font-size: 20px;
+            margin-bottom: 9px;
+        }
+        .pv-section-kicker {
+            color: #38BDF8;
             font-family: monospace;
-            text-shadow: 2px 2px #FF2E97;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+        .pv-chart-panel {
+            background: #1E293B;
+            border: 1px solid #334155;
+            border-radius: 13px;
+            padding: 12px 12px 4px 12px;
         }
         </style>
-    """, unsafe_allow_html=True)
-
-    # =========================
-    # HEADER
-    # =========================
-    show_page_header(
-        "🎮 PIXELVAULT",
-        "Your ultimate video game sales archive."
+        """,
+        unsafe_allow_html=True,
     )
 
-    st.write("")
-    st.divider()
+
+def _style_chart(fig, height=420):
+    """Terapkan styling Plotly yang konsisten pada semua grafik."""
+    fig.update_layout(
+        template="plotly_dark",
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Arial, sans-serif", color=TEXT, size=12),
+        margin=dict(l=18, r=24, t=24, b=42),
+        coloraxis_showscale=False,
+        hoverlabel=dict(
+            bgcolor=CARD,
+            bordercolor=BORDER,
+            font=dict(color=TEXT, family="Arial, sans-serif"),
+        ),
+    )
+    return fig
+
+
+def show_overview(df):
+    _apply_overview_style()
+
+    show_page_header(
+        "PIXELVAULT",
+        "Video game sales archive · Explore the history of gaming sales.",
+    )
 
     # =========================
     # DATA PREPARATION
     # =========================
     total_games = len(df)
-    total_sales = df["Global_Sales"].sum()
+    total_sales = pd.to_numeric(df["Global_Sales"], errors="coerce").sum()
     total_genres = df["Genre"].nunique()
 
     # =========================
-    # STATISTICS
+    # KEY METRICS
     # =========================
-    col1, col2, col3 = st.columns(3)
+    st.markdown('<div class="pv-section-kicker">DATABASE SNAPSHOT</div>', unsafe_allow_html=True)
+    st.subheader("At a glance")
 
-    with col1:
-        st.markdown(f"""
-            <div class="stat-card">
-                <div class="stat-icon">🕹️</div>
-                <div class="stat-label">TOTAL GAMES</div>
-                <div class="stat-value">{total_games:,}</div>
-            </div>
-        """, unsafe_allow_html=True)
+    metric_columns = st.columns(3, gap="medium")
+    metrics = [
+        ("🕹️", "TOTAL GAME RECORDS", f"{total_games:,}"),
+        ("🌐", "GLOBAL SALES", f"{total_sales:,.2f} M"),
+        ("🎯", "GAME GENRES", f"{total_genres:,}"),
+    ]
 
-    with col2:
-        st.markdown(f"""
-            <div class="stat-card">
-                <div class="stat-icon">💰</div>
-                <div class="stat-label">GLOBAL SALES</div>
-                <div class="stat-value">{total_sales:,.2f} M</div>
-            </div>
-        """, unsafe_allow_html=True)
-
-    with col3:
-        st.markdown(f"""
-            <div class="stat-card">
-                <div class="stat-icon">🎮</div>
-                <div class="stat-label">TOTAL GENRES</div>
-                <div class="stat-value">{total_genres}</div>
-            </div>
-        """, unsafe_allow_html=True)
+    for column, (icon, label, value) in zip(metric_columns, metrics):
+        with column:
+            st.markdown(
+                f"""
+                <div class="pv-stat-card">
+                    <div class="pv-stat-icon">{icon}</div>
+                    <div class="pv-stat-label">{label}</div>
+                    <div class="pv-stat-value">{value}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     st.write("")
-    st.divider()
 
     # =========================
-    # TOP 10 GAMES
+    # TOP 10 BEST-SELLING GAMES
     # Uses Orang 2's manual Quick Sort
     # =========================
-    st.subheader("🏆 TOP 10 BEST SELLING GAMES")
+    st.markdown('<div class="pv-section-kicker">BEST SELLERS</div>', unsafe_allow_html=True)
+    st.subheader("Top 10 best-selling games")
+    st.caption("Game dengan Global Sales tertinggi di seluruh dataset.")
 
     top_games = quick_sort_sales(df).head(10).copy()
 
@@ -126,217 +147,177 @@ def show_overview(df):
         y="Name",
         orientation="h",
         color="Global_Sales",
-        color_continuous_scale=[
-            "#7B2CBF",
-            "#F72585",
-            "#00F5D4"
-        ],
+        color_continuous_scale=[BLUE, PINK],
         labels={
-            "Global_Sales": "Global Sales (Million)",
-            "Name": "Game Title"
-        }
+            "Global_Sales": "Global sales (million)",
+            "Name": "Game title",
+        },
+        hover_data={"Platform": True, "Year": True, "Global_Sales": ":.2f"},
     )
-
     fig_top.update_traces(
-        marker_line_color="#00F5FF",
-        marker_line_width=1.5,
+        marker_line_width=0,
         texttemplate="%{x:.2f} M",
         textposition="outside",
-        textfont=dict(color="#FFE66D", size=11),
+        textfont=dict(color=TEXT, size=11),
+        cliponaxis=False,
         hovertemplate=(
             "<b>%{y}</b><br>"
-            "Global Sales: %{x:.2f} Million"
+            "Global sales: %{x:.2f} million"
             "<extra></extra>"
-        )
+        ),
     )
-
     fig_top.update_layout(
-        template="plotly_dark",
         yaxis=dict(
             categoryorder="total ascending",
             title="",
-            tickfont=dict(color="#00F5FF", size=11)
+            tickfont=dict(color=TEXT, size=11),
         ),
         xaxis=dict(
             title="GLOBAL SALES (MILLION)",
-            title_font=dict(color="#FFE66D"),
-            tickfont=dict(color="#00F5FF"),
-            gridcolor="#303050",
-            zerolinecolor="#00F5FF"
+            title_font=dict(color=MUTED, size=10),
+            tickfont=dict(color=MUTED),
+            gridcolor="#293548",
+            zeroline=False,
         ),
-        height=500,
-        coloraxis_showscale=False,
-        plot_bgcolor="#15152D",
-        paper_bgcolor="#101020",
-        font=dict(family="monospace", color="#F5F5F5"),
-        margin=dict(l=20, r=80, t=30, b=40)
+        margin=dict(l=12, r=70, t=18, b=42),
     )
-
     st.plotly_chart(fig_top, use_container_width=True)
 
-    st.divider()
+    st.write("")
 
     # =========================
-    # SALES BY GENRE
-    # Uses the same manual Quick Sort on aggregated sales
+    # GENRE + REGION ANALYSIS
     # =========================
-    st.subheader("🎮 GLOBAL SALES BY GENRE")
+    genre_column, region_column = st.columns([1.25, 1], gap="large")
 
-    genre_sales = (
-        df.groupby("Genre", as_index=False)["Global_Sales"]
-        .sum()
-    )
-    genre_sales = quick_sort_sales(genre_sales)
+    with genre_column:
+        st.markdown('<div class="pv-section-kicker">GENRE BREAKDOWN</div>', unsafe_allow_html=True)
+        st.subheader("Sales by genre")
+        st.caption("Total Global Sales untuk setiap genre.")
 
-    fig_genre = px.bar(
-        genre_sales,
-        x="Genre",
-        y="Global_Sales",
-        color="Global_Sales",
-        color_continuous_scale=[
-            "#7B2CBF",
-            "#F72585",
-            "#00F5D4"
-        ],
-        labels={
-            "Global_Sales": "Global Sales (Million)"
-        }
-    )
-
-    fig_genre.update_traces(
-        marker_line_color="#00F5FF",
-        marker_line_width=1.5,
-        texttemplate="%{y:.2f} M",
-        textposition="outside",
-        textfont=dict(color="#FFE66D", size=11),
-        hovertemplate=(
-            "<b>%{x}</b><br>"
-            "Global Sales: %{y:.2f} Million"
-            "<extra></extra>"
+        genre_sales = (
+            df.groupby("Genre", as_index=False)["Global_Sales"]
+            .sum()
         )
-    )
+        # Tetap memakai Quick Sort manual milik anggota tim.
+        genre_sales = quick_sort_sales(genre_sales)
 
-    fig_genre.update_layout(
-        template="plotly_dark",
-        height=450,
-        coloraxis_showscale=False,
-        plot_bgcolor="#15152D",
-        paper_bgcolor="#101020",
-        font=dict(family="monospace", color="#F5F5F5"),
-        xaxis=dict(
-            title="GAME GENRE",
-            title_font=dict(color="#FFE66D"),
-            tickfont=dict(color="#00F5FF"),
-            tickangle=-30
-        ),
-        yaxis=dict(
-            title="GLOBAL SALES (MILLION)",
-            title_font=dict(color="#FFE66D"),
-            tickfont=dict(color="#00F5FF"),
-            gridcolor="#303050"
-        ),
-        margin=dict(l=20, r=30, t=30, b=80)
-    )
-
-    st.plotly_chart(fig_genre, use_container_width=True)
-
-    st.divider()
-
-    # =========================
-    # SALES BY REGION
-    # =========================
-    st.subheader("🌍 VIDEO GAME SALES BY REGION")
-
-    region_sales = pd.DataFrame({
-        "Region": [
-            "North America",
-            "Europe",
-            "Japan",
-            "Other"
-        ],
-        "Sales": [
-            df["NA_Sales"].sum(),
-            df["EU_Sales"].sum(),
-            df["JP_Sales"].sum(),
-            df["Other_Sales"].sum()
-        ]
-    })
-
-    fig_region = px.pie(
-        region_sales,
-        names="Region",
-        values="Sales",
-        hole=0.55,
-        color_discrete_sequence=[
-            "#F72585",
-            "#7B2CBF",
-            "#00F5D4",
-            "#F9C80E"
-        ]
-    )
-
-    fig_region.update_traces(
-        textposition="inside",
-        textinfo="percent",
-        insidetextfont=dict(
-            color="#FFFFFF",
-            size=13,
-            family="monospace"
-        ),
-        marker=dict(
-            line=dict(color="#101020", width=3)
-        ),
-        hovertemplate=(
-            "<b>%{label}</b><br>"
-            "Sales: %{value:.2f} Million<br>"
-            "Percentage: %{percent}"
-            "<extra></extra>"
-        )
-    )
-
-    fig_region.update_layout(
-        template="plotly_dark",
-        height=430,
-        paper_bgcolor="#101020",
-        font=dict(family="monospace", color="#F5F5F5"),
-        legend=dict(
+        fig_genre = px.bar(
+            genre_sales,
+            x="Global_Sales",
+            y="Genre",
             orientation="h",
-            yanchor="bottom",
-            y=-0.15,
-            xanchor="center",
-            x=0.5,
-            font=dict(color="#00F5FF", size=12)
-        ),
-        margin=dict(l=30, r=30, t=30, b=70)
-    )
+            color="Global_Sales",
+            color_continuous_scale=[BLUE, PINK],
+            labels={"Global_Sales": "Sales (million)", "Genre": "Genre"},
+            text="Global_Sales",
+        )
+        fig_genre.update_traces(
+            marker_line_width=0,
+            texttemplate="%{x:.1f} M",
+            textposition="outside",
+            textfont=dict(color=TEXT, size=10),
+            cliponaxis=False,
+            hovertemplate="<b>%{y}</b><br>Sales: %{x:.2f} million<extra></extra>",
+        )
+        fig_genre.update_layout(
+            yaxis=dict(
+                title="",
+                categoryorder="total ascending",
+                tickfont=dict(color=TEXT, size=10),
+            ),
+            xaxis=dict(
+                title="GLOBAL SALES (MILLION)",
+                title_font=dict(color=MUTED, size=9),
+                tickfont=dict(color=MUTED, size=9),
+                gridcolor="#293548",
+                zeroline=False,
+            ),
+            margin=dict(l=8, r=55, t=18, b=40),
+            height=430,
+        )
+        st.plotly_chart(fig_genre, use_container_width=True)
 
-    st.plotly_chart(fig_region, use_container_width=True)
+    with region_column:
+        st.markdown('<div class="pv-section-kicker">REGIONAL PERFORMANCE</div>', unsafe_allow_html=True)
+        st.subheader("Sales by region")
+        st.caption("Kontribusi penjualan dari setiap wilayah.")
+
+        region_sales = pd.DataFrame(
+            {
+                "Region": ["North America", "Europe", "Japan", "Other"],
+                "Sales": [
+                    df["NA_Sales"].sum(),
+                    df["EU_Sales"].sum(),
+                    df["JP_Sales"].sum(),
+                    df["Other_Sales"].sum(),
+                ],
+            }
+        )
+
+        fig_region = px.pie(
+            region_sales,
+            names="Region",
+            values="Sales",
+            hole=0.62,
+            color="Region",
+            color_discrete_map={
+                "North America": BLUE,
+                "Europe": PINK,
+                "Japan": YELLOW,
+                "Other": "#818CF8",
+            },
+        )
+        fig_region.update_traces(
+            textposition="inside",
+            textinfo="percent",
+            insidetextfont=dict(color=TEXT, size=11),
+            marker=dict(line=dict(color=BG, width=3)),
+            hovertemplate="<b>%{label}</b><br>Sales: %{value:.2f} million<br>Share: %{percent}<extra></extra>",
+        )
+        fig_region.update_layout(
+            showlegend=True,
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=-0.18,
+                xanchor="center",
+                x=0.5,
+                font=dict(color=MUTED, size=10),
+            ),
+            margin=dict(l=8, r=8, t=18, b=55),
+            height=430,
+        )
+        st.plotly_chart(fig_region, use_container_width=True)
 
     # =========================
     # GAME COLLECTION
-    # Local cover test; no API request or automatic sorting
+    # Keep existing local cover test
     # =========================
-    st.divider()
-    st.subheader("🎮 GAME COLLECTION")
-    st.caption("Explore selected games from the PIXELVAULT archive.")
+    st.write("")
+    st.markdown('<div class="pv-section-kicker">FROM THE ARCHIVE</div>', unsafe_allow_html=True)
+    st.subheader("Game collection")
+    st.caption("A closer look at selected titles in the PIXELVAULT archive.")
 
     project_root = Path(__file__).resolve().parent.parent
     cover_folder = project_root / "assets" / "game_covers"
-
     cover_file = cover_folder / (
         "Wii Sports [Nintendo Wii] - box art 760x1080 - box scan, Australia.png"
     )
 
     if cover_file.exists():
-        col1, col2, col3, col4 = st.columns(4)
-
-        with col1:
-            with st.container(border=True):
-                st.image(str(cover_file), use_container_width=True)
-                st.markdown("**Wii Sports**")
-                st.caption("Nintendo Wii")
+        collection_columns = st.columns([1, 3], gap="large")
+        with collection_columns[0]:
+            st.image(str(cover_file), use_container_width=True)
+        with collection_columns[1]:
+            st.markdown("### Wii Sports")
+            st.markdown("**Platform:** Nintendo Wii")
+            st.markdown(
+                "One of the standout titles in the video game sales archive."
+            )
+            st.caption("PIXELVAULT · GAME ARCHIVE")
     else:
         st.info(
-            "Cover Wii Sports belum ditemukan. "
-            "Periksa nama file di folder assets/game_covers."
+            "Cover Wii Sports belum ditemukan. Periksa nama file di "
+            "`assets/game_covers`."
         )
