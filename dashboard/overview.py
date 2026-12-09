@@ -1,9 +1,10 @@
-
 import streamlit as st
 import plotly.express as px
 import pandas as pd
+from pathlib import Path
 
 from dashboard.layout import show_page_header
+from src.sorting_sales import quick_sort_sales
 
 
 def show_overview(df):
@@ -16,7 +17,6 @@ def show_overview(df):
             background-color: #101020;
         }
 
-        /* STATISTIC CARDS */
         .stat-card {
             background: linear-gradient(145deg, #202044, #15152D);
             border: 2px solid #00F5FF;
@@ -114,12 +114,11 @@ def show_overview(df):
 
     # =========================
     # TOP 10 GAMES
+    # Uses Orang 2's manual Quick Sort
     # =========================
     st.subheader("🏆 TOP 10 BEST SELLING GAMES")
 
-    # Sementara menggunakan pandas.
-    # Nantinya diintegrasikan dengan Quick Sort Orang 2.
-    top_games = df.nlargest(10, "Global_Sales").copy()
+    top_games = quick_sort_sales(df).head(10).copy()
 
     fig_top = px.bar(
         top_games,
@@ -143,10 +142,7 @@ def show_overview(df):
         marker_line_width=1.5,
         texttemplate="%{x:.2f} M",
         textposition="outside",
-        textfont=dict(
-            color="#FFE66D",
-            size=11
-        ),
+        textfont=dict(color="#FFE66D", size=11),
         hovertemplate=(
             "<b>%{y}</b><br>"
             "Global Sales: %{x:.2f} Million"
@@ -172,10 +168,7 @@ def show_overview(df):
         coloraxis_showscale=False,
         plot_bgcolor="#15152D",
         paper_bgcolor="#101020",
-        font=dict(
-            family="monospace",
-            color="#F5F5F5"
-        ),
+        font=dict(family="monospace", color="#F5F5F5"),
         margin=dict(l=20, r=80, t=30, b=40)
     )
 
@@ -185,14 +178,15 @@ def show_overview(df):
 
     # =========================
     # SALES BY GENRE
+    # Uses the same manual Quick Sort on aggregated sales
     # =========================
     st.subheader("🎮 GLOBAL SALES BY GENRE")
 
     genre_sales = (
         df.groupby("Genre", as_index=False)["Global_Sales"]
         .sum()
-        .sort_values("Global_Sales", ascending=False)
     )
+    genre_sales = quick_sort_sales(genre_sales)
 
     fig_genre = px.bar(
         genre_sales,
@@ -214,10 +208,7 @@ def show_overview(df):
         marker_line_width=1.5,
         texttemplate="%{y:.2f} M",
         textposition="outside",
-        textfont=dict(
-            color="#FFE66D",
-            size=11
-        ),
+        textfont=dict(color="#FFE66D", size=11),
         hovertemplate=(
             "<b>%{x}</b><br>"
             "Global Sales: %{y:.2f} Million"
@@ -231,10 +222,7 @@ def show_overview(df):
         coloraxis_showscale=False,
         plot_bgcolor="#15152D",
         paper_bgcolor="#101020",
-        font=dict(
-            family="monospace",
-            color="#F5F5F5"
-        ),
+        font=dict(family="monospace", color="#F5F5F5"),
         xaxis=dict(
             title="GAME GENRE",
             title_font=dict(color="#FFE66D"),
@@ -296,10 +284,7 @@ def show_overview(df):
             family="monospace"
         ),
         marker=dict(
-            line=dict(
-                color="#101020",
-                width=3
-            )
+            line=dict(color="#101020", width=3)
         ),
         hovertemplate=(
             "<b>%{label}</b><br>"
@@ -313,27 +298,45 @@ def show_overview(df):
         template="plotly_dark",
         height=430,
         paper_bgcolor="#101020",
-        font=dict(
-            family="monospace",
-            color="#F5F5F5"
-        ),
+        font=dict(family="monospace", color="#F5F5F5"),
         legend=dict(
             orientation="h",
             yanchor="bottom",
             y=-0.15,
             xanchor="center",
             x=0.5,
-            font=dict(
-                color="#00F5FF",
-                size=12
-            )
+            font=dict(color="#00F5FF", size=12)
         ),
-        margin=dict(
-            l=30,
-            r=30,
-            t=30,
-            b=70
-        )
+        margin=dict(l=30, r=30, t=30, b=70)
     )
 
     st.plotly_chart(fig_region, use_container_width=True)
+
+    # =========================
+    # GAME COLLECTION
+    # Local cover test; no API request or automatic sorting
+    # =========================
+    st.divider()
+    st.subheader("🎮 GAME COLLECTION")
+    st.caption("Explore selected games from the PIXELVAULT archive.")
+
+    project_root = Path(__file__).resolve().parent.parent
+    cover_folder = project_root / "assets" / "game_covers"
+
+    cover_file = cover_folder / (
+        "Wii Sports [Nintendo Wii] - box art 760x1080 - box scan, Australia.png"
+    )
+
+    if cover_file.exists():
+        col1, col2, col3, col4 = st.columns(4)
+
+        with col1:
+            with st.container(border=True):
+                st.image(str(cover_file), use_container_width=True)
+                st.markdown("**Wii Sports**")
+                st.caption("Nintendo Wii")
+    else:
+        st.info(
+            "Cover Wii Sports belum ditemukan. "
+            "Periksa nama file di folder assets/game_covers."
+        )

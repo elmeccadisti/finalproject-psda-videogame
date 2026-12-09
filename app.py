@@ -78,3 +78,11 @@ if page == "Overview":
 elif page == "Sorting & Searching":
 
     show_sorting_searching(df)
+
+st.subheader("🎮 Test Game Cover")
+
+st.image(
+    "assets/game_covers/Wii Sports [Nintendo Wii] - box art 760x1080 - box scan, Australia.png",
+    caption="Wii Sports",
+    width=200
+)
