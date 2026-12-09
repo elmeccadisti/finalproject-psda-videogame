@@ -1,3 +1,4 @@
+from pathlib import Path
 import streamlit as st
 import plotly.express as px
 import pandas as pd
@@ -292,32 +293,73 @@ def show_overview(df):
 
     # =========================
     # GAME COLLECTION
-    # Keep existing local cover test
+    # Display game covers from local assets
     # =========================
     st.write("")
-    st.markdown('<div class="pv-section-kicker">FROM THE ARCHIVE</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="pv-section-kicker">FROM THE ARCHIVE</div>',
+        unsafe_allow_html=True
+    )
     st.subheader("Game collection")
-    st.caption("A closer look at selected titles in the PIXELVAULT archive.")
-
-    project_root = Path(__file__).resolve().parent.parent
-    cover_folder = project_root / "assets" / "game_covers"
-    cover_file = cover_folder / (
-        "Wii Sports [Nintendo Wii] - box art 760x1080 - box scan, Australia.png"
+    st.caption(
+        "Explore game covers from the PIXELVAULT archive."
     )
 
-    if cover_file.exists():
-        collection_columns = st.columns([1, 3], gap="large")
-        with collection_columns[0]:
-            st.image(str(cover_file), use_container_width=True)
-        with collection_columns[1]:
-            st.markdown("### Wii Sports")
-            st.markdown("**Platform:** Nintendo Wii")
-            st.markdown(
-                "One of the standout titles in the video game sales archive."
+    # Lokasi folder cover
+    project_root = Path(__file__).resolve().parent.parent
+    cover_folder = project_root / "assets" / "game_covers"
+
+    if cover_folder.exists():
+
+        # Ambil 12 game terlaris dengan nama unik
+        top_games = quick_sort_sales(df)
+        top_games = top_games.drop_duplicates(subset=["Name"]).head(12)
+
+        # Ambil semua file gambar di folder cover
+        image_extensions = {".png", ".jpg", ".jpeg", ".webp"}
+        cover_files = [
+            file for file in cover_folder.iterdir()
+            if file.is_file() and file.suffix.lower() in image_extensions
+        ]
+
+        # Tampilkan cover dalam 4 kolom
+        collection_columns = st.columns(4, gap="medium")
+
+        displayed_count = 0
+
+        for _, game in top_games.iterrows():
+            game_name = str(game["Name"])
+
+            # Cari cover yang nama filenya diawali nama game
+            matching_covers = [
+                file for file in cover_files
+                if file.stem.lower().startswith(game_name.lower())
+            ]
+
+            if matching_covers:
+                cover_file = matching_covers[0]
+
+                column = collection_columns[displayed_count % 4]
+
+                with column:
+                    st.image(
+                        str(cover_file),
+                        use_container_width=True
+                    )
+
+                    st.markdown(f"**{game_name}**")
+                    st.caption(
+                        f"{game['Platform']} · "
+                        f"{game['Global_Sales']} million sales"
+                    )
+
+                displayed_count += 1
+
+        if displayed_count == 0:
+            st.info(
+                "Belum ada cover yang cocok dengan game di dataset. "
+                "Periksa nama file di assets/game_covers."
             )
-            st.caption("PIXELVAULT · GAME ARCHIVE")
+
     else:
-        st.info(
-            "Cover Wii Sports belum ditemukan. Periksa nama file di "
-            "`assets/game_covers`."
-        )
+        st.warning("Folder assets/game_covers tidak ditemukan.")
