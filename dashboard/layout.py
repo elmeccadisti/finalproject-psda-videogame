@@ -5,9 +5,7 @@ import streamlit as st
 def apply_retro_style():
     st.markdown("""
         <style>
-        /* ==============================
-           PIXELVAULT DESIGN SYSTEM
-        ============================== */
+        /* PIXELVAULT DESIGN SYSTEM */
 
         :root {
             --pv-bg: #111827;
@@ -145,49 +143,36 @@ def apply_retro_style():
             background: #475569;
             border-radius: 10px;
         }
-
         </style>
     """, unsafe_allow_html=True)
 
 
 def show_page_header(title, subtitle):
-    st.markdown(
-        f"""
+
+    # HEADER DECORATION
+    st.markdown("""
         <div style="
-            padding: 26px 28px;
             background: linear-gradient(120deg, #1E293B, #172554);
             border: 1px solid #334155;
             border-left: 5px solid #38BDF8;
             border-radius: 14px;
-            margin-bottom: 28px;
+            padding: 20px 24px;
+            margin-bottom: 12px;
         ">
             <div style="
                 color: #38BDF8;
                 font-family: monospace;
                 font-size: 12px;
+                font-weight: bold;
                 letter-spacing: 3px;
-                margin-bottom: 8px;
             ">
                 PIXELVAULT / GAME DATA CENTER
             </div>
-
-            <h1 style="
-                color: #F1F5F9;
-                font-size: 32px;
-                margin: 0;
-                font-weight: 800;
-            ">
-                {title}
-            </h1>
-
-            <p style="
-                color: #94A3B8;
-                font-size: 15px;
-                margin: 8px 0 0 0;
-            ">
-                {subtitle}
-            </p>
         </div>
-        """,
-        unsafe_allow_html=True
-    )
+    """, unsafe_allow_html=True)
+
+    # NATIVE STREAMLIT TITLE
+    st.title(title)
+
+    # NATIVE STREAMLIT SUBTITLE
+    st.caption(subtitle)
