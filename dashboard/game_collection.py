@@ -1,5 +1,6 @@
 
 import json
+from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -10,6 +11,18 @@ from dashboard.layout import show_page_header
 
 
 PAGE_SIZE = 20
+
+# Memanggil custom component carousel
+COMPONENT_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "components"
+    / "game_carousel"
+)
+
+game_carousel = components.declare_component(
+    "game_carousel",
+    path=str(COMPONENT_PATH),
+)
 
 
 def _get_unique_games(df):
@@ -30,7 +43,7 @@ def _format_sales(value):
         return "-"
 
 
-def _render_carousel(games):
+def _prepare_game_data(games):
     names = games["Name"].astype(str).tolist()
 
     with st.spinner("Menyiapkan cover game..."):
@@ -53,563 +66,108 @@ def _render_carousel(games):
             "eu_sales": _format_sales(game.get("EU_Sales")),
             "jp_sales": _format_sales(game.get("JP_Sales")),
             "other_sales": _format_sales(game.get("Other_Sales")),
-            "global_sales": _format_sales(game.get("Global_Sales")),
+            "global_sales": _format_sales(
+                game.get("Global_Sales")
+            ),
         })
 
-    json_data = json.dumps(game_data, ensure_ascii=False)
-    json_data = (
-        json_data
-        .replace("<", "\\u003c")
-        .replace(">", "\\u003e")
-        .replace("&", "\\u0026")
+    return game_data
+
+
+def _show_game_details(game):
+    @st.dialog("Game Details", width="large")
+    def show_dialog():
+        col_cover, col_info = st.columns([1, 2])
+
+        with col_cover:
+            if game["cover"]:
+                st.image(game["cover"], use_container_width=True)
+            else:
+                st.markdown("### 🎮 Cover tidak tersedia")
+
+        with col_info:
+            st.subheader(game["name"])
+
+            st.markdown(
+                f"**GLOBAL RANK #{game['rank']}**"
+            )
+
+            st.write(f"**Platform:** {game['platform']}")
+            st.write(f"**Release Year:** {game['year']}")
+            st.write(f"**Genre:** {game['genre']}")
+            st.write(f"**Publisher:** {game['publisher']}")
+
+        st.divider()
+
+        st.markdown("### Regional Sales Performance")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric("North America", game["na_sales"])
+
+        with col2:
+            st.metric("Europe", game["eu_sales"])
+
+        with col3:
+            st.metric("Japan", game["jp_sales"])
+
+        col4, col5 = st.columns(2)
+
+        with col4:
+            st.metric("Other Regions", game["other_sales"])
+
+        with col5:
+            st.metric("Global Sales", game["global_sales"])
+
+        if st.button("Tutup", use_container_width=True):
+            st.session_state.carousel_version += 1
+            st.session_state.selected_game = None
+            st.rerun()
+
+    show_dialog()
+
+
+def _render_carousel(games, carousel_id):
+    if games.empty:
+        st.info("Tidak ada data game untuk ditampilkan.")
+        return
+
+    game_data = _prepare_game_data(games)
+
+    # Siapkan versi component agar bisa di-reset setelah dialog ditutup
+    if "carousel_version" not in st.session_state:
+        st.session_state.carousel_version = 0
+
+    if "selected_game" not in st.session_state:
+        st.session_state.selected_game = None
+
+    component_key = (
+        f"{carousel_id}_{st.session_state.carousel_version}"
     )
 
-    html_code = """
-    <!DOCTYPE html>
-    <html>
-    <head>
-    <meta charset="UTF-8">
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 8px 2px;
-            background: transparent;
-            color: #f1f5f9;
-            font-family: Arial, sans-serif;
-        }
-
-        /* CAROUSEL */
-
-        .hint {
-            color: #94a3b8;
-            font-size: 12px;
-            margin: 0 0 8px 3px;
-        }
-
-        .carousel-wrapper {
-            position: relative;
-        }
-
-        .carousel {
-            display: flex;
-            gap: 16px;
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding: 8px 5px 17px;
-            scroll-behavior: smooth;
-            scroll-snap-type: x proximity;
-            scrollbar-width: thin;
-            scrollbar-color: #64748b #1e293b;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .carousel::-webkit-scrollbar {
-            height: 7px;
-        }
-
-        .carousel::-webkit-scrollbar-track {
-            background: #1e293b;
-            border-radius: 10px;
-        }
-
-        .carousel::-webkit-scrollbar-thumb {
-            background: #64748b;
-            border-radius: 10px;
-        }
-
-        .game-card {
-            flex: 0 0 150px;
-            width: 150px;
-            scroll-snap-align: start;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            user-select: none;
-        }
-
-        .game-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .cover {
-            width: 150px;
-            height: 210px;
-            object-fit: cover;
-            border-radius: 9px;
-            border: 1px solid #334155;
-            background: #1e293b;
-            display: block;
-            pointer-events: none;
-        }
-
-        .no-cover {
-            width: 150px;
-            height: 210px;
-            border-radius: 9px;
-            background: #1e293b;
-            border: 1px solid #334155;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 10px;
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-        .game-name {
-            margin-top: 8px;
-            font-size: 12px;
-            line-height: 1.4;
-            font-weight: bold;
-            min-height: 34px;
-            overflow-wrap: anywhere;
-        }
-
-        .game-sales {
-            color: #94a3b8;
-            font-size: 11px;
-            margin-top: 3px;
-        }
-
-        .arrow {
-            position: absolute;
-            z-index: 3;
-            top: 80px;
-            width: 36px;
-            height: 45px;
-            border: none;
-            border-radius: 7px;
-            background: rgba(15, 23, 42, 0.9);
-            color: white;
-            font-size: 25px;
-            cursor: pointer;
-        }
-
-        .arrow:hover {
-            background: #6c4cff;
-        }
-
-        .arrow-left {
-            left: 5px;
-        }
-
-        .arrow-right {
-            right: 5px;
-        }
-
-        /* MODAL BACKGROUND */
-
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: rgba(0, 0, 0, 0.78);
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-        }
-
-        /* MODAL WINDOW */
-
-        .modal {
-            position: relative;
-            width: 88%;
-            max-width: 760px;
-            max-height: 88%;
-            overflow-y: auto;
-            background: #151d2c;
-            border: 1px solid #475569;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 15px 55px rgba(0,0,0,0.65);
-            animation: modalAppear 0.22s ease;
-        }
-
-        @keyframes modalAppear {
-            from {
-                opacity: 0;
-                transform: translateY(12px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .close-button {
-            position: absolute;
-            top: 13px;
-            right: 16px;
-            width: 34px;
-            height: 34px;
-            border: none;
-            border-radius: 50%;
-            background: #334155;
-            color: white;
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-        .close-button:hover {
-            background: #ef4444;
-        }
-
-        /* GAME INFORMATION */
-
-        .modal-header {
-            display: flex;
-            align-items: flex-start;
-            gap: 23px;
-            padding-right: 22px;
-        }
-
-        .modal-cover {
-            flex: 0 0 175px;
-            width: 175px;
-            height: 245px;
-            object-fit: cover;
-            border-radius: 10px;
-            background: #273449;
-            border: 1px solid #475569;
-        }
-
-        .modal-cover-placeholder {
-            flex: 0 0 175px;
-            width: 175px;
-            height: 245px;
-            border-radius: 10px;
-            background: #273449;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #94a3b8;
-            text-align: center;
-            padding: 12px;
-        }
-
-        .game-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .game-title {
-            color: #e2d9ff;
-            font-size: 23px;
-            line-height: 1.3;
-            font-weight: bold;
-            margin: 5px 0 12px;
-            overflow-wrap: anywhere;
-        }
-
-        .rank-badge {
-            display: inline-block;
-            padding: 6px 10px;
-            background: #312e81;
-            color: #c4b5fd;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-
-        .info-line {
-            color: #cbd5e1;
-            font-size: 13px;
-            line-height: 1.7;
-            margin: 5px 0;
-        }
-
-        .info-line span {
-            color: #94a3b8;
-        }
-
-        .sales-heading {
-            margin: 23px 0 11px;
-            color: #c4b5fd;
-            font-size: 12px;
-            font-weight: bold;
-            letter-spacing: 1.2px;
-        }
-
-        .sales-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-        }
-
-        .sales-card {
-            padding: 13px;
-            background: #243147;
-            border: 1px solid #334155;
-            border-radius: 9px;
-            min-width: 0;
-        }
-
-        .sales-label {
-            color: #94a3b8;
-            font-size: 11px;
-            margin-bottom: 7px;
-        }
-
-        .sales-value {
-            color: #f1f5f9;
-            font-size: 16px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
-
-        .global-sales {
-            background: linear-gradient(135deg, #312e81, #4338ca);
-            border-color: #6366f1;
-        }
-
-        .global-sales .sales-label {
-            color: #c7d2fe;
-        }
-
-        .global-sales .sales-value {
-            color: white;
-            font-size: 19px;
-        }
-
-        @media (max-width: 550px) {
-            .modal {
-                width: 96%;
-                padding: 18px;
-            }
-
-            .modal-header {
-                flex-direction: column;
-                gap: 14px;
-            }
-
-            .modal-cover,
-            .modal-cover-placeholder {
-                width: 125px;
-                height: 175px;
-                flex-basis: 175px;
-            }
-
-            .game-title {
-                font-size: 19px;
-            }
-
-            .sales-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-    </style>
-    </head>
-
-    <body>
-
-        <p class="hint">
-            Geser ke kanan atau kiri. Klik cover untuk melihat detail game.
-        </p>
-
-        <div class="carousel-wrapper">
-
-            <button class="arrow arrow-left"
-                onclick="scrollCarousel(-1)">‹</button>
-
-            <button class="arrow arrow-right"
-                onclick="scrollCarousel(1)">›</button>
-
-            <div class="carousel" id="carousel"></div>
-
-        </div>
-
-        <!-- MODAL -->
-
-        <div class="modal-backdrop" id="modal-backdrop"
-             onclick="closeOutside(event)">
-
-            <div class="modal">
-
-                <button class="close-button"
-                    onclick="closeModal()">×</button>
-
-                <div id="modal-content"></div>
-
-            </div>
-        </div>
-
-        <script>
-            const games = __GAME_DATA__;
-
-            const carousel = document.getElementById("carousel");
-            const backdrop = document.getElementById("modal-backdrop");
-            const modalContent = document.getElementById("modal-content");
-
-            function safeText(value) {
-                const element = document.createElement("div");
-                element.textContent = value ?? "-";
-                return element.innerHTML;
-            }
-
-            function renderCards() {
-                carousel.innerHTML = games.map((game, index) => {
-                    const cover = game.cover
-                        ? `<img class="cover"
-                            src="${safeText(game.cover)}"
-                            alt="${safeText(game.name)}"
-                            loading="lazy">`
-                        : `<div class="no-cover">🎮<br>${safeText(game.name)}</div>`;
-
-                    return `
-                        <div class="game-card"
-                            onclick="showDetails(${index})">
-
-                            ${cover}
-
-                            <div class="game-name">
-                                ${safeText(game.name)}
-                            </div>
-
-                            <div class="game-sales">
-                                Global: ${safeText(game.global_sales)}
-                            </div>
-
-                        </div>
-                    `;
-                }).join("");
-            }
-
-            function scrollCarousel(direction) {
-                carousel.scrollBy({
-                    left: direction * 450,
-                    behavior: "smooth"
-                });
-            }
-
-            function showDetails(index) {
-                const game = games[index];
-
-                const cover = game.cover
-                    ? `<img class="modal-cover"
-                        src="${safeText(game.cover)}"
-                        alt="${safeText(game.name)}">`
-                    : `<div class="modal-cover-placeholder">
-                        🎮<br>${safeText(game.name)}
-                    </div>`;
-
-                const sales = [
-                    ["North America", game.na_sales],
-                    ["Europe", game.eu_sales],
-                    ["Japan", game.jp_sales],
-                    ["Other Regions", game.other_sales],
-                ];
-
-                modalContent.innerHTML = `
-                    <div class="modal-header">
-
-                        ${cover}
-
-                        <div class="game-info">
-
-                            <div class="game-title">
-                                ${safeText(game.name)}
-                            </div>
-
-                            <div class="rank-badge">
-                                GLOBAL RANK #${safeText(game.rank)}
-                            </div>
-
-                            <div class="info-line">
-                                <span>Platform:</span>
-                                ${safeText(game.platform)}
-                            </div>
-
-                            <div class="info-line">
-                                <span>Release Year:</span>
-                                ${safeText(game.year)}
-                            </div>
-
-                            <div class="info-line">
-                                <span>Genre:</span>
-                                ${safeText(game.genre)}
-                            </div>
-
-                            <div class="info-line">
-                                <span>Publisher:</span>
-                                ${safeText(game.publisher)}
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <div class="sales-heading">
-                        REGIONAL SALES PERFORMANCE
-                    </div>
-
-                    <div class="sales-grid">
-
-                        ${sales.map(([label, value]) => `
-                            <div class="sales-card">
-                                <div class="sales-label">
-                                    ${safeText(label)}
-                                </div>
-                                <div class="sales-value">
-                                    ${safeText(value)}
-                                </div>
-                            </div>
-                        `).join("")}
-
-                        <div class="sales-card global-sales">
-                            <div class="sales-label">
-                                GLOBAL SALES
-                            </div>
-                            <div class="sales-value">
-                                ${safeText(game.global_sales)}
-                            </div>
-                        </div>
-
-                    </div>
-                `;
-
-                backdrop.style.display = "flex";
-            }
-
-            function closeModal() {
-                backdrop.style.display = "none";
-            }
-
-            function closeOutside(event) {
-                if (event.target === backdrop) {
-                    closeModal();
-                }
-            }
-
-            document.addEventListener("keydown", function(event) {
-                if (event.key === "Escape") {
-                    closeModal();
-                }
-            });
-
-            renderCards();
-        </script>
-
-    </body>
-    </html>
-    """
-
-    html_code = html_code.replace("__GAME_DATA__", json_data)
-
-    components.html(
-        html_code,
-        height=390,
-        scrolling=False,
+    selected_index = game_carousel(
+        games=game_data,
+        key=component_key,
+        default=None,
     )
+
+    if selected_index is not None:
+        if isinstance(selected_index, int):
+            if 0 <= selected_index < len(game_data):
+                st.session_state.selected_game = game_data[
+                    selected_index
+                ]
+
+    selected_game = st.session_state.selected_game
+
+    if selected_game is not None:
+        _show_game_details(selected_game)
 
 
 def show_top_100_collection(df):
     st.subheader("🏆 Top 10 Best-Selling Games")
+
     st.caption(
         "Sepuluh game dengan Global Sales tertinggi. "
         "Klik cover untuk melihat informasi lengkap."
@@ -621,7 +179,10 @@ def show_top_100_collection(df):
         st.info("Tidak ada data game untuk ditampilkan.")
         return
 
-    _render_carousel(unique_games)
+    _render_carousel(
+        unique_games,
+        carousel_id="top_games_carousel",
+    )
 
 
 def show_game_collection(df):
@@ -656,4 +217,7 @@ def show_game_collection(df):
     start = (page - 1) * PAGE_SIZE
     end = start + PAGE_SIZE
 
-    _render_carousel(unique_games.iloc[start:end])
+    _render_carousel(
+        unique_games.iloc[start:end],
+        carousel_id="complete_collection_carousel",
+    )

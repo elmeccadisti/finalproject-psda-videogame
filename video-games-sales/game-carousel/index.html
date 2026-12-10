@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 8px 2px;
+    background: transparent;
+    color: #f1f5f9;
+    font-family: Arial, sans-serif;
+}
+
+.hint {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 0 0 8px 3px;
+}
+
+.carousel-wrapper {
+    position: relative;
+}
+
+.carousel {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 5px 17px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #64748b #1e293b;
+    -webkit-overflow-scrolling: touch;
+}
+
+.carousel::-webkit-scrollbar { height: 7px; }
+.carousel::-webkit-scrollbar-track {
+    background: #1e293b;
+    border-radius: 10px;
+}
+.carousel::-webkit-scrollbar-thumb {
+    background: #64748b;
+    border-radius: 10px;
+}
+
+.game-card {
+    flex: 0 0 150px;
+    width: 150px;
+    scroll-snap-align: start;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    user-select: none;
+}
+
+.game-card:hover {
+    transform: translateY(-5px);
+}
+
+.cover, .no-cover {
+    width: 150px;
+    height: 210px;
+    border-radius: 9px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    display: block;
+}
+
+.cover {
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.no-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.game-name {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: bold;
+    min-height: 34px;
+    overflow-wrap: anywhere;
+}
+
+.game-sales {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.arrow {
+    position: absolute;
+    z-index: 3;
+    top: 80px;
+    width: 36px;
+    height: 45px;
+    border: none;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.9);
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.arrow:hover { background: #6c4cff; }
+.arrow-left { left: 5px; }
+.arrow-right { right: 5px; }
+</style>
+</head>
+
+<body>
+<p class="hint">
+    Geser ke kanan atau kiri. Klik cover untuk melihat detail game.
+</p>
+
+<div class="carousel-wrapper">
+    <button class="arrow arrow-left"
+        onclick="scrollCarousel(-1)">‹</button>
+
+    <button class="arrow arrow-right"
+        onclick="scrollCarousel(1)">›</button>
+
+    <div class="carousel" id="carousel"></div>
+</div>
+
+<script>
+let games = [];
+const carousel = document.getElementById("carousel");
+
+function safeText(value) {
+    const element = document.createElement("div");
+    element.textContent = value ?? "-";
+    return element.innerHTML;
+}
+
+function sendToStreamlit(index) {
+    window.parent.postMessage({
+        isStreamlitMessage: true,
+        type: "streamlit:setComponentValue",
+        value: index
+    }, "*");
+}
+
+function renderCards() {
+    carousel.innerHTML = games.map((game, index) => {
+        const cover = game.cover
+            ? `<img class="cover"
+                src="${safeText(game.cover)}"
+                alt="${safeText(game.name)}"
+                loading="lazy">`
+            : `<div class="no-cover">
+                🎮 ${safeText(game.name)}
+              </div>`;
+
+        return `
+            <div class="game-card"
+                onclick="sendToStreamlit(${index})">
+                ${cover}
+
+                <div class="game-name">
+                    ${safeText(game.name)}
+                </div>
+
+                <div class="game-sales">
+                    Global: ${safeText(game.global_sales)}
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function scrollCarousel(direction) {
+    carousel.scrollBy({
+        left: direction * 450,
+        behavior: "smooth"
+    });
+}
+
+window.addEventListener("message", function(event) {
+    const message = event.data;
+
+    if (message && message.type === "streamlit:render") {
+        games = message.args.games || [];
+        renderCards();
+    }
+});
+
+window.parent.postMessage({
+    isStreamlitMessage: true,
+    type: "streamlit:componentReady",
+    apiVersion: 1
+}, "*");
+
+window.parent.postMessage({
+    isStreamlitMessage: true,
+    type: "streamlit:setFrameHeight",
+    height: 340
+}, "*");
+</script>
+</body>
+</html>
