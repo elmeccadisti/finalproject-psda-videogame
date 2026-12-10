@@ -1,5 +1,6 @@
 
-import json
+import html
+from urllib.parse import quote
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -13,6 +14,7 @@ PAGE_SIZE = 20
 
 
 def _get_unique_games(df):
+    """Mengambil game unik berdasarkan Global_Sales tertinggi."""
     ranked = quick_sort_sales(df)
 
     unique_games = ranked.drop_duplicates(
@@ -30,72 +32,178 @@ def _format_sales(value):
         return "-"
 
 
+def _show_game_details(game, cover_url=None):
+    """Menampilkan detail game menggunakan native Streamlit Dialog."""
+
+    @st.dialog("🎮 GAME DETAILS", width="large")
+    def game_dialog():
+        left, right = st.columns([0.8, 1.7], gap="large")
+
+        with left:
+            if cover_url:
+                st.image(cover_url, use_container_width=True)
+            else:
+                st.markdown(
+                    """
+                    <div style="
+                        height:300px;
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        background:#1e293b;
+                        border-radius:12px;
+                        font-size:60px;">
+                        🎮
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+        with right:
+            st.subheader(str(game.get("Name", "Unknown")))
+
+            st.markdown(
+                f"**Global Rank:** #{game.get('Rank', '-')}"
+            )
+
+            st.divider()
+
+            info_left, info_right = st.columns(2)
+
+            with info_left:
+                st.caption("PLATFORM")
+                st.write(str(game.get("Platform", "-")))
+
+                st.caption("RELEASE YEAR")
+                st.write(str(game.get("Year", "-")))
+
+            with info_right:
+                st.caption("GENRE")
+                st.write(str(game.get("Genre", "-")))
+
+                st.caption("PUBLISHER")
+                st.write(str(game.get("Publisher", "-")))
+
+        st.divider()
+
+        st.markdown("### 📊 Regional Sales Performance")
+
+        sales = [
+            ("North America", game.get("NA_Sales")),
+            ("Europe", game.get("EU_Sales")),
+            ("Japan", game.get("JP_Sales")),
+            ("Other Regions", game.get("Other_Sales")),
+        ]
+
+        sales_columns = st.columns(4)
+
+        for column, (label, value) in zip(sales_columns, sales):
+            with column:
+                st.metric(label, _format_sales(value))
+
+        st.write("")
+
+        st.metric(
+            "🌐 GLOBAL SALES",
+            _format_sales(game.get("Global_Sales")),
+        )
+
+        st.divider()
+
+        if st.button("Close Details", use_container_width=True):
+            if "selected_game" in st.query_params:
+                del st.query_params["selected_game"]
+
+            st.rerun()
+
+    game_dialog()
+
+
 def _render_carousel(games):
+    """Membuat carousel horizontal dengan link ke native dialog."""
+
     names = games["Name"].astype(str).tolist()
 
     with st.spinner("Menyiapkan cover game..."):
         cover_map = get_game_covers(names)
 
-    game_data = []
+    cards = []
 
     for _, game in games.iterrows():
         name = str(game.get("Name", "Unknown"))
+        cover_url = cover_map.get(name)
 
-        game_data.append({
-            "name": name,
-            "cover": cover_map.get(name) or "",
-            "rank": str(game.get("Rank", "-")),
-            "platform": str(game.get("Platform", "-")),
-            "year": str(game.get("Year", "-")),
-            "genre": str(game.get("Genre", "-")),
-            "publisher": str(game.get("Publisher", "-")),
-            "na_sales": _format_sales(game.get("NA_Sales")),
-            "eu_sales": _format_sales(game.get("EU_Sales")),
-            "jp_sales": _format_sales(game.get("JP_Sales")),
-            "other_sales": _format_sales(game.get("Other_Sales")),
-            "global_sales": _format_sales(game.get("Global_Sales")),
-        })
+        safe_name = html.escape(name)
+        safe_sales = html.escape(
+            _format_sales(game.get("Global_Sales"))
+        )
 
-    json_data = json.dumps(game_data, ensure_ascii=False)
-    json_data = (
-        json_data
-        .replace("<", "\\u003c")
-        .replace(">", "\\u003e")
-        .replace("&", "\\u0026")
-    )
+        # Klik kartu akan mengirim nama game ke halaman Streamlit.
+        detail_url = "?selected_game=" + quote(name, safe="")
 
-    html_code = """
+        if cover_url:
+            cover_html = f"""
+                <img
+                    class="game-cover"
+                    src="{html.escape(str(cover_url), quote=True)}"
+                    alt="{safe_name}"
+                    loading="lazy"
+                >
+            """
+        else:
+            cover_html = f"""
+                <div class="no-cover">
+                    🎮<br>{safe_name}
+                </div>
+            """
+
+        cards.append(f"""
+            <a class="game-card"
+               href="{detail_url}"
+               target="_top">
+
+                {cover_html}
+
+                <div class="game-name">{safe_name}</div>
+
+                <div class="game-sales">
+                    Global: {safe_sales}
+                </div>
+            </a>
+        """)
+
+    cards_html = "\n".join(cards)
+
+    html_code = f"""
     <!DOCTYPE html>
     <html>
     <head>
     <meta charset="UTF-8">
 
     <style>
-        * {
+        * {{
             box-sizing: border-box;
-        }
+        }}
 
-        body {
+        body {{
             margin: 0;
-            padding: 8px 2px;
+            padding: 8px 2px 12px;
             background: transparent;
             color: #f1f5f9;
             font-family: Arial, sans-serif;
-        }
+        }}
 
-        /* CAROUSEL */
-
-        .hint {
+        .hint {{
             color: #94a3b8;
             font-size: 12px;
-            margin: 0 0 8px 3px;
-        }
+            margin: 0 0 10px 3px;
+        }}
 
-        .carousel-wrapper {
+        .carousel-wrapper {{
             position: relative;
-        }
+        }}
 
-        .carousel {
+        .carousel {{
             display: flex;
             gap: 16px;
             overflow-x: auto;
@@ -106,36 +214,36 @@ def _render_carousel(games):
             scrollbar-width: thin;
             scrollbar-color: #64748b #1e293b;
             -webkit-overflow-scrolling: touch;
-        }
+        }}
 
-        .carousel::-webkit-scrollbar {
+        .carousel::-webkit-scrollbar {{
             height: 7px;
-        }
+        }}
 
-        .carousel::-webkit-scrollbar-track {
+        .carousel::-webkit-scrollbar-track {{
             background: #1e293b;
             border-radius: 10px;
-        }
+        }}
 
-        .carousel::-webkit-scrollbar-thumb {
+        .carousel::-webkit-scrollbar-thumb {{
             background: #64748b;
             border-radius: 10px;
-        }
+        }}
 
-        .game-card {
+        .game-card {{
             flex: 0 0 150px;
             width: 150px;
+            color: #f1f5f9;
+            text-decoration: none;
             scroll-snap-align: start;
-            cursor: pointer;
             transition: transform 0.2s ease;
-            user-select: none;
-        }
+        }}
 
-        .game-card:hover {
+        .game-card:hover {{
             transform: translateY(-5px);
-        }
+        }}
 
-        .cover {
+        .game-cover {{
             width: 150px;
             height: 210px;
             object-fit: cover;
@@ -143,10 +251,9 @@ def _render_carousel(games):
             border: 1px solid #334155;
             background: #1e293b;
             display: block;
-            pointer-events: none;
-        }
+        }}
 
-        .no-cover {
+        .no-cover {{
             width: 150px;
             height: 210px;
             border-radius: 9px;
@@ -159,24 +266,24 @@ def _render_carousel(games):
             padding: 10px;
             color: #94a3b8;
             font-size: 13px;
-        }
+        }}
 
-        .game-name {
+        .game-name {{
             margin-top: 8px;
             font-size: 12px;
             line-height: 1.4;
             font-weight: bold;
             min-height: 34px;
             overflow-wrap: anywhere;
-        }
+        }}
 
-        .game-sales {
+        .game-sales {{
             color: #94a3b8;
             font-size: 11px;
             margin-top: 3px;
-        }
+        }}
 
-        .arrow {
+        .arrow {{
             position: absolute;
             z-index: 3;
             top: 80px;
@@ -188,222 +295,19 @@ def _render_carousel(games):
             color: white;
             font-size: 25px;
             cursor: pointer;
-        }
+        }}
 
-        .arrow:hover {
+        .arrow:hover {{
             background: #6c4cff;
-        }
+        }}
 
-        .arrow-left {
+        .arrow-left {{
             left: 5px;
-        }
+        }}
 
-        .arrow-right {
+        .arrow-right {{
             right: 5px;
-        }
-
-        /* MODAL BACKGROUND */
-
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: rgba(0, 0, 0, 0.78);
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-        }
-
-        /* MODAL WINDOW */
-
-        .modal {
-            position: relative;
-            width: 88%;
-            max-width: 760px;
-            max-height: 88%;
-            overflow-y: auto;
-            background: #151d2c;
-            border: 1px solid #475569;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 15px 55px rgba(0,0,0,0.65);
-            animation: modalAppear 0.22s ease;
-        }
-
-        @keyframes modalAppear {
-            from {
-                opacity: 0;
-                transform: translateY(12px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .close-button {
-            position: absolute;
-            top: 13px;
-            right: 16px;
-            width: 34px;
-            height: 34px;
-            border: none;
-            border-radius: 50%;
-            background: #334155;
-            color: white;
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-        .close-button:hover {
-            background: #ef4444;
-        }
-
-        /* GAME INFORMATION */
-
-        .modal-header {
-            display: flex;
-            align-items: flex-start;
-            gap: 23px;
-            padding-right: 22px;
-        }
-
-        .modal-cover {
-            flex: 0 0 175px;
-            width: 175px;
-            height: 245px;
-            object-fit: cover;
-            border-radius: 10px;
-            background: #273449;
-            border: 1px solid #475569;
-        }
-
-        .modal-cover-placeholder {
-            flex: 0 0 175px;
-            width: 175px;
-            height: 245px;
-            border-radius: 10px;
-            background: #273449;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #94a3b8;
-            text-align: center;
-            padding: 12px;
-        }
-
-        .game-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .game-title {
-            color: #e2d9ff;
-            font-size: 23px;
-            line-height: 1.3;
-            font-weight: bold;
-            margin: 5px 0 12px;
-            overflow-wrap: anywhere;
-        }
-
-        .rank-badge {
-            display: inline-block;
-            padding: 6px 10px;
-            background: #312e81;
-            color: #c4b5fd;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-
-        .info-line {
-            color: #cbd5e1;
-            font-size: 13px;
-            line-height: 1.7;
-            margin: 5px 0;
-        }
-
-        .info-line span {
-            color: #94a3b8;
-        }
-
-        .sales-heading {
-            margin: 23px 0 11px;
-            color: #c4b5fd;
-            font-size: 12px;
-            font-weight: bold;
-            letter-spacing: 1.2px;
-        }
-
-        .sales-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-        }
-
-        .sales-card {
-            padding: 13px;
-            background: #243147;
-            border: 1px solid #334155;
-            border-radius: 9px;
-            min-width: 0;
-        }
-
-        .sales-label {
-            color: #94a3b8;
-            font-size: 11px;
-            margin-bottom: 7px;
-        }
-
-        .sales-value {
-            color: #f1f5f9;
-            font-size: 16px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
-
-        .global-sales {
-            background: linear-gradient(135deg, #312e81, #4338ca);
-            border-color: #6366f1;
-        }
-
-        .global-sales .sales-label {
-            color: #c7d2fe;
-        }
-
-        .global-sales .sales-value {
-            color: white;
-            font-size: 19px;
-        }
-
-        @media (max-width: 550px) {
-            .modal {
-                width: 96%;
-                padding: 18px;
-            }
-
-            .modal-header {
-                flex-direction: column;
-                gap: 14px;
-            }
-
-            .modal-cover,
-            .modal-cover-placeholder {
-                width: 125px;
-                height: 175px;
-                flex-basis: 175px;
-            }
-
-            .game-title {
-                font-size: 19px;
-            }
-
-            .sales-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
+        }}
     </style>
     </head>
 
@@ -421,210 +325,84 @@ def _render_carousel(games):
             <button class="arrow arrow-right"
                 onclick="scrollCarousel(1)">›</button>
 
-            <div class="carousel" id="carousel"></div>
-
-        </div>
-
-        <!-- MODAL -->
-
-        <div class="modal-backdrop" id="modal-backdrop"
-             onclick="closeOutside(event)">
-
-            <div class="modal">
-
-                <button class="close-button"
-                    onclick="closeModal()">×</button>
-
-                <div id="modal-content"></div>
-
+            <div class="carousel" id="carousel">
+                {cards_html}
             </div>
+
         </div>
 
         <script>
-            const games = __GAME_DATA__;
-
             const carousel = document.getElementById("carousel");
-            const backdrop = document.getElementById("modal-backdrop");
-            const modalContent = document.getElementById("modal-content");
 
-            function safeText(value) {
-                const element = document.createElement("div");
-                element.textContent = value ?? "-";
-                return element.innerHTML;
-            }
-
-            function renderCards() {
-                carousel.innerHTML = games.map((game, index) => {
-                    const cover = game.cover
-                        ? `<img class="cover"
-                            src="${safeText(game.cover)}"
-                            alt="${safeText(game.name)}"
-                            loading="lazy">`
-                        : `<div class="no-cover">🎮<br>${safeText(game.name)}</div>`;
-
-                    return `
-                        <div class="game-card"
-                            onclick="showDetails(${index})">
-
-                            ${cover}
-
-                            <div class="game-name">
-                                ${safeText(game.name)}
-                            </div>
-
-                            <div class="game-sales">
-                                Global: ${safeText(game.global_sales)}
-                            </div>
-
-                        </div>
-                    `;
-                }).join("");
-            }
-
-            function scrollCarousel(direction) {
-                carousel.scrollBy({
+            function scrollCarousel(direction) {{
+                carousel.scrollBy({{
                     left: direction * 450,
                     behavior: "smooth"
-                });
-            }
-
-            function showDetails(index) {
-                const game = games[index];
-
-                const cover = game.cover
-                    ? `<img class="modal-cover"
-                        src="${safeText(game.cover)}"
-                        alt="${safeText(game.name)}">`
-                    : `<div class="modal-cover-placeholder">
-                        🎮<br>${safeText(game.name)}
-                    </div>`;
-
-                const sales = [
-                    ["North America", game.na_sales],
-                    ["Europe", game.eu_sales],
-                    ["Japan", game.jp_sales],
-                    ["Other Regions", game.other_sales],
-                ];
-
-                modalContent.innerHTML = `
-                    <div class="modal-header">
-
-                        ${cover}
-
-                        <div class="game-info">
-
-                            <div class="game-title">
-                                ${safeText(game.name)}
-                            </div>
-
-                            <div class="rank-badge">
-                                GLOBAL RANK #${safeText(game.rank)}
-                            </div>
-
-                            <div class="info-line">
-                                <span>Platform:</span>
-                                ${safeText(game.platform)}
-                            </div>
-
-                            <div class="info-line">
-                                <span>Release Year:</span>
-                                ${safeText(game.year)}
-                            </div>
-
-                            <div class="info-line">
-                                <span>Genre:</span>
-                                ${safeText(game.genre)}
-                            </div>
-
-                            <div class="info-line">
-                                <span>Publisher:</span>
-                                ${safeText(game.publisher)}
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <div class="sales-heading">
-                        REGIONAL SALES PERFORMANCE
-                    </div>
-
-                    <div class="sales-grid">
-
-                        ${sales.map(([label, value]) => `
-                            <div class="sales-card">
-                                <div class="sales-label">
-                                    ${safeText(label)}
-                                </div>
-                                <div class="sales-value">
-                                    ${safeText(value)}
-                                </div>
-                            </div>
-                        `).join("")}
-
-                        <div class="sales-card global-sales">
-                            <div class="sales-label">
-                                GLOBAL SALES
-                            </div>
-                            <div class="sales-value">
-                                ${safeText(game.global_sales)}
-                            </div>
-                        </div>
-
-                    </div>
-                `;
-
-                backdrop.style.display = "flex";
-            }
-
-            function closeModal() {
-                backdrop.style.display = "none";
-            }
-
-            function closeOutside(event) {
-                if (event.target === backdrop) {
-                    closeModal();
-                }
-            }
-
-            document.addEventListener("keydown", function(event) {
-                if (event.key === "Escape") {
-                    closeModal();
-                }
-            });
-
-            renderCards();
+                }});
+            }}
         </script>
 
     </body>
     </html>
     """
 
-    html_code = html_code.replace("__GAME_DATA__", json_data)
-
     components.html(
         html_code,
-        height=390,
+        height=340,
         scrolling=False,
     )
 
 
+def _open_selected_game(games):
+    """Membuka dialog jika pengguna memilih sebuah game."""
+
+    selected_name = st.query_params.get("selected_game")
+
+    if not selected_name:
+        return
+
+    matched = games[
+        games["Name"].astype(str) == str(selected_name)
+    ]
+
+    if matched.empty:
+        del st.query_params["selected_game"]
+        return
+
+    game = matched.iloc[0].to_dict()
+
+    with st.spinner("Memuat informasi game..."):
+        cover_map = get_game_covers([str(selected_name)])
+
+    _show_game_details(
+        game,
+        cover_map.get(str(selected_name)),
+    )
+
+
 def show_top_100_collection(df):
+    """Menampilkan Top 10 Best-Selling Games."""
+
+    unique_games = _get_unique_games(df).head(10)
+
     st.subheader("🏆 Top 10 Best-Selling Games")
     st.caption(
         "Sepuluh game dengan Global Sales tertinggi. "
         "Klik cover untuk melihat informasi lengkap."
     )
 
-    unique_games = _get_unique_games(df).head(10)
-
     if unique_games.empty:
-        st.info("Tidak ada data game untuk ditampilkan.")
+        st.info("Tidak ada data game.")
         return
 
     _render_carousel(unique_games)
 
+    _open_selected_game(unique_games)
+
 
 def show_game_collection(df):
+    """Menampilkan koleksi game dengan pagination."""
+
     show_page_header(
         "Game Collection",
         "Explore video games ranked by global sales.",
@@ -656,4 +434,8 @@ def show_game_collection(df):
     start = (page - 1) * PAGE_SIZE
     end = start + PAGE_SIZE
 
-    _render_carousel(unique_games.iloc[start:end])
+    current_games = unique_games.iloc[start:end]
+
+    _render_carousel(current_games)
+
+    _open_selected_game(unique_games)
