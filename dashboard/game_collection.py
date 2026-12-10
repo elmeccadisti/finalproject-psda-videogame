@@ -1,5 +1,6 @@
 
 import streamlit as st
+import pandas as pd
 
 from src.sorting_sales import quick_sort_sales
 from src.steamgriddb import get_game_covers
@@ -10,24 +11,99 @@ from dashboard.layout import show_page_header
 # CONFIGURATION
 # =====================================
 PAGE_SIZE = 20
-CAROUSEL_CARD_WIDTH = 220
 
 
 # =====================================
-# SORT AND REMOVE DUPLICATES
+# CAROUSEL STYLE
+# =====================================
+def _apply_carousel_style():
+
+    st.markdown(
+        """
+        <style>
+
+        /* Horizontal scroll area */
+        .st-key-top100_carousel {
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            scrollbar-width: thin;
+            scrollbar-color: #38BDF8 #1E293B;
+            padding-bottom: 15px;
+        }
+
+        /* Keep cards in one row */
+        .st-key-top100_carousel [data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            gap: 16px !important;
+            padding: 8px 4px 18px 4px;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #38BDF8 #1E293B;
+        }
+
+        /* Card width */
+        .st-key-top100_carousel [data-testid="column"] {
+            flex: 0 0 205px !important;
+            min-width: 205px !important;
+            max-width: 205px !important;
+        }
+
+        /* Game card */
+        .st-key-top100_carousel [data-testid="stVerticalBlockBorderWrapper"] {
+            background: #1E293B;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 8px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .st-key-top100_carousel [data-testid="stVerticalBlockBorderWrapper"]:hover {
+            border-color: #38BDF8;
+            transform: translateY(-4px);
+        }
+
+        /* Cover image */
+        .st-key-top100_carousel img {
+            height: 245px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        /* Scrollbar for Webkit browsers */
+        .st-key-top100_carousel ::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .st-key-top100_carousel ::-webkit-scrollbar-track {
+            background: #1E293B;
+            border-radius: 10px;
+        }
+
+        .st-key-top100_carousel ::-webkit-scrollbar-thumb {
+            background: #38BDF8;
+            border-radius: 10px;
+        }
+
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+# =====================================
+# SORT GAMES
 # =====================================
 @st.cache_data(show_spinner=False)
 def _get_unique_games(df):
-    """
-    Menggunakan Quick Sort buatan Orang 2
-    untuk mengurutkan Global_Sales descending.
 
-    Setelah sorting, ambil satu record untuk
-    setiap judul game.
-    """
-
+    # Quick Sort buatan Orang 2
     ranked = quick_sort_sales(df)
 
+    # Ambil satu record setiap judul game
     unique_games = ranked.drop_duplicates(
         subset=["Name"],
         keep="first"
@@ -37,69 +113,32 @@ def _get_unique_games(df):
 
 
 # =====================================
-# FORMAT HELPER
-# =====================================
-def _format_value(value):
-
-    if pd_is_missing(value):
-        return "-"
-
-    return str(value)
-
-
-def pd_is_missing(value):
-    import pandas as pd
-    return pd.isna(value)
-
-
-def _format_sales(value):
-
-    if pd_is_missing(value):
-        return "-"
-
-    try:
-        return f"{float(value):,.2f} million"
-    except (ValueError, TypeError):
-        return "-"
-
-
-# =====================================
 # GAME DETAIL
 # =====================================
 def _show_game_details(game):
 
-    st.markdown(f"### 🎮 {game.get('Name', 'Unknown Game')}")
+    st.subheader(f"🎮 {game.get('Name', 'Unknown')}")
 
     st.divider()
 
-    st.markdown("**GAME INFORMATION**")
+    left, right = st.columns(2)
 
-    info_left, info_right = st.columns(2)
+    with left:
+        st.markdown("**GAME INFORMATION**")
+        st.write(f"Rank: {_format_value(game.get('Rank'))}")
+        st.write(f"Platform: {_format_value(game.get('Platform'))}")
+        st.write(f"Year: {_format_value(game.get('Year'))}")
 
-    with info_left:
-
-        st.write("**Rank**")
-        st.write(_format_value(game.get("Rank")))
-
-        st.write("**Platform**")
-        st.write(_format_value(game.get("Platform")))
-
-        st.write("**Release Year**")
-        st.write(_format_value(game.get("Year")))
-
-    with info_right:
-
-        st.write("**Genre**")
-        st.write(_format_value(game.get("Genre")))
-
-        st.write("**Publisher**")
-        st.write(_format_value(game.get("Publisher")))
+    with right:
+        st.markdown("**GAME CATEGORY**")
+        st.write(f"Genre: {_format_value(game.get('Genre'))}")
+        st.write(f"Publisher: {_format_value(game.get('Publisher'))}")
 
     st.divider()
 
     st.markdown("**SALES PERFORMANCE**")
 
-    sales_data = [
+    sales = [
         ("North America", game.get("NA_Sales")),
         ("Europe", game.get("EU_Sales")),
         ("Japan", game.get("JP_Sales")),
@@ -107,72 +146,75 @@ def _show_game_details(game):
         ("Global Sales", game.get("Global_Sales")),
     ]
 
-    for region, sales in sales_data:
+    for region, value in sales:
+        st.write(f"**{region}:** {_format_sales(value)}")
 
-        st.write(
-            f"**{region}:** {_format_sales(sales)}"
-        )
+
+def _format_value(value):
+
+    if pd.isna(value):
+        return "-"
+
+    return str(value)
+
+
+def _format_sales(value):
+
+    if pd.isna(value):
+        return "-"
+
+    return f"{float(value):,.2f} million"
 
 
 # =====================================
-# HORIZONTAL GAME CAROUSEL
+# HORIZONTAL CAROUSEL
 # =====================================
 def _render_top_carousel(games):
 
     if games.empty:
-        st.info("Tidak ada game yang ditemukan.")
+        st.info("No games available.")
         return
 
-    game_names = games["Name"].astype(str).tolist()
+    names = games["Name"].astype(str).tolist()
 
-    with st.spinner("Memuat game covers..."):
-        cover_map = get_game_covers(game_names)
+    with st.spinner("Loading game covers..."):
+        cover_map = get_game_covers(names)
 
-    # Horizontal container:
-    # Kartu tidak membungkus ke baris berikutnya.
+    # Container khusus carousel
     with st.container(
+        key="top100_carousel",
         horizontal=True,
-        height=455,
-        gap="medium",
-        horizontal_alignment="left",
-        vertical_alignment="top",
-        wrap=False
+        height=440,
+        gap="medium"
     ):
 
         for _, game in games.iterrows():
 
-            game_name = str(game["Name"])
-            cover_url = cover_map.get(game_name)
+            name = str(game["Name"])
+            cover = cover_map.get(name)
 
             with st.container(
-                width=CAROUSEL_CARD_WIDTH,
+                width=205,
                 border=True,
                 gap="small"
             ):
 
-                if cover_url:
-
+                if cover:
                     st.image(
-                        cover_url,
-                        width=180
+                        cover,
+                        use_container_width=True
                     )
-
                 else:
-
                     st.markdown(
                         """
                         <div style="
-                            width: 180px;
-                            height: 250px;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            background: #1E293B;
-                            border: 1px solid #334155;
-                            border-radius: 8px;
-                            color: #94A3B8;
-                            text-align: center;
-                            padding: 10px;
+                            height:245px;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            background:#111827;
+                            color:#94A3B8;
+                            border-radius:8px;
                         ">
                             Cover unavailable
                         </div>
@@ -181,7 +223,7 @@ def _render_top_carousel(games):
                     )
 
                 st.markdown(
-                    f"**{game_name}**"
+                    f"**{name}**"
                 )
 
                 st.caption(
@@ -189,19 +231,19 @@ def _render_top_carousel(games):
                     f"{_format_sales(game.get('Global_Sales'))}"
                 )
 
-                # Tombol detail membuka informasi game
                 with st.popover(
-                    "Lihat detail",
+                    "View details",
                     use_container_width=True
                 ):
-
                     _show_game_details(game.to_dict())
 
 
 # =====================================
-# TOP 100 BEST-SELLING GAMES
+# TOP 100
 # =====================================
 def show_top_100_collection(df):
+
+    _apply_carousel_style()
 
     st.write("")
 
@@ -213,135 +255,106 @@ def show_top_100_collection(df):
     st.subheader("Top 100 best-selling games")
 
     st.caption(
-        "Explore the top 100 games based on global sales. "
-        "Scroll horizontally to discover more games."
+        "Discover the best-selling games. "
+        "Scroll horizontally to explore the collection."
     )
 
-    # Quick Sort buatan Orang 2
-    unique_games = _get_unique_games(df).head(100)
+    games = _get_unique_games(df).head(100)
 
-    total_games = len(unique_games)
-
-    if total_games == 0:
-        st.info("Tidak ada game yang ditemukan.")
+    if games.empty:
+        st.info("No games available.")
         return
 
-    # 20 game per halaman
-    total_pages = (
-        total_games + PAGE_SIZE - 1
-    ) // PAGE_SIZE
+    total_pages = (len(games) + PAGE_SIZE - 1) // PAGE_SIZE
 
     page = st.selectbox(
-        "Top 100 page",
+        "Collection page",
         options=list(range(1, total_pages + 1)),
-        format_func=lambda value: (
-            f"Page {value} of {total_pages}"
-        ),
+        format_func=lambda x: f"Page {x} of {total_pages}",
         key="top100_carousel_page"
     )
 
     start = (page - 1) * PAGE_SIZE
     end = start + PAGE_SIZE
 
-    current_games = unique_games.iloc[start:end]
+    current_games = games.iloc[start:end]
 
     st.caption(
-        f"Showing games {start + 1}–"
-        f"{min(end, total_games)} of {total_games}"
+        f"Showing {start + 1}–{min(end, len(games))} "
+        f"of {len(games)} games"
     )
 
-    # Horizontal carousel
     _render_top_carousel(current_games)
 
 
 # =====================================
-# GAME GRID FOR COMPLETE COLLECTION
+# COMPLETE GAME COLLECTION
 # =====================================
 def _render_game_grid(games):
 
     if games.empty:
-        st.info("Tidak ada game yang ditemukan.")
+        st.info("No games found.")
         return
 
-    game_names = games["Name"].astype(str).tolist()
+    names = games["Name"].astype(str).tolist()
 
-    with st.spinner("Memuat cover game..."):
-        cover_map = get_game_covers(game_names)
+    with st.spinner("Loading game covers..."):
+        cover_map = get_game_covers(names)
 
     columns = st.columns(4, gap="medium")
 
     for index, (_, game) in enumerate(games.iterrows()):
 
-        game_name = str(game["Name"])
-        cover_url = cover_map.get(game_name)
+        name = str(game["Name"])
 
         with columns[index % 4]:
 
-            if cover_url:
+            cover = cover_map.get(name)
 
-                st.image(
-                    cover_url,
-                    use_container_width=True
-                )
-
+            if cover:
+                st.image(cover, use_container_width=True)
             else:
-
                 st.info("Cover unavailable")
 
-            st.markdown(f"**{game_name}**")
+            st.markdown(f"**{name}**")
 
             st.caption(
                 f"{game.get('Platform', '-')} · "
                 f"{_format_sales(game.get('Global_Sales'))}"
             )
 
-            with st.popover(
-                "Lihat detail",
-                use_container_width=True
-            ):
-
+            with st.popover("View details"):
                 _show_game_details(game.to_dict())
 
 
-# =====================================
-# PAGINATION
-# =====================================
-def _render_paginated_games(games, key_prefix):
+def _render_paginated_games(games):
 
-    total_games = len(games)
-
-    if total_games == 0:
-        st.info("Tidak ada game yang ditemukan.")
+    if games.empty:
+        st.info("No games found.")
         return
 
-    total_pages = (
-        total_games + PAGE_SIZE - 1
-    ) // PAGE_SIZE
+    total_pages = (len(games) + PAGE_SIZE - 1) // PAGE_SIZE
 
     page = st.selectbox(
-        "Pilih halaman",
+        "Choose page",
         options=list(range(1, total_pages + 1)),
-        format_func=lambda value: (
-            f"Halaman {value} dari {total_pages}"
-        ),
-        key=f"{key_prefix}_page"
+        format_func=lambda x: f"Page {x} of {total_pages}",
+        key="catalogue_page"
     )
 
     start = (page - 1) * PAGE_SIZE
     end = start + PAGE_SIZE
 
     st.caption(
-        f"Menampilkan {start + 1}–"
-        f"{min(end, total_games)} dari {total_games:,} game"
+        f"Showing {start + 1}–{min(end, len(games))} "
+        f"of {len(games):,} games"
     )
 
-    _render_game_grid(
-        games.iloc[start:end]
-    )
+    _render_game_grid(games.iloc[start:end])
 
 
 # =====================================
-# COMPLETE GAME COLLECTION
+# GAME COLLECTION PAGE
 # =====================================
 def show_game_collection(df):
 
@@ -350,41 +363,25 @@ def show_game_collection(df):
         "Explore the complete PIXELVAULT video game archive."
     )
 
-    unique_games = _get_unique_games(df)
+    games = _get_unique_games(df)
 
-    st.markdown(
-        f"**{len(unique_games):,} unique game titles**"
-    )
+    st.markdown(f"**{len(games):,} unique game titles**")
 
-    st.write("")
-
-    search_query = st.text_input(
+    query = st.text_input(
         "Search game title",
-        placeholder="Example: Super Mario, Pokemon, Wii Sports...",
-        key="game_collection_search"
+        placeholder="Search Super Mario, Pokemon, Wii Sports..."
     )
 
-    if search_query.strip():
+    if query.strip():
 
-        filtered_games = unique_games[
-            unique_games["Name"]
-            .astype(str)
-            .str.contains(
-                search_query.strip(),
+        games = games[
+            games["Name"].astype(str).str.contains(
+                query.strip(),
                 case=False,
                 na=False
             )
         ].reset_index(drop=True)
 
-    else:
+    st.caption(f"{len(games):,} games found.")
 
-        filtered_games = unique_games
-
-    st.caption(
-        f"{len(filtered_games):,} game ditemukan."
-    )
-
-    _render_paginated_games(
-        filtered_games,
-        key_prefix="catalogue"
-    )
+    _render_paginated_games(games)
