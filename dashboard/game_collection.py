@@ -1,5 +1,4 @@
 
-import json
 from pathlib import Path
 
 import streamlit as st
@@ -12,11 +11,11 @@ from dashboard.layout import show_page_header
 
 PAGE_SIZE = 20
 
-# Memanggil custom component carousel
+# Lokasi custom component
 COMPONENT_PATH = (
     Path(__file__).resolve().parent.parent
     / "components"
-    / "game_carousel"
+    / "game-carousel"
 )
 
 game_carousel = components.declare_component(
@@ -75,13 +74,17 @@ def _prepare_game_data(games):
 
 
 def _show_game_details(game):
+
     @st.dialog("Game Details", width="large")
     def show_dialog():
         col_cover, col_info = st.columns([1, 2])
 
         with col_cover:
             if game["cover"]:
-                st.image(game["cover"], use_container_width=True)
+                st.image(
+                    game["cover"],
+                    use_container_width=True,
+                )
             else:
                 st.markdown("### 🎮 Cover tidak tersedia")
 
@@ -135,7 +138,6 @@ def _render_carousel(games, carousel_id):
 
     game_data = _prepare_game_data(games)
 
-    # Siapkan versi component agar bisa di-reset setelah dialog ditutup
     if "carousel_version" not in st.session_state:
         st.session_state.carousel_version = 0
 
