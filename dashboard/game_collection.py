@@ -11,7 +11,6 @@ from dashboard.layout import show_page_header
 
 PAGE_SIZE = 20
 
-# Lokasi custom component
 COMPONENT_PATH = (
     Path(__file__).resolve().parent.parent
     / "components"
@@ -77,51 +76,69 @@ def _show_game_details(game):
 
     @st.dialog("Game Details", width="large")
     def show_dialog():
-        col_cover, col_info = st.columns([1, 2])
+
+        # BAGIAN ATAS: COVER DAN INFORMASI GAME
+        col_cover, col_info = st.columns(
+            [1, 3],
+            vertical_alignment="center",
+        )
 
         with col_cover:
             if game["cover"]:
                 st.image(
                     game["cover"],
-                    use_container_width=True,
+                    width=125,
                 )
             else:
-                st.markdown("### 🎮 Cover tidak tersedia")
+                st.markdown("### 🎮")
 
         with col_info:
-            st.subheader(game["name"])
+            st.markdown(f"### {game['name']}")
 
-            st.markdown(
-                f"**GLOBAL RANK #{game['rank']}**"
+            st.caption(
+                f"GLOBAL RANK #{game['rank']}"
             )
 
-            st.write(f"**Platform:** {game['platform']}")
-            st.write(f"**Release Year:** {game['year']}")
-            st.write(f"**Genre:** {game['genre']}")
-            st.write(f"**Publisher:** {game['publisher']}")
+            st.caption(
+                f"**Platform:** {game['platform']}  ·  "
+                f"**Year:** {game['year']}"
+            )
+
+            st.caption(
+                f"**Genre:** {game['genre']}"
+            )
+
+            st.caption(
+                f"**Publisher:** {game['publisher']}"
+            )
 
         st.divider()
 
-        st.markdown("### Regional Sales Performance")
+        # BAGIAN BAWAH: REGIONAL SALES
+        st.markdown("**Regional Sales Performance**")
 
-        col1, col2, col3 = st.columns(3)
+        sales_columns = st.columns(5)
 
-        with col1:
-            st.metric("North America", game["na_sales"])
+        sales_data = [
+            ("North America", game["na_sales"]),
+            ("Europe", game["eu_sales"]),
+            ("Japan", game["jp_sales"]),
+            ("Other Regions", game["other_sales"]),
+            ("Global Sales", game["global_sales"]),
+        ]
 
-        with col2:
-            st.metric("Europe", game["eu_sales"])
+        for column, (label, value) in zip(
+            sales_columns,
+            sales_data,
+        ):
+            with column:
+                st.metric(
+                    label=label,
+                    value=value,
+                    label_visibility="visible",
+                )
 
-        with col3:
-            st.metric("Japan", game["jp_sales"])
-
-        col4, col5 = st.columns(2)
-
-        with col4:
-            st.metric("Other Regions", game["other_sales"])
-
-        with col5:
-            st.metric("Global Sales", game["global_sales"])
+        st.divider()
 
         if st.button("Tutup", use_container_width=True):
             st.session_state.carousel_version += 1
