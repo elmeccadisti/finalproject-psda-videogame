@@ -1,4 +1,7 @@
 
+import html
+from urllib.parse import quote
+
 import streamlit as st
 
 from src.sorting_sales import quick_sort_sales
@@ -7,7 +10,7 @@ from dashboard.layout import show_page_header
 
 
 PAGE_SIZE = 20
-CARDS_PER_ROW = 5
+CARDS_PER_VIEW = 5
 
 
 def _get_unique_games(df):
@@ -30,15 +33,56 @@ def _format_sales(value):
 
 
 def _show_game_details(game, cover_url=None):
-    """Menampilkan detail game menggunakan native Streamlit Dialog."""
+    """Popup detail game dengan ukuran teks lebih proporsional."""
 
     @st.dialog("🎮 GAME DETAILS", width="large")
     def game_dialog():
+
+        st.markdown(
+            """
+            <style>
+            [data-testid="stDialog"] h1 {
+                font-size: 1.35rem !important;
+            }
+
+            [data-testid="stDialog"] h2 {
+                font-size: 1.15rem !important;
+            }
+
+            [data-testid="stDialog"] h3 {
+                font-size: 1rem !important;
+            }
+
+            [data-testid="stDialog"] p,
+            [data-testid="stDialog"] label,
+            [data-testid="stDialog"] .stMarkdown {
+                font-size: 0.88rem !important;
+            }
+
+            [data-testid="stDialog"] [data-testid="stMetricValue"] {
+                font-size: 1.25rem !important;
+            }
+
+            [data-testid="stDialog"] [data-testid="stMetricLabel"] {
+                font-size: 0.75rem !important;
+            }
+
+            [data-testid="stDialog"] [data-testid="stCaptionContainer"] {
+                font-size: 0.75rem !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
         left, right = st.columns([0.8, 1.7], gap="large")
 
         with left:
             if cover_url:
-                st.image(cover_url, use_container_width=True)
+                st.image(
+                    cover_url,
+                    use_container_width=True,
+                )
             else:
                 st.markdown(
                     """
@@ -49,7 +93,7 @@ def _show_game_details(game, cover_url=None):
                         justify-content:center;
                         background:#1e293b;
                         border-radius:12px;
-                        font-size:60px;">
+                        font-size:48px;">
                         🎮
                     </div>
                     """,
@@ -82,6 +126,7 @@ def _show_game_details(game, cover_url=None):
                 st.write(str(game.get("Publisher", "-")))
 
         st.divider()
+
         st.markdown("### 📊 Regional Sales Performance")
 
         sales = [
@@ -106,79 +151,210 @@ def _show_game_details(game, cover_url=None):
 
         st.divider()
 
-        if st.button("Close Details", use_container_width=True):
-            st.session_state.pop("selected_game", None)
+        if st.button(
+            "Close Details",
+            use_container_width=True,
+        ):
+            if "selected_game" in st.query_params:
+                del st.query_params["selected_game"]
+
             st.rerun()
 
     game_dialog()
 
 
 def _render_carousel(games, key_prefix="games"):
-    """
-    Menampilkan card game dengan tombol native Streamlit.
-    Setiap tombol memilih game untuk ditampilkan dalam dialog.
-    """
+    """Carousel horizontal dengan gambar yang bisa diklik."""
+
+    if games.empty:
+        st.info("Tidak ada data game.")
+        return
 
     names = games["Name"].astype(str).tolist()
 
     with st.spinner("Menyiapkan cover game..."):
         cover_map = get_game_covers(names)
 
-    for start in range(0, len(games), CARDS_PER_ROW):
-        row_games = games.iloc[start:start + CARDS_PER_ROW]
-        columns = st.columns(CARDS_PER_ROW)
+    index_key = f"{key_prefix}_carousel_index"
 
-        for offset, (_, game) in enumerate(row_games.iterrows()):
-            card_index = start + offset
-            name = str(game.get("Name", "Unknown"))
-            cover_url = cover_map.get(name)
+    if index_key not in st.session_state:
+        st.session_state[index_key] = 0
 
-            with columns[offset]:
-                if cover_url:
-                    st.image(
-                        cover_url,
-                        use_container_width=True,
-                    )
-                else:
-                    st.markdown(
-                        """
-                        <div style="
-                            height:190px;
-                            display:flex;
-                            align-items:center;
-                            justify-content:center;
-                            background:#1e293b;
-                            border:1px solid #334155;
-                            border-radius:9px;
-                            font-size:42px;">
-                            🎮
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+    max_start = max(0, len(games) - CARDS_PER_VIEW)
 
-                st.markdown(
-                    f"**{name}**"
-                )
+    start = min(
+        st.session_state[index_key],
+        max_start,
+    )
 
-                st.caption(
-                    f"Global Sales: "
-                    f"{_format_sales(game.get('Global_Sales'))}"
-                )
+    st.session_state[index_key] = start
 
-                if st.button(
-                    "🔎 View Details",
-                    key=f"{key_prefix}_{card_index}",
-                    use_container_width=True,
-                ):
-                    st.session_state["selected_game"] = name
-                    st.rerun()
+    end = min(start + CARDS_PER_VIEW, len(games))
+
+    # Navigasi carousel
+    nav_left, nav_info, nav_right = st.columns([1, 5, 1])
+
+    with nav_left:
+        if st.button(
+            "◀",
+            key=f"{key_prefix}_previous",
+            disabled=(start == 0),
+            use_container_width=True,
+        ):
+            st.session_state[index_key] = max(
+                0,
+                start - CARDS_PER_VIEW,
+            )
+            st.rerun()
+
+    with nav_info:
+        st.caption(
+            f"Games {start + 1}–{end} of {len(games)}"
+        )
+
+    with nav_right:
+        if st.button(
+            "▶",
+            key=f"{key_prefix}_next",
+            disabled=(end >= len(games)),
+            use_container_width=True,
+        ):
+            st.session_state[index_key] = min(
+                max_start,
+                start + CARDS_PER_VIEW,
+            )
+            st.rerun()
+
+    # Membuat card HTML
+    cards = []
+
+    for _, game in games.iloc[start:end].iterrows():
+        name = str(game.get("Name", "Unknown"))
+        safe_name = html.escape(name)
+        cover_url = cover_map.get(name)
+
+        sales = html.escape(
+            _format_sales(game.get("Global_Sales"))
+        )
+
+        detail_url = "?selected_game=" + quote(name, safe="")
+
+        if cover_url:
+            image_content = f"""
+                <img
+                    class="game-cover"
+                    src="{html.escape(str(cover_url), quote=True)}"
+                    alt="{safe_name}"
+                >
+            """
+        else:
+            image_content = """
+                <div class="no-cover">🎮</div>
+            """
+
+        cards.append(f"""
+            <div class="game-card">
+                <a href="{detail_url}" class="game-link">
+                    {image_content}
+                    <div class="game-name">{safe_name}</div>
+                    <div class="game-sales">
+                        Global: {sales}
+                    </div>
+                </a>
+            </div>
+        """)
+
+    cards_html = "\n".join(cards)
+
+    carousel_html = f"""
+    <style>
+        .game-carousel {{
+            display: flex;
+            gap: 16px;
+            width: 100%;
+            overflow-x: auto;
+            padding: 8px 4px 16px;
+            scrollbar-width: thin;
+            scrollbar-color: #64748b #1e293b;
+        }}
+
+        .game-carousel::-webkit-scrollbar {{
+            height: 7px;
+        }}
+
+        .game-carousel::-webkit-scrollbar-thumb {{
+            background: #64748b;
+            border-radius: 10px;
+        }}
+
+        .game-card {{
+            flex: 0 0 150px;
+            width: 150px;
+            min-width: 150px;
+        }}
+
+        .game-link {{
+            display: block;
+            color: inherit;
+            text-decoration: none;
+        }}
+
+        .game-cover {{
+            width: 150px;
+            height: 210px;
+            object-fit: cover;
+            border-radius: 9px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            display: block;
+            transition: transform 0.2s ease;
+        }}
+
+        .game-link:hover .game-cover {{
+            transform: translateY(-5px);
+            border-color: #8b78ff;
+        }}
+
+        .no-cover {{
+            width: 150px;
+            height: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            font-size: 42px;
+        }}
+
+        .game-name {{
+            margin-top: 8px;
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: bold;
+            min-height: 34px;
+            overflow-wrap: anywhere;
+        }}
+
+        .game-sales {{
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 3px;
+        }}
+    </style>
+
+    <div class="game-carousel">
+        {cards_html}
+    </div>
+    """
+
+    st.html(carousel_html)
 
 
 def _open_selected_game(games):
-    """Membuka dialog berdasarkan game yang dipilih."""
+    """Membuka dialog ketika gambar game diklik."""
 
-    selected_name = st.session_state.get("selected_game")
+    selected_name = st.query_params.get("selected_game")
 
     if not selected_name:
         return
@@ -188,7 +364,7 @@ def _open_selected_game(games):
     ]
 
     if matched.empty:
-        st.session_state.pop("selected_game", None)
+        del st.query_params["selected_game"]
         return
 
     game = matched.iloc[0].to_dict()
@@ -208,9 +384,9 @@ def show_top_100_collection(df):
     unique_games = _get_unique_games(df).head(10)
 
     st.subheader("🏆 Top 10 Best-Selling Games")
+
     st.caption(
-        "Sepuluh game dengan Global Sales tertinggi. "
-        "Klik View Details untuk melihat informasi lengkap."
+        "Klik langsung cover game untuk melihat informasi lengkap."
     )
 
     if unique_games.empty:
