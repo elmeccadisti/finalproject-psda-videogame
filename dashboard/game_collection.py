@@ -1,6 +1,5 @@
 
 from pathlib import Path
-import html
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -75,8 +74,6 @@ def _prepare_game_data(games):
 
 def _show_game_details(game):
 
-    # Tombol silang (X) di pojok kanan atas
-    # menggunakan tombol close bawaan st.dialog.
     @st.dialog("Game Details", width="small")
     def show_dialog():
 
@@ -96,146 +93,47 @@ def _show_game_details(game):
                 st.markdown("🎮")
 
         with col_info:
-            name = html.escape(game["name"])
-            rank = html.escape(game["rank"])
-            platform = html.escape(game["platform"])
-            year = html.escape(game["year"])
-            genre = html.escape(game["genre"])
-            publisher = html.escape(game["publisher"])
+            st.markdown(f"**{game['name']}**")
 
-            st.markdown(
-                f"""
-                <div style="
-                    font-size: 18px;
-                    font-weight: 700;
-                    line-height: 1.3;
-                    margin-bottom: 7px;
-                ">
-                    {name}
-                </div>
-
-                <div style="
-                    color: #a78bfa;
-                    font-size: 10px;
-                    font-weight: 700;
-                    letter-spacing: 1px;
-                    margin-bottom: 9px;
-                ">
-                    GLOBAL RANK #{rank}
-                </div>
-
-                <div style="
-                    font-size: 12px;
-                    line-height: 1.8;
-                    color: #a1a1aa;
-                ">
-                    <span style="color:#e4e4e7;">
-                        {platform}
-                    </span>
-                    &nbsp;·&nbsp; {year}<br>
-                    {genre}<br>
-                    {publisher}
-                </div>
-                """,
-                unsafe_allow_html=True,
+            st.caption(
+                f"GLOBAL RANK #{game['rank']}"
             )
 
-        st.markdown(
-            """
-            <hr style="
-                margin: 14px 0 12px 0;
-                border: none;
-                border-top: 1px solid rgba(148,163,184,0.2);
-            ">
-            """,
-            unsafe_allow_html=True,
-        )
+            st.caption(
+                f"{game['platform']} · {game['year']}"
+            )
 
-        # REGIONAL SALES
-        st.markdown(
-            """
-            <div style="
-                font-size: 11px;
-                font-weight: 700;
-                letter-spacing: 1.2px;
-                color: #a78bfa;
-                margin-bottom: 8px;
-            ">
-                SALES PERFORMANCE
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+            st.caption(game["genre"])
+            st.caption(game["publisher"])
 
-        sales_data = [
-            ("North America", game["na_sales"]),
-            ("Europe", game["eu_sales"]),
-            ("Japan", game["jp_sales"]),
-            ("Other Regions", game["other_sales"]),
-        ]
+        st.divider()
+
+        # SALES PERFORMANCE
+        st.markdown("**SALES PERFORMANCE**")
 
         col1, col2 = st.columns(2)
 
-        for index, (label, value) in enumerate(sales_data):
-            target_col = col1 if index % 2 == 0 else col2
+        with col1:
+            st.caption("North America")
+            st.markdown(f"**{game['na_sales']}**")
 
-            with target_col:
-                st.markdown(
-                    f"""
-                    <div style="
-                        padding: 6px 0;
-                        border-bottom: 1px solid
-                            rgba(148,163,184,0.15);
-                    ">
-                        <div style="
-                            font-size: 10px;
-                            color: #9ca3af;
-                            margin-bottom: 4px;
-                        ">
-                            {html.escape(label)}
-                        </div>
+            st.caption("Japan")
+            st.markdown(f"**{game['jp_sales']}**")
 
-                        <div style="
-                            font-size: 15px;
-                            font-weight: 650;
-                            color: #e5e7eb;
-                        ">
-                            {html.escape(value)}
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+        with col2:
+            st.caption("Europe")
+            st.markdown(f"**{game['eu_sales']}**")
+
+            st.caption("Other Regions")
+            st.markdown(f"**{game['other_sales']}**")
+
+        st.divider()
 
         # GLOBAL SALES
-        st.markdown(
-            f"""
-            <div style="
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                margin-top: 12px;
-                padding: 8px 0 2px 0;
-            ">
-                <div style="
-                    font-size: 11px;
-                    font-weight: 700;
-                    color: #a78bfa;
-                    letter-spacing: 0.5px;
-                ">
-                    GLOBAL SALES
-                </div>
+        st.caption("GLOBAL SALES")
 
-                <div style="
-                    font-size: 18px;
-                    font-weight: 750;
-                    color: #c4b5fd;
-                ">
-                    {html.escape(game["global_sales"])}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        st.markdown(
+            f"## :violet[{game['global_sales']}]"
         )
 
     show_dialog()
