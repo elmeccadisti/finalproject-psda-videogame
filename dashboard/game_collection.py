@@ -1,5 +1,4 @@
 
-import html
 import json
 
 import streamlit as st
@@ -27,22 +26,25 @@ def _get_unique_games(df):
 
 def _format_sales(value):
     try:
-        return f"{float(value):,.2f} juta"
+        return f"{float(value):,.2f} million"
     except (TypeError, ValueError):
         return "-"
 
 
-def _prepare_games(games, cover_map):
-    """Menyiapkan data game untuk ditampilkan di carousel."""
-    result = []
+def _render_carousel(games):
+    names = games["Name"].astype(str).tolist()
+
+    with st.spinner("Menyiapkan cover game..."):
+        cover_map = get_game_covers(names)
+
+    game_data = []
 
     for _, game in games.iterrows():
         name = str(game.get("Name", "Unknown"))
-        cover = cover_map.get(name)
 
-        result.append({
+        game_data.append({
             "name": name,
-            "cover": cover or "",
+            "cover": cover_map.get(name) or "",
             "rank": str(game.get("Rank", "-")),
             "platform": str(game.get("Platform", "-")),
             "year": str(game.get("Year", "-")),
@@ -55,19 +57,6 @@ def _prepare_games(games, cover_map):
             "global_sales": _format_sales(game.get("Global_Sales")),
         })
 
-    return result
-
-
-def _render_carousel(games):
-    """Menampilkan carousel horizontal dengan modal detail."""
-    names = games["Name"].astype(str).tolist()
-
-    with st.spinner("Menyiapkan cover game..."):
-        cover_map = get_game_covers(names)
-
-    game_data = _prepare_games(games, cover_map)
-
-    # Mengamankan data JSON sebelum dimasukkan ke HTML.
     json_data = json.dumps(game_data, ensure_ascii=False)
     json_data = (
         json_data
@@ -81,6 +70,7 @@ def _render_carousel(games):
     <html>
     <head>
     <meta charset="UTF-8">
+
     <style>
         * {
             box-sizing: border-box;
@@ -88,108 +78,113 @@ def _render_carousel(games):
 
         body {
             margin: 0;
-            padding: 8px 2px 16px;
+            padding: 8px 2px;
             background: transparent;
-            color: #f4f4f4;
+            color: #f1f5f9;
             font-family: Arial, sans-serif;
+        }
+
+        .hint {
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 0 0 8px 3px;
         }
 
         .carousel-wrapper {
             position: relative;
-            width: 100%;
         }
 
         .carousel {
             display: flex;
-            gap: 18px;
+            gap: 16px;
             overflow-x: auto;
             overflow-y: hidden;
+            padding: 8px 5px 16px;
             scroll-behavior: smooth;
-            padding: 8px 4px 18px;
+            scroll-snap-type: x mandatory;
             scrollbar-width: thin;
-            scrollbar-color: #777 #252525;
+            scrollbar-color: #64748b #1e293b;
             cursor: grab;
-        }
-
-        .carousel:active {
-            cursor: grabbing;
+            -webkit-overflow-scrolling: touch;
         }
 
         .carousel::-webkit-scrollbar {
-            height: 8px;
+            height: 7px;
         }
 
         .carousel::-webkit-scrollbar-track {
-            background: #252525;
+            background: #1e293b;
             border-radius: 10px;
         }
 
         .carousel::-webkit-scrollbar-thumb {
-            background: #777;
+            background: #64748b;
             border-radius: 10px;
         }
 
         .game-card {
-            flex: 0 0 170px;
-            width: 170px;
+            flex: 0 0 150px;
+            width: 150px;
+            scroll-snap-align: start;
             cursor: pointer;
             transition: transform 0.2s ease;
+            user-select: none;
         }
 
         .game-card:hover {
-            transform: translateY(-7px) scale(1.025);
+            transform: translateY(-5px);
         }
 
         .cover {
-            width: 170px;
-            height: 245px;
+            width: 150px;
+            height: 210px;
             object-fit: cover;
             border-radius: 9px;
-            background: #292929;
-            border: 1px solid #444;
+            border: 1px solid #334155;
+            background: #1e293b;
             display: block;
+            pointer-events: none;
         }
 
         .no-cover {
-            width: 170px;
-            height: 245px;
+            width: 150px;
+            height: 210px;
             border-radius: 9px;
-            background: linear-gradient(145deg, #252547, #15151f);
-            border: 1px solid #444;
+            background: #1e293b;
+            border: 1px solid #334155;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 12px;
-            color: #aaa;
+            padding: 10px;
+            color: #94a3b8;
             font-size: 13px;
         }
 
         .game-name {
-            margin-top: 9px;
-            font-size: 13px;
+            margin-top: 8px;
+            font-size: 12px;
             line-height: 1.4;
             font-weight: bold;
-            color: #f4f4f4;
-            min-height: 36px;
+            min-height: 34px;
             overflow-wrap: anywhere;
         }
 
         .game-sales {
-            color: #aaa;
+            color: #94a3b8;
             font-size: 11px;
-            margin-top: 4px;
+            margin-top: 3px;
         }
 
         .arrow {
             position: absolute;
-            z-index: 5;
-            top: 105px;
-            width: 38px;
-            height: 48px;
+            z-index: 3;
+            top: 80px;
+            width: 36px;
+            height: 45px;
             border: none;
             border-radius: 7px;
-            background: rgba(20, 20, 20, 0.88);
+            background: rgba(15, 23, 42, 0.9);
             color: white;
             font-size: 25px;
             cursor: pointer;
@@ -207,115 +202,94 @@ def _render_carousel(games):
             right: 5px;
         }
 
-        .hint {
-            color: #999;
+        /* DETAIL PANEL */
+
+        .detail-panel {
+            margin-top: 12px;
+            padding: 17px;
+            min-height: 205px;
+            background: linear-gradient(145deg, #1e293b, #172338);
+            border: 1px solid #475569;
+            border-radius: 12px;
+        }
+
+        .detail-title {
+            color: #c4b5fd;
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .detail-subtitle {
+            color: #94a3b8;
             font-size: 11px;
-            margin: 0 4px 5px;
-        }
-
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            z-index: 20;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.82);
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-        }
-
-        .modal {
-            position: relative;
-            width: min(600px, 100%);
-            max-height: 90vh;
-            overflow-y: auto;
-            background: #191923;
-            border: 1px solid #51447e;
-            border-radius: 14px;
-            padding: 22px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 10px;
-            right: 14px;
-            border: none;
-            background: transparent;
-            color: white;
-            font-size: 27px;
-            cursor: pointer;
-        }
-
-        .modal h2 {
-            margin: 0 35px 18px 0;
-            color: #c7b8ff;
-            font-size: 21px;
+            margin-bottom: 15px;
         }
 
         .detail-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 9px;
         }
 
         .detail-item {
-            padding: 11px;
-            background: #252532;
-            border-radius: 8px;
+            padding: 10px;
+            border-radius: 7px;
+            background: #273449;
             min-width: 0;
         }
 
         .detail-label {
-            color: #aaa;
-            font-size: 11px;
+            color: #94a3b8;
+            font-size: 10px;
             margin-bottom: 5px;
         }
 
         .detail-value {
-            color: #fff;
-            font-size: 13px;
+            color: #f1f5f9;
+            font-size: 12px;
             font-weight: bold;
             overflow-wrap: anywhere;
         }
 
-        .sales-title {
-            color: #c7b8ff;
-            margin: 20px 0 10px;
-            font-size: 14px;
+        .sales-heading {
+            color: #c4b5fd;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 14px 0 8px;
         }
 
-        @media (max-width: 500px) {
-            .game-card, .cover, .no-cover {
-                width: 145px;
-            }
-
-            .game-card {
-                flex-basis: 145px;
-            }
-
-            .cover, .no-cover {
-                height: 210px;
-            }
-
+        @media (max-width: 550px) {
             .detail-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
     </style>
     </head>
+
     <body>
+
+        <p class="hint">
+            Geser cover ke kanan atau kiri. Klik salah satu game untuk melihat detail.
+        </p>
+
         <div class="carousel-wrapper">
-            <p class="hint">Geser ke kanan atau kiri untuk melihat game lainnya · Klik cover untuk detail</p>
-            <button class="arrow arrow-left" onclick="scrollCarousel(-1)">‹</button>
-            <button class="arrow arrow-right" onclick="scrollCarousel(1)">›</button>
+
+            <button class="arrow arrow-left"
+                onclick="scrollCarousel(-1)">‹</button>
+
+            <button class="arrow arrow-right"
+                onclick="scrollCarousel(1)">›</button>
+
             <div class="carousel" id="carousel"></div>
+
         </div>
 
-        <div class="modal-backdrop" id="backdrop" onclick="closeOutside(event)">
-            <div class="modal">
-                <button class="modal-close" onclick="closeModal()">×</button>
-                <div id="modal-content"></div>
+        <div class="detail-panel" id="detail-panel">
+            <div class="detail-title">🎮 Game Details</div>
+            <div class="detail-subtitle">
+                Pilih salah satu cover game di atas untuk melihat informasi lengkapnya.
             </div>
         </div>
 
@@ -323,8 +297,7 @@ def _render_carousel(games):
             const games = __GAME_DATA__;
 
             const carousel = document.getElementById("carousel");
-            const backdrop = document.getElementById("backdrop");
-            const modalContent = document.getElementById("modal-content");
+            const detailPanel = document.getElementById("detail-panel");
 
             function safeText(value) {
                 const element = document.createElement("div");
@@ -335,14 +308,26 @@ def _render_carousel(games):
             function renderCards() {
                 carousel.innerHTML = games.map((game, index) => {
                     const cover = game.cover
-                        ? `<img class="cover" src="${safeText(game.cover)}" alt="${safeText(game.name)}" loading="lazy">`
+                        ? `<img class="cover"
+                            src="${safeText(game.cover)}"
+                            alt="${safeText(game.name)}"
+                            loading="lazy">`
                         : `<div class="no-cover">🎮<br>${safeText(game.name)}</div>`;
 
                     return `
-                        <div class="game-card" onclick="showDetails(${index})">
+                        <div class="game-card"
+                            onclick="showDetails(${index})">
+
                             ${cover}
-                            <div class="game-name">${safeText(game.name)}</div>
-                            <div class="game-sales">Global: ${safeText(game.global_sales)}</div>
+
+                            <div class="game-name">
+                                ${safeText(game.name)}
+                            </div>
+
+                            <div class="game-sales">
+                                Global: ${safeText(game.global_sales)}
+                            </div>
+
                         </div>
                     `;
                 }).join("");
@@ -350,7 +335,7 @@ def _render_carousel(games):
 
             function scrollCarousel(direction) {
                 carousel.scrollBy({
-                    left: direction * 650,
+                    left: direction * 480,
                     behavior: "smooth"
                 });
             }
@@ -358,12 +343,12 @@ def _render_carousel(games):
             function showDetails(index) {
                 const game = games[index];
 
-                const fields = [
+                const information = [
                     ["Rank", game.rank],
                     ["Platform", game.platform],
-                    ["Year", game.year],
+                    ["Release Year", game.year],
                     ["Genre", game.genre],
-                    ["Publisher", game.publisher]
+                    ["Publisher", game.publisher],
                 ];
 
                 const sales = [
@@ -371,75 +356,94 @@ def _render_carousel(games):
                     ["Europe", game.eu_sales],
                     ["Japan", game.jp_sales],
                     ["Other Regions", game.other_sales],
-                    ["Global Sales", game.global_sales]
+                    ["Global Sales", game.global_sales],
                 ];
 
-                modalContent.innerHTML = `
-                    <h2>${safeText(game.name)}</h2>
+                detailPanel.innerHTML = `
+                    <div class="detail-title">
+                        ${safeText(game.name)}
+                    </div>
+
+                    <div class="detail-subtitle">
+                        GAME INFORMATION
+                    </div>
+
                     <div class="detail-grid">
-                        ${fields.map(([label, value]) => `
+                        ${information.map(([label, value]) => `
                             <div class="detail-item">
-                                <div class="detail-label">${safeText(label)}</div>
-                                <div class="detail-value">${safeText(value)}</div>
+                                <div class="detail-label">
+                                    ${safeText(label)}
+                                </div>
+                                <div class="detail-value">
+                                    ${safeText(value)}
+                                </div>
                             </div>
                         `).join("")}
                     </div>
-                    <div class="sales-title">SALES PERFORMANCE</div>
+
+                    <div class="sales-heading">
+                        SALES PERFORMANCE
+                    </div>
+
                     <div class="detail-grid">
                         ${sales.map(([label, value]) => `
                             <div class="detail-item">
-                                <div class="detail-label">${safeText(label)}</div>
-                                <div class="detail-value">${safeText(value)}</div>
+                                <div class="detail-label">
+                                    ${safeText(label)}
+                                </div>
+                                <div class="detail-value">
+                                    ${safeText(value)}
+                                </div>
                             </div>
                         `).join("")}
                     </div>
                 `;
-
-                backdrop.style.display = "flex";
             }
 
-            function closeModal() {
-                backdrop.style.display = "none";
-            }
-
-            function closeOutside(event) {
-                if (event.target === backdrop) {
-                    closeModal();
-                }
-            }
-
-            document.addEventListener("keydown", function(event) {
-                if (event.key === "Escape") closeModal();
-            });
-
-            // Mendukung drag dengan mouse.
+            // Mouse drag support
             let isDown = false;
-            let startX;
-            let scrollLeft;
+            let startX = 0;
+            let scrollLeft = 0;
+            let moved = false;
 
             carousel.addEventListener("mousedown", (event) => {
                 isDown = true;
-                startX = event.pageX - carousel.offsetLeft;
+                moved = false;
+                startX = event.pageX;
                 scrollLeft = carousel.scrollLeft;
+                carousel.style.cursor = "grabbing";
             });
 
-            carousel.addEventListener("mouseleave", () => {
+            window.addEventListener("mouseup", () => {
                 isDown = false;
-            });
-
-            carousel.addEventListener("mouseup", () => {
-                isDown = false;
+                carousel.style.cursor = "grab";
             });
 
             carousel.addEventListener("mousemove", (event) => {
                 if (!isDown) return;
-                event.preventDefault();
-                const x = event.pageX - carousel.offsetLeft;
-                carousel.scrollLeft = scrollLeft - (x - startX);
+
+                const distance = event.pageX - startX;
+
+                if (Math.abs(distance) > 5) {
+                    moved = true;
+                }
+
+                if (moved) {
+                    event.preventDefault();
+                    carousel.scrollLeft = scrollLeft - distance;
+                }
             });
+
+            carousel.addEventListener("click", (event) => {
+                if (moved) {
+                    event.stopPropagation();
+                    moved = false;
+                }
+            }, true);
 
             renderCards();
         </script>
+
     </body>
     </html>
     """
@@ -448,52 +452,30 @@ def _render_carousel(games):
 
     components.html(
         html_code,
-        height=365,
+        height=620,
         scrolling=False,
     )
 
 
 def show_top_100_collection(df):
-    st.subheader("🏆 Top 100 Best-Selling Games")
+    """Menampilkan 10 game terlaris di halaman Overview."""
+    st.subheader("🏆 Top 10 Best-Selling Games")
     st.caption(
-        "100 game dengan penjualan global tertinggi. "
-        "Pilih cover untuk melihat informasi detail."
+        "Sepuluh game dengan Global Sales tertinggi. "
+        "Klik cover untuk melihat informasi dan performa penjualannya."
     )
 
-    unique_games = _get_unique_games(df).head(100)
+    unique_games = _get_unique_games(df).head(10)
 
     if unique_games.empty:
         st.info("Tidak ada data game untuk ditampilkan.")
         return
 
-    total_pages = (len(unique_games) + PAGE_SIZE - 1) // PAGE_SIZE
-
-    if "top100_page" not in st.session_state:
-        st.session_state.top100_page = 1
-
-    if st.session_state.top100_page > total_pages:
-        st.session_state.top100_page = 1
-
-    selected_page = st.select_slider(
-        "Pilih kelompok game",
-        options=list(range(1, total_pages + 1)),
-        value=st.session_state.top100_page,
-        format_func=lambda page: (
-            f"Game {(page - 1) * PAGE_SIZE + 1}–"
-            f"{min(page * PAGE_SIZE, len(unique_games))}"
-        ),
-        key="top100_page_selector",
-    )
-
-    st.session_state.top100_page = selected_page
-
-    start = (selected_page - 1) * PAGE_SIZE
-    end = start + PAGE_SIZE
-
-    _render_carousel(unique_games.iloc[start:end])
+    _render_carousel(unique_games)
 
 
 def show_game_collection(df):
+    """Menampilkan koleksi game dengan pagination."""
     show_page_header(
         "Game Collection",
         "Explore video games ranked by global sales.",
@@ -504,4 +486,25 @@ def show_game_collection(df):
     st.subheader("🎮 Complete Game Collection")
     st.caption(f"Total game titles: {len(unique_games):,}")
 
-    _render_carousel(unique_games.head(100))
+    total_pages = (
+        len(unique_games) + PAGE_SIZE - 1
+    ) // PAGE_SIZE
+
+    if total_pages == 0:
+        st.info("Tidak ada data game.")
+        return
+
+    page = st.select_slider(
+        "Pilih kelompok game",
+        options=list(range(1, total_pages + 1)),
+        format_func=lambda p: (
+            f"Game {(p - 1) * PAGE_SIZE + 1}–"
+            f"{min(p * PAGE_SIZE, len(unique_games))}"
+        ),
+        key="collection_page",
+    )
+
+    start = (page - 1) * PAGE_SIZE
+    end = start + PAGE_SIZE
+
+    _render_carousel(unique_games.iloc[start:end])
