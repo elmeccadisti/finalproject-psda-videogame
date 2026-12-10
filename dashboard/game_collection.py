@@ -13,7 +13,6 @@ PAGE_SIZE = 20
 
 
 def _get_unique_games(df):
-    """Mengambil game unik berdasarkan Global_Sales tertinggi."""
     ranked = quick_sort_sales(df)
 
     unique_games = ranked.drop_duplicates(
@@ -84,6 +83,8 @@ def _render_carousel(games):
             font-family: Arial, sans-serif;
         }
 
+        /* CAROUSEL */
+
         .hint {
             color: #94a3b8;
             font-size: 12px;
@@ -99,12 +100,11 @@ def _render_carousel(games):
             gap: 16px;
             overflow-x: auto;
             overflow-y: hidden;
-            padding: 8px 5px 16px;
+            padding: 8px 5px 17px;
             scroll-behavior: smooth;
-            scroll-snap-type: x mandatory;
+            scroll-snap-type: x proximity;
             scrollbar-width: thin;
             scrollbar-color: #64748b #1e293b;
-            cursor: grab;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -202,66 +202,205 @@ def _render_carousel(games):
             right: 5px;
         }
 
-        /* DETAIL PANEL */
+        /* MODAL BACKGROUND */
 
-        .detail-panel {
-            margin-top: 12px;
-            padding: 17px;
-            min-height: 205px;
-            background: linear-gradient(145deg, #1e293b, #172338);
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.78);
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        /* MODAL WINDOW */
+
+        .modal {
+            position: relative;
+            width: 88%;
+            max-width: 760px;
+            max-height: 88%;
+            overflow-y: auto;
+            background: #151d2c;
             border: 1px solid #475569;
-            border-radius: 12px;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 55px rgba(0,0,0,0.65);
+            animation: modalAppear 0.22s ease;
         }
 
-        .detail-title {
-            color: #c4b5fd;
-            font-size: 19px;
-            font-weight: bold;
-            margin-bottom: 5px;
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
-        .detail-subtitle {
-            color: #94a3b8;
-            font-size: 11px;
-            margin-bottom: 15px;
+        .close-button {
+            position: absolute;
+            top: 13px;
+            right: 16px;
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 50%;
+            background: #334155;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
         }
 
-        .detail-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 9px;
+        .close-button:hover {
+            background: #ef4444;
         }
 
-        .detail-item {
-            padding: 10px;
-            border-radius: 7px;
+        /* GAME INFORMATION */
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 23px;
+            padding-right: 22px;
+        }
+
+        .modal-cover {
+            flex: 0 0 175px;
+            width: 175px;
+            height: 245px;
+            object-fit: cover;
+            border-radius: 10px;
             background: #273449;
+            border: 1px solid #475569;
+        }
+
+        .modal-cover-placeholder {
+            flex: 0 0 175px;
+            width: 175px;
+            height: 245px;
+            border-radius: 10px;
+            background: #273449;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            text-align: center;
+            padding: 12px;
+        }
+
+        .game-info {
+            flex: 1;
             min-width: 0;
         }
 
-        .detail-label {
-            color: #94a3b8;
-            font-size: 10px;
-            margin-bottom: 5px;
+        .game-title {
+            color: #e2d9ff;
+            font-size: 23px;
+            line-height: 1.3;
+            font-weight: bold;
+            margin: 5px 0 12px;
+            overflow-wrap: anywhere;
         }
 
-        .detail-value {
-            color: #f1f5f9;
+        .rank-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            background: #312e81;
+            color: #c4b5fd;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .info-line {
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 5px 0;
+        }
+
+        .info-line span {
+            color: #94a3b8;
+        }
+
+        .sales-heading {
+            margin: 23px 0 11px;
+            color: #c4b5fd;
             font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.2px;
+        }
+
+        .sales-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .sales-card {
+            padding: 13px;
+            background: #243147;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            min-width: 0;
+        }
+
+        .sales-label {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .sales-value {
+            color: #f1f5f9;
+            font-size: 16px;
             font-weight: bold;
             overflow-wrap: anywhere;
         }
 
-        .sales-heading {
-            color: #c4b5fd;
-            font-size: 11px;
-            font-weight: bold;
-            letter-spacing: 1px;
-            margin: 14px 0 8px;
+        .global-sales {
+            background: linear-gradient(135deg, #312e81, #4338ca);
+            border-color: #6366f1;
+        }
+
+        .global-sales .sales-label {
+            color: #c7d2fe;
+        }
+
+        .global-sales .sales-value {
+            color: white;
+            font-size: 19px;
         }
 
         @media (max-width: 550px) {
-            .detail-grid {
+            .modal {
+                width: 96%;
+                padding: 18px;
+            }
+
+            .modal-header {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .modal-cover,
+            .modal-cover-placeholder {
+                width: 125px;
+                height: 175px;
+                flex-basis: 175px;
+            }
+
+            .game-title {
+                font-size: 19px;
+            }
+
+            .sales-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
@@ -271,7 +410,7 @@ def _render_carousel(games):
     <body>
 
         <p class="hint">
-            Geser cover ke kanan atau kiri. Klik salah satu game untuk melihat detail.
+            Geser ke kanan atau kiri. Klik cover untuk melihat detail game.
         </p>
 
         <div class="carousel-wrapper">
@@ -286,10 +425,18 @@ def _render_carousel(games):
 
         </div>
 
-        <div class="detail-panel" id="detail-panel">
-            <div class="detail-title">🎮 Game Details</div>
-            <div class="detail-subtitle">
-                Pilih salah satu cover game di atas untuk melihat informasi lengkapnya.
+        <!-- MODAL -->
+
+        <div class="modal-backdrop" id="modal-backdrop"
+             onclick="closeOutside(event)">
+
+            <div class="modal">
+
+                <button class="close-button"
+                    onclick="closeModal()">×</button>
+
+                <div id="modal-content"></div>
+
             </div>
         </div>
 
@@ -297,7 +444,8 @@ def _render_carousel(games):
             const games = __GAME_DATA__;
 
             const carousel = document.getElementById("carousel");
-            const detailPanel = document.getElementById("detail-panel");
+            const backdrop = document.getElementById("modal-backdrop");
+            const modalContent = document.getElementById("modal-content");
 
             function safeText(value) {
                 const element = document.createElement("div");
@@ -335,7 +483,7 @@ def _render_carousel(games):
 
             function scrollCarousel(direction) {
                 carousel.scrollBy({
-                    left: direction * 480,
+                    left: direction * 450,
                     behavior: "smooth"
                 });
             }
@@ -343,103 +491,106 @@ def _render_carousel(games):
             function showDetails(index) {
                 const game = games[index];
 
-                const information = [
-                    ["Rank", game.rank],
-                    ["Platform", game.platform],
-                    ["Release Year", game.year],
-                    ["Genre", game.genre],
-                    ["Publisher", game.publisher],
-                ];
+                const cover = game.cover
+                    ? `<img class="modal-cover"
+                        src="${safeText(game.cover)}"
+                        alt="${safeText(game.name)}">`
+                    : `<div class="modal-cover-placeholder">
+                        🎮<br>${safeText(game.name)}
+                    </div>`;
 
                 const sales = [
                     ["North America", game.na_sales],
                     ["Europe", game.eu_sales],
                     ["Japan", game.jp_sales],
                     ["Other Regions", game.other_sales],
-                    ["Global Sales", game.global_sales],
                 ];
 
-                detailPanel.innerHTML = `
-                    <div class="detail-title">
-                        ${safeText(game.name)}
-                    </div>
+                modalContent.innerHTML = `
+                    <div class="modal-header">
 
-                    <div class="detail-subtitle">
-                        GAME INFORMATION
-                    </div>
+                        ${cover}
 
-                    <div class="detail-grid">
-                        ${information.map(([label, value]) => `
-                            <div class="detail-item">
-                                <div class="detail-label">
-                                    ${safeText(label)}
-                                </div>
-                                <div class="detail-value">
-                                    ${safeText(value)}
-                                </div>
+                        <div class="game-info">
+
+                            <div class="game-title">
+                                ${safeText(game.name)}
                             </div>
-                        `).join("")}
+
+                            <div class="rank-badge">
+                                GLOBAL RANK #${safeText(game.rank)}
+                            </div>
+
+                            <div class="info-line">
+                                <span>Platform:</span>
+                                ${safeText(game.platform)}
+                            </div>
+
+                            <div class="info-line">
+                                <span>Release Year:</span>
+                                ${safeText(game.year)}
+                            </div>
+
+                            <div class="info-line">
+                                <span>Genre:</span>
+                                ${safeText(game.genre)}
+                            </div>
+
+                            <div class="info-line">
+                                <span>Publisher:</span>
+                                ${safeText(game.publisher)}
+                            </div>
+
+                        </div>
                     </div>
 
                     <div class="sales-heading">
-                        SALES PERFORMANCE
+                        REGIONAL SALES PERFORMANCE
                     </div>
 
-                    <div class="detail-grid">
+                    <div class="sales-grid">
+
                         ${sales.map(([label, value]) => `
-                            <div class="detail-item">
-                                <div class="detail-label">
+                            <div class="sales-card">
+                                <div class="sales-label">
                                     ${safeText(label)}
                                 </div>
-                                <div class="detail-value">
+                                <div class="sales-value">
                                     ${safeText(value)}
                                 </div>
                             </div>
                         `).join("")}
+
+                        <div class="sales-card global-sales">
+                            <div class="sales-label">
+                                GLOBAL SALES
+                            </div>
+                            <div class="sales-value">
+                                ${safeText(game.global_sales)}
+                            </div>
+                        </div>
+
                     </div>
                 `;
+
+                backdrop.style.display = "flex";
             }
 
-            // Mouse drag support
-            let isDown = false;
-            let startX = 0;
-            let scrollLeft = 0;
-            let moved = false;
+            function closeModal() {
+                backdrop.style.display = "none";
+            }
 
-            carousel.addEventListener("mousedown", (event) => {
-                isDown = true;
-                moved = false;
-                startX = event.pageX;
-                scrollLeft = carousel.scrollLeft;
-                carousel.style.cursor = "grabbing";
-            });
-
-            window.addEventListener("mouseup", () => {
-                isDown = false;
-                carousel.style.cursor = "grab";
-            });
-
-            carousel.addEventListener("mousemove", (event) => {
-                if (!isDown) return;
-
-                const distance = event.pageX - startX;
-
-                if (Math.abs(distance) > 5) {
-                    moved = true;
+            function closeOutside(event) {
+                if (event.target === backdrop) {
+                    closeModal();
                 }
+            }
 
-                if (moved) {
-                    event.preventDefault();
-                    carousel.scrollLeft = scrollLeft - distance;
+            document.addEventListener("keydown", function(event) {
+                if (event.key === "Escape") {
+                    closeModal();
                 }
             });
-
-            carousel.addEventListener("click", (event) => {
-                if (moved) {
-                    event.stopPropagation();
-                    moved = false;
-                }
-            }, true);
 
             renderCards();
         </script>
@@ -452,17 +603,16 @@ def _render_carousel(games):
 
     components.html(
         html_code,
-        height=620,
+        height=390,
         scrolling=False,
     )
 
 
 def show_top_100_collection(df):
-    """Menampilkan 10 game terlaris di halaman Overview."""
     st.subheader("🏆 Top 10 Best-Selling Games")
     st.caption(
         "Sepuluh game dengan Global Sales tertinggi. "
-        "Klik cover untuk melihat informasi dan performa penjualannya."
+        "Klik cover untuk melihat informasi lengkap."
     )
 
     unique_games = _get_unique_games(df).head(10)
@@ -475,7 +625,6 @@ def show_top_100_collection(df):
 
 
 def show_game_collection(df):
-    """Menampilkan koleksi game dengan pagination."""
     show_page_header(
         "Game Collection",
         "Explore video games ranked by global sales.",
