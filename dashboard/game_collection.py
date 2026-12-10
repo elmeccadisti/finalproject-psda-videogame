@@ -1,9 +1,5 @@
 
-import html
-from urllib.parse import quote
-
 import streamlit as st
-import streamlit.components.v1 as components
 
 from src.sorting_sales import quick_sort_sales
 from src.steamgriddb import get_game_covers
@@ -11,6 +7,7 @@ from dashboard.layout import show_page_header
 
 
 PAGE_SIZE = 20
+CARDS_PER_ROW = 5
 
 
 def _get_unique_games(df):
@@ -85,7 +82,6 @@ def _show_game_details(game, cover_url=None):
                 st.write(str(game.get("Publisher", "-")))
 
         st.divider()
-
         st.markdown("### 📊 Regional Sales Performance")
 
         sales = [
@@ -111,252 +107,78 @@ def _show_game_details(game, cover_url=None):
         st.divider()
 
         if st.button("Close Details", use_container_width=True):
-            if "selected_game" in st.query_params:
-                del st.query_params["selected_game"]
-
+            st.session_state.pop("selected_game", None)
             st.rerun()
 
     game_dialog()
 
 
-def _render_carousel(games):
-    """Membuat carousel horizontal dengan link ke native dialog."""
+def _render_carousel(games, key_prefix="games"):
+    """
+    Menampilkan card game dengan tombol native Streamlit.
+    Setiap tombol memilih game untuk ditampilkan dalam dialog.
+    """
 
     names = games["Name"].astype(str).tolist()
 
     with st.spinner("Menyiapkan cover game..."):
         cover_map = get_game_covers(names)
 
-    cards = []
+    for start in range(0, len(games), CARDS_PER_ROW):
+        row_games = games.iloc[start:start + CARDS_PER_ROW]
+        columns = st.columns(CARDS_PER_ROW)
 
-    for _, game in games.iterrows():
-        name = str(game.get("Name", "Unknown"))
-        cover_url = cover_map.get(name)
+        for offset, (_, game) in enumerate(row_games.iterrows()):
+            card_index = start + offset
+            name = str(game.get("Name", "Unknown"))
+            cover_url = cover_map.get(name)
 
-        safe_name = html.escape(name)
-        safe_sales = html.escape(
-            _format_sales(game.get("Global_Sales"))
-        )
+            with columns[offset]:
+                if cover_url:
+                    st.image(
+                        cover_url,
+                        use_container_width=True,
+                    )
+                else:
+                    st.markdown(
+                        """
+                        <div style="
+                            height:190px;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            background:#1e293b;
+                            border:1px solid #334155;
+                            border-radius:9px;
+                            font-size:42px;">
+                            🎮
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
 
-        # Klik kartu akan mengirim nama game ke halaman Streamlit.
-        detail_url = "?selected_game=" + quote(name, safe="")
+                st.markdown(
+                    f"**{name}**"
+                )
 
-        if cover_url:
-            cover_html = f"""
-                <img
-                    class="game-cover"
-                    src="{html.escape(str(cover_url), quote=True)}"
-                    alt="{safe_name}"
-                    loading="lazy"
-                >
-            """
-        else:
-            cover_html = f"""
-                <div class="no-cover">
-                    🎮<br>{safe_name}
-                </div>
-            """
+                st.caption(
+                    f"Global Sales: "
+                    f"{_format_sales(game.get('Global_Sales'))}"
+                )
 
-        cards.append(f"""
-            <a class="game-card"
-               href="{detail_url}"
-               target="_top">
-
-                {cover_html}
-
-                <div class="game-name">{safe_name}</div>
-
-                <div class="game-sales">
-                    Global: {safe_sales}
-                </div>
-            </a>
-        """)
-
-    cards_html = "\n".join(cards)
-
-    html_code = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-    <meta charset="UTF-8">
-
-    <style>
-        * {{
-            box-sizing: border-box;
-        }}
-
-        body {{
-            margin: 0;
-            padding: 8px 2px 12px;
-            background: transparent;
-            color: #f1f5f9;
-            font-family: Arial, sans-serif;
-        }}
-
-        .hint {{
-            color: #94a3b8;
-            font-size: 12px;
-            margin: 0 0 10px 3px;
-        }}
-
-        .carousel-wrapper {{
-            position: relative;
-        }}
-
-        .carousel {{
-            display: flex;
-            gap: 16px;
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding: 8px 5px 17px;
-            scroll-behavior: smooth;
-            scroll-snap-type: x proximity;
-            scrollbar-width: thin;
-            scrollbar-color: #64748b #1e293b;
-            -webkit-overflow-scrolling: touch;
-        }}
-
-        .carousel::-webkit-scrollbar {{
-            height: 7px;
-        }}
-
-        .carousel::-webkit-scrollbar-track {{
-            background: #1e293b;
-            border-radius: 10px;
-        }}
-
-        .carousel::-webkit-scrollbar-thumb {{
-            background: #64748b;
-            border-radius: 10px;
-        }}
-
-        .game-card {{
-            flex: 0 0 150px;
-            width: 150px;
-            color: #f1f5f9;
-            text-decoration: none;
-            scroll-snap-align: start;
-            transition: transform 0.2s ease;
-        }}
-
-        .game-card:hover {{
-            transform: translateY(-5px);
-        }}
-
-        .game-cover {{
-            width: 150px;
-            height: 210px;
-            object-fit: cover;
-            border-radius: 9px;
-            border: 1px solid #334155;
-            background: #1e293b;
-            display: block;
-        }}
-
-        .no-cover {{
-            width: 150px;
-            height: 210px;
-            border-radius: 9px;
-            background: #1e293b;
-            border: 1px solid #334155;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 10px;
-            color: #94a3b8;
-            font-size: 13px;
-        }}
-
-        .game-name {{
-            margin-top: 8px;
-            font-size: 12px;
-            line-height: 1.4;
-            font-weight: bold;
-            min-height: 34px;
-            overflow-wrap: anywhere;
-        }}
-
-        .game-sales {{
-            color: #94a3b8;
-            font-size: 11px;
-            margin-top: 3px;
-        }}
-
-        .arrow {{
-            position: absolute;
-            z-index: 3;
-            top: 80px;
-            width: 36px;
-            height: 45px;
-            border: none;
-            border-radius: 7px;
-            background: rgba(15, 23, 42, 0.9);
-            color: white;
-            font-size: 25px;
-            cursor: pointer;
-        }}
-
-        .arrow:hover {{
-            background: #6c4cff;
-        }}
-
-        .arrow-left {{
-            left: 5px;
-        }}
-
-        .arrow-right {{
-            right: 5px;
-        }}
-    </style>
-    </head>
-
-    <body>
-
-        <p class="hint">
-            Geser ke kanan atau kiri. Klik cover untuk melihat detail game.
-        </p>
-
-        <div class="carousel-wrapper">
-
-            <button class="arrow arrow-left"
-                onclick="scrollCarousel(-1)">‹</button>
-
-            <button class="arrow arrow-right"
-                onclick="scrollCarousel(1)">›</button>
-
-            <div class="carousel" id="carousel">
-                {cards_html}
-            </div>
-
-        </div>
-
-        <script>
-            const carousel = document.getElementById("carousel");
-
-            function scrollCarousel(direction) {{
-                carousel.scrollBy({{
-                    left: direction * 450,
-                    behavior: "smooth"
-                }});
-            }}
-        </script>
-
-    </body>
-    </html>
-    """
-
-    components.html(
-        html_code,
-        height=340,
-        scrolling=False,
-    )
+                if st.button(
+                    "🔎 View Details",
+                    key=f"{key_prefix}_{card_index}",
+                    use_container_width=True,
+                ):
+                    st.session_state["selected_game"] = name
+                    st.rerun()
 
 
 def _open_selected_game(games):
-    """Membuka dialog jika pengguna memilih sebuah game."""
+    """Membuka dialog berdasarkan game yang dipilih."""
 
-    selected_name = st.query_params.get("selected_game")
+    selected_name = st.session_state.get("selected_game")
 
     if not selected_name:
         return
@@ -366,7 +188,7 @@ def _open_selected_game(games):
     ]
 
     if matched.empty:
-        del st.query_params["selected_game"]
+        st.session_state.pop("selected_game", None)
         return
 
     game = matched.iloc[0].to_dict()
@@ -388,14 +210,17 @@ def show_top_100_collection(df):
     st.subheader("🏆 Top 10 Best-Selling Games")
     st.caption(
         "Sepuluh game dengan Global Sales tertinggi. "
-        "Klik cover untuk melihat informasi lengkap."
+        "Klik View Details untuk melihat informasi lengkap."
     )
 
     if unique_games.empty:
         st.info("Tidak ada data game.")
         return
 
-    _render_carousel(unique_games)
+    _render_carousel(
+        unique_games,
+        key_prefix="top10_game",
+    )
 
     _open_selected_game(unique_games)
 
@@ -436,6 +261,9 @@ def show_game_collection(df):
 
     current_games = unique_games.iloc[start:end]
 
-    _render_carousel(current_games)
+    _render_carousel(
+        current_games,
+        key_prefix=f"collection_page_{page}",
+    )
 
     _open_selected_game(unique_games)
