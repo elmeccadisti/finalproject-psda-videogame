@@ -1,21 +1,45 @@
 
+import time
+
 import streamlit as st
 
 from dashboard.layout import show_page_header
+
+# Algoritma Sorting Orang 2
 from src.sorting_sales import benchmark_quick_sort_sales
 from src.sorting_year import benchmark_merge_sort_year
 
-# Import algoritma searching Orang 4
+# Algoritma Sorting dan Searching Orang 3
+from src.sorting_name import merge_sort_name
+from src.searching_name import (
+    binary_search_exact,
+    binary_search_prefix,
+)
+
+# Algoritma Searching Orang 4
 from src.searching_substring import linear_search_substring
 from src.searching_rank import (
     binary_search_rank,
-    compare_rank_search
+    compare_rank_search,
 )
+
+
+@st.cache_data(show_spinner="Menyiapkan data berdasarkan nama...")
+def get_data_sorted_by_name(df):
+    """
+    Mengurutkan dataset berdasarkan Name menggunakan Merge Sort.
+    Hasil disimpan dalam cache agar tidak perlu mengurutkan
+    ulang setiap kali pengguna melakukan pencarian nama.
+    """
+    return merge_sort_name(df)
 
 
 def show_sorting_searching(df):
 
+    # ==========================================
     # HEADER
+    # ==========================================
+
     show_page_header(
         "🔍 SORTING & SEARCHING",
         "Explore, sort, and search the video game sales dataset."
@@ -23,34 +47,35 @@ def show_sorting_searching(df):
 
     st.markdown("---")
 
+    # ==========================================
     # MENYIAPKAN SESSION STATE
-    if "sort_status" not in st.session_state:
-        st.session_state["sort_status"] = ""
+    # ==========================================
 
-    if "search_status" not in st.session_state:
-        st.session_state["search_status"] = ""
+    default_states = {
+        "sort_status": "",
+        "search_status": "",
+        "sort_result": df.copy(),
+        "sort_execution_time": None,
+        "sort_algorithm": "Data asli",
+        "search_result": None,
+        "rank_comparison": None,
+        "dataset_page": 1,
+    }
 
-    if "sort_result" not in st.session_state:
-        st.session_state["sort_result"] = df.copy()
+    for key, value in default_states.items():
+        if key not in st.session_state:
+            st.session_state[key] = value
 
-    if "sort_execution_time" not in st.session_state:
-        st.session_state["sort_execution_time"] = None
-
-    if "sort_algorithm" not in st.session_state:
-        st.session_state["sort_algorithm"] = "Data asli"
-
-    if "search_result" not in st.session_state:
-        st.session_state["search_result"] = None
-
-    if "rank_comparison" not in st.session_state:
-        st.session_state["rank_comparison"] = None
-
+    # ==========================================
     # PANEL SORTING DAN SEARCHING
+    # ==========================================
+
     col_sort, col_search = st.columns(2, gap="large")
 
-    # ==============================
+    # ==========================================
     # PANEL SORTING
-    # ==============================
+    # ==========================================
+
     with col_sort:
 
         st.subheader("📊 Sorting")
@@ -63,24 +88,26 @@ def show_sorting_searching(df):
                     "Data asli",
                     "Penjualan tertinggi",
                     "Nama game A-Z",
-                    "Tahun rilis"
+                    "Tahun rilis",
                 ],
-                key="sort_option"
+                key="sort_option",
             )
 
             sort_submit = st.form_submit_button(
                 "▶ Jalankan Sorting",
-                use_container_width=True
+                use_container_width=True,
             )
 
         if sort_submit:
 
             try:
+
                 if sort_option == "Data asli":
 
                     st.session_state["sort_result"] = df.copy()
                     st.session_state["sort_execution_time"] = None
                     st.session_state["sort_algorithm"] = "Data asli"
+
                     st.session_state["sort_status"] = (
                         "Menampilkan data dalam urutan asli dataset."
                     )
@@ -92,9 +119,27 @@ def show_sorting_searching(df):
                     st.session_state["sort_result"] = result
                     st.session_state["sort_execution_time"] = execution_time
                     st.session_state["sort_algorithm"] = "Quick Sort"
+
                     st.session_state["sort_status"] = (
                         "Berhasil mengurutkan data berdasarkan "
                         "Global Sales dari tertinggi ke terendah."
+                    )
+
+                elif sort_option == "Nama game A-Z":
+
+                    start_time = time.perf_counter()
+
+                    result = merge_sort_name(df)
+
+                    execution_time = time.perf_counter() - start_time
+
+                    st.session_state["sort_result"] = result
+                    st.session_state["sort_execution_time"] = execution_time
+                    st.session_state["sort_algorithm"] = "Merge Sort"
+
+                    st.session_state["sort_status"] = (
+                        "Berhasil mengurutkan nama game A-Z "
+                        "menggunakan Merge Sort."
                     )
 
                 elif sort_option == "Tahun rilis":
@@ -104,23 +149,14 @@ def show_sorting_searching(df):
                     st.session_state["sort_result"] = result
                     st.session_state["sort_execution_time"] = execution_time
                     st.session_state["sort_algorithm"] = "Merge Sort"
+
                     st.session_state["sort_status"] = (
                         "Berhasil mengurutkan data berdasarkan "
                         "tahun rilis secara ascending. Tahun kosong "
                         "ditempatkan di bagian akhir."
                     )
 
-                elif sort_option == "Nama game A-Z":
-
-                    st.session_state["sort_result"] = df.copy()
-                    st.session_state["sort_execution_time"] = None
-                    st.session_state["sort_algorithm"] = "Belum terhubung"
-                    st.session_state["sort_status"] = (
-                        "Fitur Merge Sort berdasarkan nama game "
-                        "akan dihubungkan setelah kode Orang 3 tersedia."
-                    )
-
-                # Kembali ke halaman pertama setelah sorting
+                # Reset halaman dataset setelah sorting
                 st.session_state["dataset_page"] = 1
 
             except Exception as e:
@@ -128,6 +164,8 @@ def show_sorting_searching(df):
                 st.session_state["sort_status"] = (
                     f"Terjadi kesalahan saat sorting: {e}"
                 )
+
+                st.session_state["sort_execution_time"] = None
 
         if st.session_state["sort_status"]:
             st.info(st.session_state["sort_status"])
@@ -138,20 +176,23 @@ def show_sorting_searching(df):
             metric_col1, metric_col2 = st.columns(2)
 
             with metric_col1:
+
                 st.metric(
                     "Algoritma",
-                    st.session_state["sort_algorithm"]
+                    st.session_state["sort_algorithm"],
                 )
 
             with metric_col2:
+
                 st.metric(
                     "Waktu Eksekusi",
-                    f"{st.session_state['sort_execution_time']:.6f} detik"
+                    f"{st.session_state['sort_execution_time']:.6f} detik",
                 )
 
-    # ==============================
+    # ==========================================
     # PANEL SEARCHING
-    # ==============================
+    # ==========================================
+
     with col_search:
 
         st.subheader("🔎 Searching")
@@ -164,9 +205,9 @@ def show_sorting_searching(df):
                     "Nama persis",
                     "Awalan nama (Prefix)",
                     "Kata di tengah judul",
-                    "Rank"
+                    "Rank",
                 ],
-                key="search_option"
+                key="search_option",
             )
 
             if search_option == "Rank":
@@ -176,7 +217,7 @@ def show_sorting_searching(df):
                     min_value=1,
                     step=1,
                     value=1,
-                    key="search_rank"
+                    key="search_rank",
                 )
 
             else:
@@ -184,36 +225,43 @@ def show_sorting_searching(df):
                 search_value = st.text_input(
                     "Masukkan kata kunci",
                     placeholder="Contoh: Mario",
-                    key="search_keyword"
+                    key="search_keyword",
                 )
 
             search_submit = st.form_submit_button(
                 "🔍 Cari Data",
-                use_container_width=True
+                use_container_width=True,
             )
 
         if search_submit:
 
             try:
-                # SEARCHING BERDASARKAN RANK
+
+                # ==================================
+                # BINARY SEARCH RANK - ORANG 4
+                # ==================================
+
                 if search_option == "Rank":
 
                     result = binary_search_rank(df, search_value)
 
                     comparison = compare_rank_search(
                         df,
-                        search_value
+                        search_value,
                     )
 
                     st.session_state["search_result"] = result
                     st.session_state["rank_comparison"] = comparison
 
                     if result.empty:
+
                         st.session_state["search_status"] = (
                             f"Game dengan Rank {search_value} "
                             "tidak ditemukan."
                         )
+
                     else:
+
                         game_name = result.iloc[0]["Name"]
 
                         st.session_state["search_status"] = (
@@ -221,7 +269,10 @@ def show_sorting_searching(df):
                             f"berhasil ditemukan: {game_name}."
                         )
 
-                # LINEAR SEARCH SUBSTRING
+                # ==================================
+                # LINEAR SEARCH SUBSTRING - ORANG 4
+                # ==================================
+
                 elif search_option == "Kata di tengah judul":
 
                     if not search_value.strip():
@@ -237,41 +288,112 @@ def show_sorting_searching(df):
 
                         result = linear_search_substring(
                             df,
-                            search_value
+                            search_value,
                         )
 
                         st.session_state["search_result"] = result
                         st.session_state["rank_comparison"] = None
 
                         if result.empty:
+
                             st.session_state["search_status"] = (
                                 f"Tidak ditemukan game yang mengandung "
                                 f"kata '{search_value}'."
                             )
+
                         else:
+
                             st.session_state["search_status"] = (
                                 f"Ditemukan {len(result):,} game "
                                 f"yang mengandung kata '{search_value}'."
                             )
 
-                # SEARCHING ORANG 3
-                elif search_option in [
-                    "Nama persis",
-                    "Awalan nama (Prefix)"
-                ]:
+                # ==================================
+                # BINARY SEARCH EXACT - ORANG 3
+                # ==================================
 
-                    st.session_state["search_result"] = None
+                elif search_option == "Nama persis":
+
                     st.session_state["rank_comparison"] = None
 
                     if not search_value.strip():
+
+                        st.session_state["search_result"] = None
+
                         st.session_state["search_status"] = (
-                            "Masukkan kata kunci terlebih dahulu."
+                            "Masukkan nama game terlebih dahulu."
                         )
+
                     else:
-                        st.session_state["search_status"] = (
-                            f"Fitur '{search_option}' akan "
-                            "dihubungkan setelah kode Orang 3 tersedia."
+
+                        # Data harus diurutkan sebelum Binary Search.
+                        sorted_df = get_data_sorted_by_name(df)
+
+                        result = binary_search_exact(
+                            sorted_df,
+                            search_value,
                         )
+
+                        st.session_state["search_result"] = result
+
+                        if result.empty:
+
+                            st.session_state["search_status"] = (
+                                f"Game dengan nama '{search_value}' "
+                                "tidak ditemukan."
+                            )
+
+                        else:
+
+                            st.session_state["search_status"] = (
+                                f"Exact Search berhasil! Ditemukan "
+                                f"{len(result):,} data dengan nama "
+                                f"'{search_value}'. Hasil mencakup "
+                                "seluruh platform yang cocok."
+                            )
+
+                # ==================================
+                # BINARY SEARCH PREFIX - ORANG 3
+                # ==================================
+
+                elif search_option == "Awalan nama (Prefix)":
+
+                    st.session_state["rank_comparison"] = None
+
+                    if not search_value.strip():
+
+                        st.session_state["search_result"] = None
+
+                        st.session_state["search_status"] = (
+                            "Masukkan awalan nama game terlebih dahulu."
+                        )
+
+                    else:
+
+                        # Data harus diurutkan sebelum Binary Search.
+                        sorted_df = get_data_sorted_by_name(df)
+
+                        result = binary_search_prefix(
+                            sorted_df,
+                            search_value,
+                        )
+
+                        st.session_state["search_result"] = result
+
+                        if result.empty:
+
+                            st.session_state["search_status"] = (
+                                f"Tidak ditemukan game dengan awalan "
+                                f"'{search_value}'."
+                            )
+
+                        else:
+
+                            st.session_state["search_status"] = (
+                                f"Prefix Search berhasil! Ditemukan "
+                                f"{len(result):,} game dengan awalan "
+                                f"'{search_value}'."
+                            )
 
             except Exception as e:
 
@@ -285,7 +407,11 @@ def show_sorting_searching(df):
         if st.session_state["search_status"]:
             st.info(st.session_state["search_status"])
 
-        # PERBANDINGAN LINEAR DAN BINARY SEARCH RANK
+        # ==================================
+        # PERBANDINGAN LINEAR DAN BINARY SEARCH
+        # RANK - ORANG 4
+        # ==================================
+
         comparison = st.session_state["rank_comparison"]
 
         if comparison is not None:
@@ -300,9 +426,10 @@ def show_sorting_searching(df):
             metric_col1, metric_col2 = st.columns(2)
 
             with metric_col1:
+
                 st.metric(
                     "Linear Search Steps",
-                    comparison["linear_steps"]
+                    comparison["linear_steps"],
                 )
 
                 st.caption(
@@ -311,9 +438,10 @@ def show_sorting_searching(df):
                 )
 
             with metric_col2:
+
                 st.metric(
                     "Binary Search Steps",
-                    comparison["binary_steps"]
+                    comparison["binary_steps"],
                 )
 
                 st.caption(
@@ -323,9 +451,10 @@ def show_sorting_searching(df):
 
     st.markdown("---")
 
-    # ==============================
+    # ==========================================
     # HASIL SEARCHING
-    # ==============================
+    # ==========================================
+
     if st.session_state["search_result"] is not None:
 
         st.subheader("🎯 Hasil Pencarian")
@@ -341,21 +470,23 @@ def show_sorting_searching(df):
             st.dataframe(
                 search_df,
                 use_container_width=True,
-                hide_index=True
+                hide_index=True,
             )
 
         else:
 
-            st.warning("Tidak ada data yang cocok dengan pencarian.")
+            st.warning(
+                "Tidak ada data yang cocok dengan pencarian."
+            )
 
         st.markdown("---")
 
-    # ==============================
+    # ==========================================
     # DATASET EXPLORER
-    # ==============================
+    # ==========================================
+
     st.subheader("📋 Dataset Explorer")
 
-    # Menggunakan hasil sorting jika tersedia
     display_df = st.session_state["sort_result"]
 
     st.write(
@@ -370,22 +501,22 @@ def show_sorting_searching(df):
             "Jumlah data per halaman",
             [10, 25, 50, 100],
             index=1,
-            key="dataset_page_size"
+            key="dataset_page_size",
         )
 
     total_pages = max(
         1,
-        (len(display_df) + page_size - 1) // page_size
+        (len(display_df) + page_size - 1) // page_size,
     )
 
-    # Memastikan nomor halaman tetap valid
-    if "dataset_page" not in st.session_state:
+    # Memastikan nomor halaman tetap valid.
+    current_page = st.session_state["dataset_page"]
+
+    if current_page > total_pages:
+        st.session_state["dataset_page"] = total_pages
+
+    if current_page < 1:
         st.session_state["dataset_page"] = 1
-
-    st.session_state["dataset_page"] = min(
-        st.session_state["dataset_page"],
-        total_pages
-    )
 
     with col2:
 
@@ -394,10 +525,10 @@ def show_sorting_searching(df):
             min_value=1,
             max_value=total_pages,
             step=1,
-            key="dataset_page"
+            key="dataset_page",
         )
 
-    # Menghitung batas data yang ditampilkan
+    # Menghitung batas data yang ditampilkan.
     start = (page - 1) * page_size
     end = min(start + page_size, len(display_df))
 
@@ -411,7 +542,7 @@ def show_sorting_searching(df):
     st.dataframe(
         page_data,
         use_container_width=True,
-        hide_index=True
+        hide_index=True,
     )
 
     st.caption(
