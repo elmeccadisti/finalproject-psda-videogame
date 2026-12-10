@@ -79,61 +79,80 @@ def _show_game_details(game):
 
         # GAME INFORMATION
         col_cover, col_info = st.columns(
-            [0.8, 2.5],
+            [0.7, 2.8],
             vertical_alignment="center",
+            gap="small",
         )
 
         with col_cover:
             if game["cover"]:
                 st.image(
                     game["cover"],
-                    width=90,
+                    width=75,
                 )
             else:
                 st.markdown("🎮")
 
         with col_info:
-            st.markdown(f"**{game['name']}**")
+            st.markdown(
+                f"""
+                **{game['name']}**
 
-            st.caption(
-                f"GLOBAL RANK #{game['rank']}"
+                <small>
+                <span style="color:#a78bfa;">
+                GLOBAL RANK #{game['rank']}
+                </span>
+                <br>
+                {game['platform']} · {game['year']}
+                <br>
+                {game['genre']} · {game['publisher']}
+                </small>
+                """,
+                unsafe_allow_html=True,
             )
-
-            st.caption(
-                f"{game['platform']} · {game['year']}"
-            )
-
-            st.caption(game["genre"])
-            st.caption(game["publisher"])
-
-        st.divider()
 
         # SALES PERFORMANCE
         st.markdown("**SALES PERFORMANCE**")
 
-        col1, col2 = st.columns(2)
+        col1, col2 = st.columns(2, gap="small")
 
         with col1:
-            st.caption("North America")
-            st.markdown(f"**{game['na_sales']}**")
+            st.markdown(
+                f"""
+                North America
 
-            st.caption("Japan")
-            st.markdown(f"**{game['jp_sales']}**")
+                **{game['na_sales']}**
+
+                Japan
+
+                **{game['jp_sales']}**
+                """
+            )
 
         with col2:
-            st.caption("Europe")
-            st.markdown(f"**{game['eu_sales']}**")
+            st.markdown(
+                f"""
+                Europe
 
-            st.caption("Other Regions")
-            st.markdown(f"**{game['other_sales']}**")
+                **{game['eu_sales']}**
 
-        st.divider()
+                Other Regions
+
+                **{game['other_sales']}**
+                """
+            )
 
         # GLOBAL SALES
-        st.caption("GLOBAL SALES")
-
         st.markdown(
-            f"## :violet[{game['global_sales']}]"
+            f"""
+            ---
+            <small style="color:#a78bfa;">
+            GLOBAL SALES
+            </small>
+
+            **:violet[{game['global_sales']}]**
+            """,
+            unsafe_allow_html=True,
         )
 
     show_dialog()
