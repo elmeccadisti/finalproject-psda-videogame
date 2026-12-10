@@ -23,6 +23,7 @@ game_carousel = components.declare_component(
 )
 
 
+@st.cache_data(show_spinner=False)
 def _get_unique_games(df):
     ranked = quick_sort_sales(df)
 
@@ -41,11 +42,12 @@ def _format_sales(value):
         return "-"
 
 
+@st.cache_data(ttl=86400, show_spinner="Menyiapkan cover game...")
 def _prepare_game_data(games):
     names = games["Name"].astype(str).tolist()
 
-    with st.spinner("Menyiapkan cover game..."):
-        cover_map = get_game_covers(names)
+    # Mengambil cover hanya ketika data belum tersedia di cache
+    cover_map = get_game_covers(names)
 
     game_data = []
 
@@ -163,6 +165,7 @@ def _render_carousel(games, carousel_id):
         st.info("Tidak ada data game untuk ditampilkan.")
         return
 
+    # Menggunakan data yang sudah tersimpan di cache
     game_data = _prepare_game_data(games)
 
     if "carousel_version" not in st.session_state:
