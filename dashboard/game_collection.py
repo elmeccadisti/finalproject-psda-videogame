@@ -33,7 +33,7 @@ def _format_sales(value):
 
 
 def _show_game_details(game, cover_url=None):
-    """Menampilkan popup berisi informasi detail game."""
+    """Menampilkan popup informasi detail game."""
 
     @st.dialog("🎮 GAME DETAILS", width="large")
     def game_dialog():
@@ -56,9 +56,6 @@ def _show_game_details(game, cover_url=None):
                 font-size: 1.2rem !important;
             }
             [data-testid="stDialog"] [data-testid="stMetricLabel"] {
-                font-size: 0.75rem !important;
-            }
-            [data-testid="stDialog"] [data-testid="stCaptionContainer"] {
                 font-size: 0.75rem !important;
             }
             </style>
@@ -129,6 +126,7 @@ def _show_game_details(game, cover_url=None):
                 st.metric(label, _format_sales(value))
 
         st.write("")
+
         st.metric(
             "🌐 GLOBAL SALES",
             _format_sales(game.get("Global_Sales")),
@@ -145,7 +143,7 @@ def _show_game_details(game, cover_url=None):
 
 
 def _render_carousel(games):
-    """Menampilkan carousel game yang dapat digeser ke kiri dan kanan."""
+    """Menampilkan carousel game horizontal yang dapat diklik."""
 
     if games.empty:
         st.info("Tidak ada data game untuk ditampilkan.")
@@ -156,7 +154,7 @@ def _render_carousel(games):
     with st.spinner("Menyiapkan cover game..."):
         cover_map = get_game_covers(names)
 
-    # Ambil URL halaman tanpa query parameter agar tautan tidak bertumpuk.
+    # URL halaman utama tanpa query parameter lama.
     page_url = st.context.url.split("?", 1)[0]
 
     cards = []
@@ -173,7 +171,11 @@ def _render_carousel(games):
         detail_url = (
             f"{page_url}?selected_game={quote(name, safe='')}"
         )
-        safe_detail_url = html.escape(detail_url, quote=True)
+
+        safe_detail_url = html.escape(
+            detail_url,
+            quote=True,
+        )
 
         if cover_url:
             cover_html = f"""
@@ -191,9 +193,11 @@ def _render_carousel(games):
 
         cards.append(
             f"""
-            <a class="game-card"
-               href="{safe_detail_url}"
-               target="_top">
+            <a
+                class="game-card"
+                href="{safe_detail_url}"
+                onclick="openGame(event, this.href)"
+            >
                 {cover_html}
                 <div class="game-name">{safe_name}</div>
                 <div class="game-sales">Global: {safe_sales}</div>
@@ -208,6 +212,7 @@ def _render_carousel(games):
     <html>
     <head>
     <meta charset="UTF-8">
+
     <style>
         * {{
             box-sizing: border-box;
@@ -254,6 +259,7 @@ def _render_carousel(games):
             min-width: 150px;
             color: #f1f5f9;
             text-decoration: none;
+            cursor: pointer;
             scroll-snap-align: start;
             transition: transform 0.3s ease;
         }}
@@ -346,17 +352,24 @@ def _render_carousel(games):
         }}
     </style>
     </head>
+
     <body>
         <p class="hint">
             Scroll untuk menjelajahi game atau klik cover untuk melihat detail.
         </p>
 
         <div class="carousel-wrapper">
-            <button class="arrow arrow-left"
-                onclick="scrollCarousel(-1)">‹</button>
+            <button
+                class="arrow arrow-left"
+                onclick="scrollCarousel(-1)"
+                type="button"
+            >‹</button>
 
-            <button class="arrow arrow-right"
-                onclick="scrollCarousel(1)">›</button>
+            <button
+                class="arrow arrow-right"
+                onclick="scrollCarousel(1)"
+                type="button"
+            >›</button>
 
             <div class="carousel" id="carousel">
                 {cards_html}
@@ -364,10 +377,18 @@ def _render_carousel(games):
         </div>
 
         <script>
+            function openGame(event, url) {{
+                event.preventDefault();
+
+                // Arahkan halaman induk, bukan iframe carousel.
+                window.parent.location.href = url;
+            }}
+
             const carousel = document.getElementById("carousel");
 
             function scrollCarousel(direction) {{
                 const card = carousel.querySelector(".game-card");
+
                 if (!card) return;
 
                 const cardWidth = card.getBoundingClientRect().width;
@@ -391,7 +412,7 @@ def _render_carousel(games):
 
 
 def _open_selected_game(games):
-    """Membuka dialog ketika cover game diklik."""
+    """Membuka popup berdasarkan game yang dipilih."""
 
     selected_name = st.query_params.get("selected_game")
 
@@ -466,6 +487,7 @@ def show_game_collection(df):
 
     start = (page - 1) * PAGE_SIZE
     end = start + PAGE_SIZE
+
     current_games = unique_games.iloc[start:end]
 
     _render_carousel(current_games)
