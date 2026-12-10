@@ -20,7 +20,7 @@ MAX_WORKERS = 6
 def get_game_cover(game_name):
     """
     Mengambil cover game dari SteamGridDB.
-    Hasil pencarian disimpan dalam cache selama 30 hari.
+    Hasil disimpan dalam cache selama 30 hari.
     """
 
     if not game_name:
@@ -36,7 +36,6 @@ def get_game_cover(game_name):
     }
 
     try:
-        # Cari game
         search_url = (
             "https://www.steamgriddb.com/api/v2/search/autocomplete/"
             + quote(str(game_name), safe="")
@@ -45,9 +44,8 @@ def get_game_cover(game_name):
         response = requests.get(
             search_url,
             headers=headers,
-            timeout=15
+            timeout=10
         )
-
         response.raise_for_status()
 
         games = response.json().get("data", [])
@@ -55,7 +53,6 @@ def get_game_cover(game_name):
         if not games:
             return None
 
-        # Cocokkan nama game
         normalized_name = str(game_name).strip().casefold()
 
         matched_game = next(
@@ -72,7 +69,6 @@ def get_game_cover(game_name):
         if not game_id:
             return None
 
-        # Ambil cover portrait
         cover_endpoint = (
             f"https://www.steamgriddb.com/api/v2/grids/game/{game_id}"
         )
@@ -84,9 +80,8 @@ def get_game_cover(game_name):
                 "dimensions": "600x900",
                 "types": "static"
             },
-            timeout=15
+            timeout=10
         )
-
         cover_response.raise_for_status()
 
         covers = cover_response.json().get("data", [])
@@ -108,13 +103,14 @@ def get_game_cover(game_name):
 # =====================================
 # GET MULTIPLE GAME COVERS
 # =====================================
+@st.cache_data(ttl=CACHE_TTL, show_spinner=False)
 def get_game_covers(game_names):
     """
-    Mengambil beberapa cover secara paralel.
+    Mengambil cover beberapa game secara paralel.
 
-    Cover yang sudah pernah diambil akan menggunakan
-    cache get_game_cover(), sehingga tidak perlu
-    mengulang permintaan API selama cache berlaku.
+    Hasil seluruh kumpulan game juga disimpan dalam cache.
+    Jika kumpulan nama yang sama diminta kembali, hasil
+    langsung diambil dari cache tanpa request API ulang.
     """
 
     unique_names = list(dict.fromkeys(
