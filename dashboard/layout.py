@@ -58,21 +58,15 @@ h1 {
 }
 
 /* Subheader seperti Top 10 Best-Selling Games */
-h2, [data-testid="stSubheader"] {
+h2, h3,
+[data-testid="stSubheader"],
+[data-testid="stHeading"] h2,
+[data-testid="stHeading"] h3 {
     font-family: 'Press Start 2P', monospace !important;
     font-size: 1.05rem !important;
     color: var(--pv-yellow) !important;
     text-shadow: 2px 2px 0 #1B2359;
     line-height: 1.7 !important;
-}
-
-h3 {
-    font-size: 0.85rem !important;
-}
-
-p, li, label {
-    color: var(--pv-white);
-    font-size: 1.15rem;
 }
 
 /* =====================================
