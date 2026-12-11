@@ -521,7 +521,7 @@ def show_page_header(title, subtitle):
             </p>
 
             <div class="pv-hero-decoration">
-                🕹️
+                 🕹️
             </div>
         </div>
         """,
