@@ -26,11 +26,63 @@ def apply_retro_style():
     --pv-border: #38499E;
 }
 
+@keyframes pvGridDrift {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 64px 64px, -64px 64px; }
+}
+
+@keyframes pvFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes pvPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@keyframes pvCursorBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.72; }
+}
+
+@keyframes pvCloudMove {
+    0% { transform: translateX(-12px); }
+    50% { transform: translateX(12px); }
+    100% { transform: translateX(-12px); }
+}
+
+/* =====================================
+   MAIN BACKGROUND + MOVING PIXEL GRID
+===================================== */
+
 .stApp {
-    background: var(--pv-bg);
+    background-color: var(--pv-bg);
+    background-image:
+        radial-gradient(rgba(122, 149, 255, 0.16) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(255, 216, 77, 0.1) 1.5px, transparent 1.5px);
+    background-size: 64px 64px;
+    background-position: 0 0, 32px 32px;
+    animation: pvGridDrift 24s linear infinite;
     color: var(--pv-white);
     font-family: 'VT323', monospace;
     overflow-x: hidden;
+}
+
+/* CRT Scanlines tipis di seluruh layar */
+.stApp::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(8, 9, 20, 0.16) 3px,
+        rgba(8, 9, 20, 0.16) 4px
+    );
 }
 
 .stApp p,
@@ -57,7 +109,6 @@ h1 {
     text-shadow: 3px 3px 0 #1C2766;
 }
 
-/* Subheader seperti Top 10 Best-Selling Games */
 h2, h3,
 [data-testid="stSubheader"],
 [data-testid="stHeading"] h2,
@@ -67,6 +118,11 @@ h2, h3,
     color: var(--pv-yellow) !important;
     text-shadow: 2px 2px 0 #1B2359;
     line-height: 1.7 !important;
+}
+
+p, li, label {
+    color: var(--pv-white);
+    font-size: 1.15rem;
 }
 
 /* =====================================
@@ -115,7 +171,7 @@ h2, h3,
 }
 
 /* =====================================
-   FULL-BLEED ARCADE HERO BANNER (NO BORDER + GRADIENT FADE)
+   FULL-BLEED ARCADE HERO BANNER
 ===================================== */
 
 .pv-arcade-hero-wrap {
@@ -151,14 +207,18 @@ h2, h3,
 }
 
 .pv-hud-hearts {
+    display: inline-block;
     color: #FF4D79;
     letter-spacing: 4px;
     text-shadow: 2px 2px 0 #13163B;
+    animation: pvPulse 1.8s ease-in-out infinite;
 }
 
 .pv-hud-coins {
+    display: inline-block;
     color: var(--pv-yellow);
     text-shadow: 2px 2px 0 #13163B;
+    animation: pvFloat 2.2s ease-in-out infinite;
 }
 
 .pv-arcade-title {
@@ -168,7 +228,8 @@ h2, h3,
     letter-spacing: 3px;
     text-shadow:
         4px 4px 0 #131845,
-        -2px -2px 0 #2D3FA3;
+        -2px -2px 0 #2D3FA3,
+        0 0 22px rgba(122, 149, 255, 0.45);
     margin: 8px 0 10px 0;
 }
 
@@ -189,12 +250,16 @@ h2, h3,
     z-index: 0;
 }
 
+.pv-cloud-drift {
+    animation: pvCloudMove 9s ease-in-out infinite;
+}
+
 .pv-arcade-content {
     position: relative;
     z-index: 2;
 }
 
-/* Tombol pilihan menu bertumpuk di dalam banner (DIPERBESAR) */
+/* Tombol pilihan menu bertumpuk di dalam banner */
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button {
     background: transparent !important;
     border: none !important;
@@ -206,7 +271,7 @@ h2, h3,
     min-height: 38px !important;
     color: rgba(240, 244, 255, 0.82) !important;
     text-shadow: 2px 2px 0 #131845 !important;
-    transition: transform 0.12s ease, color 0.12s ease !important;
+    transition: transform 0.14s ease, color 0.14s ease !important;
 }
 
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button:hover {
@@ -220,11 +285,12 @@ h2, h3,
     color: var(--pv-yellow) !important;
     text-shadow:
         3px 3px 0 #131845,
-        0 0 14px rgba(255, 216, 77, 0.7) !important;
+        0 0 14px rgba(255, 216, 77, 0.75) !important;
+    animation: pvCursorBlink 1.1s steps(2, start) infinite;
 }
 
 /* =====================================
-   PIXEL-BEVELED KPI CARDS (TENGAH LEBIH BESAR & MENONJOL)
+   PIXEL-BEVELED KPI CARDS + HOVER LIFT
 ===================================== */
 
 .pv-stat-card {
@@ -239,6 +305,16 @@ h2, h3,
     box-shadow:
         inset 0 0 0 2px #1D2763,
         0 4px 0 #1A2359;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.pv-stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--pv-cyan);
+    box-shadow:
+        inset 0 0 0 2px #1D2763,
+        0 8px 0 #1A2359,
+        0 0 18px rgba(72, 230, 230, 0.25);
 }
 
 .pv-stat-card.primary {
@@ -250,6 +326,15 @@ h2, h3,
         inset 0 0 0 3px #5C4716,
         0 6px 0 #6B5114,
         0 0 26px rgba(255, 216, 77, 0.28);
+}
+
+.pv-stat-card.primary:hover {
+    transform: translateY(-4px);
+    border-color: #FFF0A6;
+    box-shadow:
+        inset 0 0 0 3px #5C4716,
+        0 10px 0 #6B5114,
+        0 0 32px rgba(255, 216, 77, 0.45);
 }
 
 .pv-stat-label {
@@ -299,6 +384,15 @@ h2, h3,
     box-shadow:
         inset 0 0 0 2px #1C255E,
         0 4px 0 #182052 !important;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    border-color: var(--pv-blue-bright) !important;
+    box-shadow:
+        inset 0 0 0 2px #263482,
+        0 6px 0 #182052,
+        0 0 18px rgba(75, 107, 255, 0.25) !important;
 }
 
 /* =====================================
@@ -324,7 +418,7 @@ h2, h3,
 }
 
 /* =====================================
-   SECTION HEADINGS & DIVIDERS (DIPERBESAR)
+   SECTION HEADINGS & DIVIDERS
 ===================================== */
 
 .pv-section-title {
@@ -369,11 +463,8 @@ h2, h3,
     color: #FF5CA8;
     font-size: 1.25rem;
     letter-spacing: 4px;
+    animation: pvPulse 1.8s ease-in-out infinite;
 }
-
-/* =====================================
-   RESPONSIVE
-===================================== */
 
 @media (max-width: 768px) {
     .pv-arcade-title {
@@ -386,7 +477,7 @@ h2, h3,
         font-size: 1.45rem;
     }
     .pv-section-title,
-    h2, [data-testid="stSubheader"] {
+    h2, h3, [data-testid="stSubheader"] {
         font-size: 0.85rem !important;
     }
 }
@@ -407,101 +498,4 @@ def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video g
 <stop offset="100%" stop-color="#080914" stop-opacity="1"/>
 </linearGradient>
 <linearGradient id="pvFadeTop" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0%" stop-color="#080914" stop-opacity="0.75"/>
-<stop offset="100%" stop-color="#080914" stop-opacity="0"/>
-</linearGradient>
-</defs>
-<rect x="0" y="0" width="1440" height="45" fill="url(#pvFadeTop)"/>
-<rect x="300" y="95" width="6" height="6" fill="#FFFFFF"/>
-<rect x="297" y="98" width="12" height="2" fill="#FFFFFF"/>
-<rect x="302" y="92" width="2" height="12" fill="#FFFFFF"/>
-<rect x="1020" y="68" width="6" height="6" fill="#FFFFFF"/>
-<rect x="1017" y="71" width="12" height="2" fill="#FFFFFF"/>
-<rect x="1022" y="65" width="2" height="12" fill="#FFFFFF"/>
-<rect x="1140" y="110" width="4" height="4" fill="#FFD84D"/>
-<rect x="440" y="195" width="4" height="4" fill="#FFD84D"/>
-<g fill="#E5B8F4">
-<rect x="110" y="62" width="76" height="12"/>
-<rect x="126" y="52" width="44" height="12"/>
-<rect x="98" y="70" width="98" height="8" fill="#8C9EFF"/>
-</g>
-<g fill="#E5B8F4">
-<rect x="680" y="55" width="70" height="10"/>
-<rect x="696" y="47" width="38" height="10"/>
-<rect x="670" y="63" width="90" height="7" fill="#8C9EFF"/>
-</g>
-<g fill="#E5B8F4">
-<rect x="1230" y="72" width="88" height="12"/>
-<rect x="1248" y="60" width="50" height="14"/>
-<rect x="1218" y="82" width="112" height="8" fill="#8C9EFF"/>
-</g>
-<g>
-<rect x="165" y="225" width="22" height="135" fill="#2ECC71"/>
-<rect x="169" y="225" width="6" height="135" fill="#7BED9F"/>
-<rect x="137" y="250" width="28" height="16" fill="#2ECC71"/>
-<rect x="137" y="230" width="15" height="24" fill="#2ECC71"/>
-<rect x="187" y="264" width="26" height="16" fill="#2ECC71"/>
-<rect x="198" y="242" width="15" height="26" fill="#2ECC71"/>
-</g>
-<g>
-<rect x="1255" y="225" width="22" height="135" fill="#2ECC71"/>
-<rect x="1259" y="225" width="6" height="135" fill="#7BED9F"/>
-<rect x="1229" y="260" width="26" height="16" fill="#2ECC71"/>
-<rect x="1229" y="239" width="15" height="25" fill="#2ECC71"/>
-<rect x="1277" y="248" width="28" height="16" fill="#2ECC71"/>
-<rect x="1290" y="228" width="15" height="24" fill="#2ECC71"/>
-</g>
-<polygon points="265,358 300,320 342,320 374,358" fill="#6C7A9C"/>
-<polygon points="300,320 332,320 348,338 290,338" fill="#95A5C6"/>
-<polygon points="1065,358 1100,320 1142,320 1174,358" fill="#6C7A9C"/>
-<polygon points="1100,320 1132,320 1148,338 1090,338" fill="#95A5C6"/>
-<rect x="0" y="354" width="1440" height="14" fill="#2ED573"/>
-<rect x="0" y="368" width="1440" height="18" fill="#1E905A"/>
-<rect x="0" y="386" width="1440" height="74" fill="#112438"/>
-<rect x="0" y="270" width="1440" height="190" fill="url(#pvFadeBottom)"/>
-</svg>
-<div class="pv-arcade-content">
-<div class="pv-arcade-hud">
-<span class="pv-hud-hearts">♥ ♥ ♥</span>
-<span class="pv-hud-coins">🪙 x 3</span>
-</div>
-<div class="pv-arcade-title">PIXELVAULT</div>
-<div class="pv-arcade-subtitle">{subtitle}</div>
-</div>
-</div>
-"""
-    st.markdown(banner_html, unsafe_allow_html=True)
-
-    menu_items = [
-        ("overview", "OVERVIEW"),
-        ("game_collection", "GAME COLLECTION"),
-        ("sorting_searching", "SORTING & SEARCHING"),
-        ("tree_explorer", "TREE EXPLORER"),
-    ]
-
-    _, center_col, _ = st.columns([0.9, 2.2, 0.9])
-    with center_col:
-        for key, label in menu_items:
-            is_active = key == active_page
-            display_label = f"▶  {label}  ◀" if is_active else label
-            if st.button(
-                display_label,
-                key=f"banner_nav_{active_page}_{key}",
-                type="primary" if is_active else "secondary",
-                use_container_width=True,
-            ):
-                if not is_active and "pv_pages" in st.session_state:
-                    st.switch_page(st.session_state["pv_pages"][key])
-
-    st.markdown("<div style='height: 44px'></div>", unsafe_allow_html=True)
-
-
-def show_page_header(title, subtitle):
-    html = f"""
-<div class="pv-stat-card" style="margin-bottom: 18px;">
-<div class="pv-stat-label">PIXELVAULT / GAME DATA CENTER</div>
-<div class="pv-stat-value" style="font-size: 1.25rem;">{title}</div>
-<div class="pv-stat-description">{subtitle}</div>
-</div>
-"""
-    st.markdown(html, unsafe_allow_html=True)
+<stop offset="0%" stop-color="#080914" stop-opacity="0
