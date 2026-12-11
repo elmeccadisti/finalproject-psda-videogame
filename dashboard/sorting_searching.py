@@ -37,6 +37,10 @@ def get_data_sorted_by_name(df):
     """
     return merge_sort_name(df)
 
+@st.cache_data(show_spinner=False)
+def get_filter_hash_index(data):
+    """Membangun dan men-cache hash index untuk filter Genre, Platform, Year."""
+    return build_filter_hash_index(data)
 
 def show_sorting_searching(df):
 
