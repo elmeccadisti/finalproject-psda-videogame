@@ -1,5 +1,6 @@
 
 from pathlib import Path
+from html import escape
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -23,11 +24,147 @@ component_path = (
     / "game-carousel"
 )
 
-# Custom component hanya digunakan untuk Overview Top 10.
+# Custom component khusus untuk Overview Top 10.
 game_carousel = components.declare_component(
     "game_carousel",
     path=str(component_path),
 )
+
+
+# =========================================================
+# GAME COLLECTION STYLING
+# =========================================================
+
+def _apply_collection_style():
+
+    st.markdown(
+        """
+        <style>
+
+        /* General typography */
+        .collection-page .stMarkdown p {
+            font-size: 17px;
+        }
+
+        [data-testid="stCaptionContainer"] {
+            font-size: 16px;
+        }
+
+        /* Collection card title */
+        .pv-card-title {
+            font-family: 'VT323', monospace;
+            font-size: 25px;
+            line-height: 1.05;
+            color: #F5F3FF;
+
+            height: 2.1em;
+            min-height: 2.1em;
+            max-height: 2.1em;
+
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+
+            overflow: hidden;
+            overflow-wrap: anywhere;
+
+            margin-top: 10px;
+            margin-bottom: 5px;
+
+            text-shadow: 1px 1px 0 #25205C;
+        }
+
+        /* Sales information */
+        .pv-card-sales {
+            font-family: 'VT323', monospace;
+            font-size: 21px;
+            line-height: 1.1;
+            color: #48E6E6;
+
+            height: 1.2em;
+            overflow: hidden;
+
+            margin-bottom: 8px;
+        }
+
+        .pv-card-meta {
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            line-height: 1.1;
+            color: #AAA9C5;
+
+            height: 1.2em;
+            overflow: hidden;
+        }
+
+        /* Consistent poster dimensions */
+        .pv-cover {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            overflow: hidden;
+
+            background: #111326;
+            border: 1px solid #39366B;
+            border-radius: 5px;
+        }
+
+        .pv-cover img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .pv-no-cover {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #17152F;
+            border: 1px solid #39366B;
+            border-radius: 5px;
+
+            color: #48E6E6;
+            font-size: 42px;
+        }
+
+        /* Featured labels */
+        .pv-rank {
+            font-family: 'VT323', monospace;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        /* Section heading */
+        .pv-section-title {
+            color: #48E6E6;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            line-height: 1.9;
+            margin: 20px 0 16px;
+            text-shadow: 2px 2px 0 #25205C;
+        }
+
+        /* Compact pagination */
+        .pv-pagination-label {
+            color: #48E6E6;
+            font-family: 'VT323', monospace;
+            font-size: 22px;
+            margin: 12px 0 8px;
+        }
+
+        /* Slightly larger card buttons */
+        [data-testid="stVerticalBlock"] .stButton button {
+            font-size: 14px;
+        }
+
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 # =========================================================
@@ -36,6 +173,7 @@ game_carousel = components.declare_component(
 
 @st.cache_data(show_spinner=False)
 def _get_unique_games(df):
+
     ranked = quick_sort_sales(df)
 
     unique_games = ranked.drop_duplicates(
@@ -47,6 +185,7 @@ def _get_unique_games(df):
 
 
 def _format_sales(value):
+
     try:
         return f"{float(value):,.2f}M"
     except (TypeError, ValueError):
@@ -59,6 +198,7 @@ def _get_game_graph(_games):
 
 
 def _build_game_dict(game, cover_map):
+
     name = str(game.get("Name", "Unknown"))
 
     return {
@@ -79,6 +219,7 @@ def _build_game_dict(game, cover_map):
 
 @st.cache_data(ttl=86400, show_spinner="Menyiapkan cover game...")
 def _prepare_game_data(games):
+
     names = games["Name"].astype(str).tolist()
     cover_map = get_game_covers(names)
 
@@ -126,6 +267,7 @@ def _go_to_game(game):
 
 
 def _short_name(name, max_len=22):
+
     return (
         name
         if len(name) <= max_len
@@ -146,20 +288,22 @@ def _render_game_info(game):
     )
 
     with col_cover:
+
         if game["cover"]:
             st.image(
                 game["cover"],
-                width=75,
+                width=85,
             )
         else:
             st.markdown("🎮")
 
     with col_info:
+
         st.markdown(
             f"""
             **{game['name']}**
 
-            <small>
+            <span style="font-size:17px;">
             <span style="color:#a78bfa;">
             Global Rank #{game['rank']}
             </span>
@@ -167,7 +311,7 @@ def _render_game_info(game):
             {game['platform']} · {game['year']}
             <br>
             {game['genre']} · {game['publisher']}
-            </small>
+            </span>
             """,
             unsafe_allow_html=True,
         )
@@ -205,9 +349,9 @@ def _render_game_info(game):
     st.markdown(
         f"""
         ---
-        <small style="color:#a78bfa;">
+        <span style="color:#a78bfa; font-size:17px;">
         Global Sales
-        </small>
+        </span>
 
         **:violet[{game['global_sales']}]**
         """,
@@ -218,16 +362,20 @@ def _render_game_info(game):
 def _render_recommendations(game, all_games):
 
     st.markdown("---")
-    st.markdown(f"**🔗 Similar {game['genre']} Games**")
+    st.markdown(
+        f"**🔗 Similar {game['genre']} Games**"
+    )
 
     recs = _get_recommendations(game, all_games)
 
     if not recs:
-        st.caption("Belum ada rekomendasi untuk game ini.")
+        st.caption(
+            "Belum ada rekomendasi untuk game ini."
+        )
         return
 
     st.caption(
-        "Klik nama game untuk menelusuri graph rekomendasi lebih jauh."
+        "Klik salah satu game untuk menelusuri graph lebih jauh."
     )
 
     per_row = 3
@@ -246,7 +394,7 @@ def _render_recommendations(game, all_games):
                 if rec["cover"]:
                     st.image(
                         rec["cover"],
-                        width=90,
+                        width=100,
                     )
                 else:
                     st.markdown("🎮")
@@ -322,7 +470,9 @@ def show_top_100_collection(df):
     top_10 = all_games.head(10)
 
     if top_10.empty:
-        st.info("Tidak ada data game untuk ditampilkan.")
+        st.info(
+            "Tidak ada data game untuk ditampilkan."
+        )
         return
 
     _initialize_game_state()
@@ -349,7 +499,10 @@ def show_top_100_collection(df):
     selected_game = st.session_state.get("selected_game")
 
     if selected_game is not None:
-        _show_game_details(selected_game, all_games)
+        _show_game_details(
+            selected_game,
+            all_games,
+        )
 
 
 # =========================================================
@@ -392,16 +545,7 @@ def _render_pagination(current_page, total_pages):
         return current_page
 
     st.markdown(
-        """
-        <div style="
-            color: #48E6E6;
-            font-family: 'VT323', monospace;
-            font-size: 22px;
-            margin: 16px 0 10px;
-        ">
-            SELECT PAGE
-        </div>
-        """,
+        '<div class="pv-pagination-label">SELECT PAGE</div>',
         unsafe_allow_html=True,
     )
 
@@ -410,31 +554,53 @@ def _render_pagination(current_page, total_pages):
         total_pages,
     )
 
+    # Tombol Prev + nomor halaman + tombol Next.
+    weights = (
+        [1.4]
+        + [0.65] * len(pagination_items)
+        + [1.4]
+    )
+
     columns = st.columns(
-        len(pagination_items),
+        weights,
         gap="small",
     )
 
     next_page = current_page
 
-    for col, page_number in zip(
-        columns,
-        pagination_items,
+    # Previous
+    with columns[0]:
+
+        if st.button(
+            "‹ Prev",
+            key="collection_prev",
+            disabled=current_page <= 1,
+            type="secondary",
+            width="content",
+        ):
+            next_page = current_page - 1
+
+    # Page numbers
+    for index, (col, page_number) in enumerate(
+        zip(columns[1:-1], pagination_items)
     ):
 
         with col:
 
             if page_number is None:
+
                 st.markdown(
                     """
                     <div style="
                         text-align:center;
                         padding-top:7px;
                         color:#AAA9C5;
+                        font-size:18px;
                     ">…</div>
                     """,
                     unsafe_allow_html=True,
                 )
+
                 continue
 
             if st.button(
@@ -445,9 +611,21 @@ def _render_pagination(current_page, total_pages):
                     if page_number == current_page
                     else "secondary"
                 ),
-                use_container_width=True,
+                width="content",
             ):
                 next_page = page_number
+
+    # Next
+    with columns[-1]:
+
+        if st.button(
+            "Next ›",
+            key="collection_next",
+            disabled=current_page >= total_pages,
+            type="secondary",
+            width="content",
+        ):
+            next_page = current_page + 1
 
     return next_page
 
@@ -460,66 +638,90 @@ def _render_collection_card(game, key, featured=False):
 
     with st.container(border=True):
 
-        # Label peringkat
+        # Rank label
         if featured:
+
             rank = game["rank"]
 
             if rank == "1":
                 label = "🥇 TOP 1"
+                label_color = "#FFD84D"
+
             elif rank == "2":
                 label = "🥈 TOP 2"
+                label_color = "#D8D8EB"
+
             else:
                 label = "🥉 TOP 3"
+                label_color = "#FFAD70"
 
-            st.markdown(f"**{label}**")
-
-        # Cover game
-        if game["cover"]:
-            st.image(
-                game["cover"],
-                use_container_width=True,
-            )
-        else:
             st.markdown(
-                """
-                <div style="
-                    height:190px;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    background:#17152F;
-                    border:1px solid #39366B;
-                    border-radius:5px;
-                    font-size:40px;
-                ">🎮</div>
+                f"""
+                <div class="pv-rank" style="color:{label_color};">
+                    {label}
+                </div>
                 """,
                 unsafe_allow_html=True,
             )
 
-        # Informasi game
+        # Cover: fixed aspect ratio for every card.
+        if game["cover"]:
+
+            cover_url = escape(
+                str(game["cover"]),
+                quote=True,
+            )
+
+            st.markdown(
+                f"""
+                <div class="pv-cover">
+                    <img
+                        src="{cover_url}"
+                        alt="Game cover"
+                        loading="lazy"
+                    >
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        else:
+
+            st.markdown(
+                """
+                <div class="pv-no-cover">
+                    🎮
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        # Title: fixed two-line height.
+        safe_name = escape(str(game["name"]))
+
         st.markdown(
             f"""
-            **{game['name']}**
-
-            <span style="
-                color:#48E6E6;
-                font-size:14px;
-            ">
-                Global Sales: {game['global_sales']}
-            </span>
-
-            <br>
-            <span style="
-                color:#AAA9C5;
-                font-size:13px;
-            ">
-                {game['platform']} · {game['year']}
-            </span>
+            <div class="pv-card-title" title="{safe_name}">
+                {safe_name}
+            </div>
             """,
             unsafe_allow_html=True,
         )
 
-        # Tombol membuka detail
+        # Sales and metadata: fixed height.
+        st.markdown(
+            f"""
+            <div class="pv-card-sales">
+                Global: {escape(game['global_sales'])}
+            </div>
+
+            <div class="pv-card-meta">
+                {escape(game['platform'])} · {escape(game['year'])}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
         st.button(
             "VIEW DETAILS",
             key=key,
@@ -540,6 +742,7 @@ def show_game_collection(df):
         "Explore video games ranked by global sales.",
     )
 
+    _apply_collection_style()
     _initialize_game_state()
 
     all_games = _get_unique_games(df)
@@ -552,7 +755,9 @@ def show_game_collection(df):
     )
 
     if total_games == 0:
-        st.info("Tidak ada data game untuk ditampilkan.")
+        st.info(
+            "Tidak ada data game untuk ditampilkan."
+        )
         return
 
     # =====================================================
@@ -561,13 +766,7 @@ def show_game_collection(df):
 
     st.markdown(
         """
-        <div style="
-            color:#48E6E6;
-            font-family:'Press Start 2P', monospace;
-            font-size:12px;
-            line-height:1.8;
-            margin:20px 0 16px;
-        ">
+        <div class="pv-section-title">
             ★ TOP 3 BEST-SELLING GAMES
         </div>
         """,
@@ -597,25 +796,19 @@ def show_game_collection(df):
     st.markdown("---")
 
     # =====================================================
-    # REMAINING GAMES
+    # GAME LIBRARY
     # =====================================================
 
     st.markdown(
         """
-        <div style="
-            color:#48E6E6;
-            font-family:'Press Start 2P', monospace;
-            font-size:12px;
-            line-height:1.8;
-            margin:18px 0 10px;
-        ">
+        <div class="pv-section-title">
             🎮 GAME LIBRARY
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Game library dimulai dari peringkat keempat.
+    # Top 3 tidak dimasukkan kembali ke library.
     remaining_games = all_games.iloc[3:].reset_index(
         drop=True
     )
@@ -639,7 +832,6 @@ def show_game_collection(df):
     end = start + PAGE_SIZE
 
     page_games = remaining_games.iloc[start:end]
-
     page_data = _prepare_game_data(page_games)
 
     # =====================================================
@@ -647,7 +839,11 @@ def show_game_collection(df):
     # =====================================================
 
     if not page_data:
-        st.info("Tidak ada game lain untuk ditampilkan.")
+
+        st.info(
+            "Tidak ada game lain untuk ditampilkan."
+        )
+
     else:
 
         for row_start in range(0, len(page_data), 5):
@@ -659,16 +855,20 @@ def show_game_collection(df):
                 gap="small",
             )
 
-            for col, game in zip(columns, row_games):
+            for offset, (col, game) in enumerate(
+                zip(columns, row_games)
+            ):
 
-                game_index = (
-                    start + row_start + row_games.index(game)
-                )
+                game_index = start + row_start + offset
 
                 with col:
+
                     _render_collection_card(
                         game,
-                        key=f"library_game_{current_page}_{game_index}",
+                        key=(
+                            f"library_game_"
+                            f"{current_page}_{game_index}"
+                        ),
                     )
 
     # =====================================================
@@ -683,13 +883,18 @@ def show_game_collection(df):
     )
 
     if new_page != current_page:
+
         st.session_state.collection_page = new_page
         st.rerun()
 
-    # Informasi jumlah game
+    # =====================================================
+    # PAGE INFORMATION
+    # =====================================================
+
     if total_remaining > 0:
 
         displayed_start = start + 1
+
         displayed_end = min(
             end,
             total_remaining,
@@ -702,12 +907,13 @@ def show_game_collection(df):
         )
 
     # =====================================================
-    # GAME DETAILS DIALOG
+    # GAME DETAILS
     # =====================================================
 
     selected_game = st.session_state.get("selected_game")
 
     if selected_game is not None:
+
         _get_game_graph(all_games)
 
         _show_game_details(
