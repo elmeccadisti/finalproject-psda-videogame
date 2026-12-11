@@ -53,16 +53,21 @@ h1, h2, h3 {
 }
 
 h1 {
-    font-size: 1.4rem !important;
+    font-size: 1.5rem !important;
     text-shadow: 3px 3px 0 #1C2766;
 }
 
-h2 {
-    font-size: 0.9rem !important;
+/* Subheader seperti Top 10 Best-Selling Games */
+h2, [data-testid="stSubheader"] {
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 1.05rem !important;
+    color: var(--pv-yellow) !important;
+    text-shadow: 2px 2px 0 #1B2359;
+    line-height: 1.7 !important;
 }
 
 h3 {
-    font-size: 0.7rem !important;
+    font-size: 0.85rem !important;
 }
 
 p, li, label {
@@ -134,9 +139,9 @@ p, li, label {
         #080914 100%
     );
     overflow: hidden;
-    padding: 26px 24px 210px 24px;
+    padding: 26px 24px 245px 24px;
     margin-top: -0.5rem;
-    margin-bottom: -185px;
+    margin-bottom: -220px;
     text-align: center;
 }
 
@@ -148,7 +153,7 @@ p, li, label {
     align-items: center;
     padding: 0 16px 12px 16px;
     font-family: 'Press Start 2P', monospace;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
 }
 
 .pv-hud-hearts {
@@ -164,7 +169,7 @@ p, li, label {
 
 .pv-arcade-title {
     font-family: 'Press Start 2P', monospace !important;
-    font-size: 2.3rem;
+    font-size: 2.45rem;
     color: #FFFFFF;
     letter-spacing: 3px;
     text-shadow:
@@ -175,10 +180,10 @@ p, li, label {
 
 .pv-arcade-subtitle {
     font-family: 'VT323', monospace !important;
-    font-size: 1.4rem;
+    font-size: 1.45rem;
     color: #E2E6FF;
     text-shadow: 1px 1px 0 #131845;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
 .pv-arcade-scenery {
@@ -195,36 +200,37 @@ p, li, label {
     z-index: 2;
 }
 
-/* Tombol pilihan menu bertumpuk di dalam banner */
+/* Tombol pilihan menu bertumpuk di dalam banner (DIPERBESAR) */
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     font-family: 'Press Start 2P', monospace !important;
-    font-size: 0.78rem !important;
-    letter-spacing: 1.5px !important;
-    padding: 4px 8px !important;
-    min-height: 30px !important;
-    color: rgba(240, 244, 255, 0.78) !important;
+    font-size: 1.05rem !important;
+    letter-spacing: 2px !important;
+    padding: 6px 12px !important;
+    min-height: 38px !important;
+    color: rgba(240, 244, 255, 0.82) !important;
     text-shadow: 2px 2px 0 #131845 !important;
     transition: transform 0.12s ease, color 0.12s ease !important;
 }
 
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button:hover {
-    background: rgba(12, 16, 44, 0.3) !important;
+    background: rgba(12, 16, 44, 0.35) !important;
     color: #FFFFFF !important;
-    transform: scale(1.03);
+    transform: scale(1.04);
 }
 
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button[kind="primary"] {
+    font-size: 1.12rem !important;
     color: var(--pv-yellow) !important;
     text-shadow:
-        2px 2px 0 #131845,
-        0 0 12px rgba(255, 216, 77, 0.65) !important;
+        3px 3px 0 #131845,
+        0 0 14px rgba(255, 216, 77, 0.7) !important;
 }
 
 /* =====================================
-   PIXEL-BEVELED KPI CARDS (SEJAJAR)
+   PIXEL-BEVELED KPI CARDS (TENGAH LEBIH BESAR & MENONJOL)
 ===================================== */
 
 .pv-stat-card {
@@ -232,7 +238,7 @@ p, li, label {
     border: 3px solid var(--pv-blue);
     border-radius: 6px;
     padding: 18px 20px;
-    height: 125px;
+    min-height: 122px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -242,25 +248,28 @@ p, li, label {
 }
 
 .pv-stat-card.primary {
-    border: 3px solid var(--pv-yellow);
-    background: linear-gradient(180deg, #191B38 0%, #101329 100%);
+    border: 4px solid var(--pv-yellow);
+    background: linear-gradient(180deg, #1F2042 0%, #11142E 100%);
+    padding: 24px 26px;
+    min-height: 162px;
     box-shadow:
-        inset 0 0 0 2px #524118,
-        0 4px 0 #5C4614,
-        0 0 18px rgba(255, 216, 77, 0.18);
-    height: 125px;
+        inset 0 0 0 3px #5C4716,
+        0 6px 0 #6B5114,
+        0 0 26px rgba(255, 216, 77, 0.28);
 }
 
 .pv-stat-label {
     color: #8E9EFF;
     font-family: 'Press Start 2P', monospace !important;
-    font-size: 0.52rem;
+    font-size: 0.56rem;
     line-height: 1.6;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 
 .pv-stat-card.primary .pv-stat-label {
     color: var(--pv-yellow);
+    font-size: 0.72rem;
+    margin-bottom: 14px;
 }
 
 .pv-stat-value {
@@ -272,15 +281,21 @@ p, li, label {
 
 .pv-stat-card.primary .pv-stat-value {
     color: var(--pv-yellow);
-    font-size: 1.35rem;
-    text-shadow: 2px 2px 0 #47360E;
+    font-size: 2.05rem;
+    text-shadow: 3px 3px 0 #47360E;
 }
 
 .pv-stat-description {
     color: var(--pv-muted);
     font-family: 'VT323', monospace !important;
-    font-size: 1.1rem;
+    font-size: 1.12rem;
     margin-top: 8px;
+}
+
+.pv-stat-card.primary .pv-stat-description {
+    color: #E2E6FF;
+    font-size: 1.25rem;
+    margin-top: 12px;
 }
 
 [data-testid="stVerticalBlockBorderWrapper"] {
@@ -315,14 +330,14 @@ p, li, label {
 }
 
 /* =====================================
-   SECTION HEADINGS & DIVIDERS
+   SECTION HEADINGS & DIVIDERS (DIPERBESAR)
 ===================================== */
 
 .pv-section-title {
     color: var(--pv-yellow);
     font-family: 'Press Start 2P', monospace !important;
-    font-size: 0.68rem;
-    line-height: 1.8;
+    font-size: 1.05rem;
+    line-height: 1.7;
     margin: 14px 0 6px 0;
     text-shadow: 2px 2px 0 #1B2359;
 }
@@ -330,14 +345,14 @@ p, li, label {
 .pv-section-description {
     color: var(--pv-muted);
     font-family: 'VT323', monospace !important;
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     margin-bottom: 12px;
 }
 
 .pv-pixel-divider {
     width: 100%;
     border-top: 2px dashed #2E3B85;
-    margin: 22px 0;
+    margin: 24px 0;
 }
 
 /* =====================================
@@ -362,13 +377,23 @@ p, li, label {
     letter-spacing: 4px;
 }
 
+/* =====================================
+   RESPONSIVE
+===================================== */
+
 @media (max-width: 768px) {
     .pv-arcade-title {
-        font-size: 1.35rem;
+        font-size: 1.4rem;
     }
-    .pv-stat-value,
+    [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button {
+        font-size: 0.85rem !important;
+    }
     .pv-stat-card.primary .pv-stat-value {
-        font-size: 1.1rem;
+        font-size: 1.45rem;
+    }
+    .pv-section-title,
+    h2, [data-testid="stSubheader"] {
+        font-size: 0.85rem !important;
     }
 }
 </style>
@@ -379,7 +404,7 @@ p, li, label {
 def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video game dari 16.597 judul."):
     banner_html = f"""
 <div class="pv-arcade-hero-wrap">
-<svg class="pv-arcade-scenery" viewBox="0 0 1440 440" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<svg class="pv-arcade-scenery" viewBox="0 0 1440 460" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="pvFadeBottom" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#080914" stop-opacity="0"/>
@@ -417,29 +442,29 @@ def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video g
 <rect x="1218" y="82" width="112" height="8" fill="#8C9EFF"/>
 </g>
 <g>
-<rect x="165" y="215" width="22" height="130" fill="#2ECC71"/>
-<rect x="169" y="215" width="6" height="130" fill="#7BED9F"/>
-<rect x="137" y="240" width="28" height="16" fill="#2ECC71"/>
-<rect x="137" y="220" width="15" height="24" fill="#2ECC71"/>
-<rect x="187" y="254" width="26" height="16" fill="#2ECC71"/>
-<rect x="198" y="232" width="15" height="26" fill="#2ECC71"/>
+<rect x="165" y="225" width="22" height="135" fill="#2ECC71"/>
+<rect x="169" y="225" width="6" height="135" fill="#7BED9F"/>
+<rect x="137" y="250" width="28" height="16" fill="#2ECC71"/>
+<rect x="137" y="230" width="15" height="24" fill="#2ECC71"/>
+<rect x="187" y="264" width="26" height="16" fill="#2ECC71"/>
+<rect x="198" y="242" width="15" height="26" fill="#2ECC71"/>
 </g>
 <g>
-<rect x="1255" y="215" width="22" height="130" fill="#2ECC71"/>
-<rect x="1259" y="215" width="6" height="130" fill="#7BED9F"/>
-<rect x="1229" y="250" width="26" height="16" fill="#2ECC71"/>
-<rect x="1229" y="229" width="15" height="25" fill="#2ECC71"/>
-<rect x="1277" y="238" width="28" height="16" fill="#2ECC71"/>
-<rect x="1290" y="218" width="15" height="24" fill="#2ECC71"/>
+<rect x="1255" y="225" width="22" height="135" fill="#2ECC71"/>
+<rect x="1259" y="225" width="6" height="135" fill="#7BED9F"/>
+<rect x="1229" y="260" width="26" height="16" fill="#2ECC71"/>
+<rect x="1229" y="239" width="15" height="25" fill="#2ECC71"/>
+<rect x="1277" y="248" width="28" height="16" fill="#2ECC71"/>
+<rect x="1290" y="228" width="15" height="24" fill="#2ECC71"/>
 </g>
-<polygon points="265,342 300,305 342,305 374,342" fill="#6C7A9C"/>
-<polygon points="300,305 332,305 348,322 290,322" fill="#95A5C6"/>
-<polygon points="1065,342 1100,305 1142,305 1174,342" fill="#6C7A9C"/>
-<polygon points="1100,305 1132,305 1148,322 1090,322" fill="#95A5C6"/>
-<rect x="0" y="338" width="1440" height="14" fill="#2ED573"/>
-<rect x="0" y="352" width="1440" height="18" fill="#1E905A"/>
-<rect x="0" y="370" width="1440" height="70" fill="#112438"/>
-<rect x="0" y="255" width="1440" height="185" fill="url(#pvFadeBottom)"/>
+<polygon points="265,358 300,320 342,320 374,358" fill="#6C7A9C"/>
+<polygon points="300,320 332,320 348,338 290,338" fill="#95A5C6"/>
+<polygon points="1065,358 1100,320 1142,320 1174,358" fill="#6C7A9C"/>
+<polygon points="1100,320 1132,320 1148,338 1090,338" fill="#95A5C6"/>
+<rect x="0" y="354" width="1440" height="14" fill="#2ED573"/>
+<rect x="0" y="368" width="1440" height="18" fill="#1E905A"/>
+<rect x="0" y="386" width="1440" height="74" fill="#112438"/>
+<rect x="0" y="270" width="1440" height="190" fill="url(#pvFadeBottom)"/>
 </svg>
 <div class="pv-arcade-content">
 <div class="pv-arcade-hud">
@@ -460,7 +485,7 @@ def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video g
         ("tree_explorer", "TREE EXPLORER"),
     ]
 
-    _, center_col, _ = st.columns([1.2, 1.6, 1.2])
+    _, center_col, _ = st.columns([0.9, 2.2, 0.9])
     with center_col:
         for key, label in menu_items:
             is_active = key == active_page
