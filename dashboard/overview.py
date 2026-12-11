@@ -132,14 +132,15 @@ def show_overview(df):
     )
 
     # -----------------------------------------------------
-    # 2. KPI CARDS (3 KOLOM SEJAJAR DAN SAMA UKURAN)
+    # 2. KPI CARDS (TENGAH LEBIH BESAR & MENONJOL)
     # -----------------------------------------------------
 
     sales_text = f"{total_sales:,.2f} M"
 
     col_left, col_center, col_right = st.columns(
-        3,
+        [1, 1.65, 1],
         gap="medium",
+        vertical_alignment="center",
     )
 
     with col_left:
@@ -164,8 +165,6 @@ def show_overview(df):
             value=f"{total_genres:,}",
             description="Kategori genre game",
         )
-
-    _pixel_divider()
 
     # -----------------------------------------------------
     # 3. TOP 10 BEST-SELLING GAMES (CAROUSEL KARTU SAMPUL)
