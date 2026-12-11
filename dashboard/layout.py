@@ -30,6 +30,7 @@ def apply_retro_style():
     background: var(--pv-bg);
     color: var(--pv-white);
     font-family: 'VT323', monospace;
+    overflow-x: hidden;
 }
 
 .stApp p,
@@ -41,7 +42,7 @@ def apply_retro_style():
 
 .block-container {
     max-width: 1320px;
-    padding-top: 1.2rem;
+    padding-top: 0.5rem;
     padding-bottom: 2rem;
 }
 
@@ -115,38 +116,37 @@ p, li, label {
 }
 
 /* =====================================
-   ARCADE HERO BANNER + STACKED MENU
+   FULL-BLEED ARCADE HERO BANNER (NO BORDER + GRADIENT FADE)
 ===================================== */
 
 .pv-arcade-hero-wrap {
     position: relative;
-    width: 100%;
-    border: 4px solid var(--pv-blue);
-    border-radius: 6px;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    border: none !important;
+    border-radius: 0 !important;
     background: linear-gradient(
         180deg,
-        #1E1B5E 0%,
-        #313896 42%,
-        #4762C9 76%,
-        #2C449E 90%,
+        #0D0F2B 0%,
+        #1F246B 25%,
+        #3544A8 58%,
+        #222E78 82%,
         #080914 100%
     );
-    box-shadow:
-        inset 0 0 0 3px #182259,
-        0 0 0 3px #121842,
-        0 10px 28px rgba(37, 54, 138, 0.45);
     overflow: hidden;
-    padding: 24px 24px 185px 24px;
-    margin-top: 6px;
-    margin-bottom: -165px;
+    padding: 26px 24px 210px 24px;
+    margin-top: -0.5rem;
+    margin-bottom: -185px;
     text-align: center;
 }
 
 .pv-arcade-hud {
+    max-width: 1320px;
+    margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 6px 10px 6px;
+    padding: 0 16px 12px 16px;
     font-family: 'Press Start 2P', monospace;
     font-size: 0.72rem;
 }
@@ -154,30 +154,30 @@ p, li, label {
 .pv-hud-hearts {
     color: #FF4D79;
     letter-spacing: 4px;
-    text-shadow: 2px 2px 0 #181338;
+    text-shadow: 2px 2px 0 #13163B;
 }
 
 .pv-hud-coins {
     color: var(--pv-yellow);
-    text-shadow: 2px 2px 0 #181338;
+    text-shadow: 2px 2px 0 #13163B;
 }
 
 .pv-arcade-title {
     font-family: 'Press Start 2P', monospace !important;
-    font-size: 2.15rem;
+    font-size: 2.3rem;
     color: #FFFFFF;
     letter-spacing: 3px;
     text-shadow:
-        4px 4px 0 #151B4D,
+        4px 4px 0 #131845,
         -2px -2px 0 #2D3FA3;
-    margin: 6px 0 10px 0;
+    margin: 8px 0 10px 0;
 }
 
 .pv-arcade-subtitle {
     font-family: 'VT323', monospace !important;
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     color: #E2E6FF;
-    text-shadow: 1px 1px 0 #151B4D;
+    text-shadow: 1px 1px 0 #131845;
     margin-bottom: 6px;
 }
 
@@ -206,7 +206,7 @@ p, li, label {
     padding: 4px 8px !important;
     min-height: 30px !important;
     color: rgba(240, 244, 255, 0.78) !important;
-    text-shadow: 2px 2px 0 #161C4F !important;
+    text-shadow: 2px 2px 0 #131845 !important;
     transition: transform 0.12s ease, color 0.12s ease !important;
 }
 
@@ -219,7 +219,7 @@ p, li, label {
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button[kind="primary"] {
     color: var(--pv-yellow) !important;
     text-shadow:
-        2px 2px 0 #161C4F,
+        2px 2px 0 #131845,
         0 0 12px rgba(255, 216, 77, 0.65) !important;
 }
 
@@ -362,13 +362,9 @@ p, li, label {
     letter-spacing: 4px;
 }
 
-/* =====================================
-   RESPONSIVE
-===================================== */
-
 @media (max-width: 768px) {
     .pv-arcade-title {
-        font-size: 1.25rem;
+        font-size: 1.35rem;
     }
     .pv-stat-value,
     .pv-stat-card.primary .pv-stat-value {
@@ -383,61 +379,67 @@ p, li, label {
 def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video game dari 16.597 judul."):
     banner_html = f"""
 <div class="pv-arcade-hero-wrap">
-<svg class="pv-arcade-scenery" viewBox="0 0 1200 420" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<svg class="pv-arcade-scenery" viewBox="0 0 1440 440" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="pvFadeBottom" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0%" stop-color="#080914" stop-opacity="0"/>
-<stop offset="70%" stop-color="#080914" stop-opacity="0.18"/>
+<stop offset="62%" stop-color="#080914" stop-opacity="0.12"/>
+<stop offset="84%" stop-color="#080914" stop-opacity="0.72"/>
 <stop offset="100%" stop-color="#080914" stop-opacity="1"/>
 </linearGradient>
+<linearGradient id="pvFadeTop" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#080914" stop-opacity="0.75"/>
+<stop offset="100%" stop-color="#080914" stop-opacity="0"/>
+</linearGradient>
 </defs>
-<rect x="240" y="95" width="6" height="6" fill="#FFFFFF"/>
-<rect x="237" y="98" width="12" height="2" fill="#FFFFFF"/>
-<rect x="242" y="92" width="2" height="12" fill="#FFFFFF"/>
-<rect x="830" y="65" width="6" height="6" fill="#FFFFFF"/>
-<rect x="827" y="68" width="12" height="2" fill="#FFFFFF"/>
-<rect x="832" y="62" width="2" height="12" fill="#FFFFFF"/>
-<rect x="935" y="105" width="4" height="4" fill="#FFD84D"/>
-<rect x="365" y="190" width="4" height="4" fill="#FFD84D"/>
+<rect x="0" y="0" width="1440" height="45" fill="url(#pvFadeTop)"/>
+<rect x="300" y="95" width="6" height="6" fill="#FFFFFF"/>
+<rect x="297" y="98" width="12" height="2" fill="#FFFFFF"/>
+<rect x="302" y="92" width="2" height="12" fill="#FFFFFF"/>
+<rect x="1020" y="68" width="6" height="6" fill="#FFFFFF"/>
+<rect x="1017" y="71" width="12" height="2" fill="#FFFFFF"/>
+<rect x="1022" y="65" width="2" height="12" fill="#FFFFFF"/>
+<rect x="1140" y="110" width="4" height="4" fill="#FFD84D"/>
+<rect x="440" y="195" width="4" height="4" fill="#FFD84D"/>
 <g fill="#E5B8F4">
-<rect x="75" y="62" width="70" height="12"/>
-<rect x="90" y="52" width="40" height="12"/>
-<rect x="65" y="70" width="90" height="8" fill="#8C9EFF"/>
+<rect x="110" y="62" width="76" height="12"/>
+<rect x="126" y="52" width="44" height="12"/>
+<rect x="98" y="70" width="98" height="8" fill="#8C9EFF"/>
 </g>
 <g fill="#E5B8F4">
-<rect x="550" y="55" width="66" height="10"/>
-<rect x="565" y="47" width="34" height="10"/>
-<rect x="542" y="63" width="82" height="7" fill="#8C9EFF"/>
+<rect x="680" y="55" width="70" height="10"/>
+<rect x="696" y="47" width="38" height="10"/>
+<rect x="670" y="63" width="90" height="7" fill="#8C9EFF"/>
 </g>
 <g fill="#E5B8F4">
-<rect x="1030" y="72" width="84" height="12"/>
-<rect x="1048" y="60" width="46" height="14"/>
-<rect x="1018" y="82" width="106" height="8" fill="#8C9EFF"/>
+<rect x="1230" y="72" width="88" height="12"/>
+<rect x="1248" y="60" width="50" height="14"/>
+<rect x="1218" y="82" width="112" height="8" fill="#8C9EFF"/>
 </g>
 <g>
-<rect x="122" y="210" width="20" height="120" fill="#2ECC71"/>
-<rect x="126" y="210" width="6" height="120" fill="#7BED9F"/>
-<rect x="96" y="235" width="26" height="16" fill="#2ECC71"/>
-<rect x="96" y="215" width="14" height="24" fill="#2ECC71"/>
-<rect x="142" y="248" width="24" height="16" fill="#2ECC71"/>
-<rect x="152" y="226" width="14" height="26" fill="#2ECC71"/>
+<rect x="165" y="215" width="22" height="130" fill="#2ECC71"/>
+<rect x="169" y="215" width="6" height="130" fill="#7BED9F"/>
+<rect x="137" y="240" width="28" height="16" fill="#2ECC71"/>
+<rect x="137" y="220" width="15" height="24" fill="#2ECC71"/>
+<rect x="187" y="254" width="26" height="16" fill="#2ECC71"/>
+<rect x="198" y="232" width="15" height="26" fill="#2ECC71"/>
 </g>
 <g>
-<rect x="1058" y="210" width="20" height="120" fill="#2ECC71"/>
-<rect x="1062" y="210" width="6" height="120" fill="#7BED9F"/>
-<rect x="1034" y="245" width="24" height="16" fill="#2ECC71"/>
-<rect x="1034" y="224" width="14" height="25" fill="#2ECC71"/>
-<rect x="1078" y="232" width="26" height="16" fill="#2ECC71"/>
-<rect x="1090" y="212" width="14" height="24" fill="#2ECC71"/>
+<rect x="1255" y="215" width="22" height="130" fill="#2ECC71"/>
+<rect x="1259" y="215" width="6" height="130" fill="#7BED9F"/>
+<rect x="1229" y="250" width="26" height="16" fill="#2ECC71"/>
+<rect x="1229" y="229" width="15" height="25" fill="#2ECC71"/>
+<rect x="1277" y="238" width="28" height="16" fill="#2ECC71"/>
+<rect x="1290" y="218" width="15" height="24" fill="#2ECC71"/>
 </g>
-<polygon points="210,330 245,295 285,295 315,330" fill="#6C7A9C"/>
-<polygon points="245,295 275,295 290,312 235,312" fill="#95A5C6"/>
-<polygon points="885,330 920,295 960,295 990,330" fill="#6C7A9C"/>
-<polygon points="920,295 950,295 965,312 910,312" fill="#95A5C6"/>
-<rect x="0" y="325" width="1200" height="14" fill="#2ED573"/>
-<rect x="0" y="339" width="1200" height="18" fill="#1E905A"/>
-<rect x="0" y="357" width="1200" height="63" fill="#132A3E"/>
-<rect x="0" y="250" width="1200" height="170" fill="url(#pvFadeBottom)"/>
+<polygon points="265,342 300,305 342,305 374,342" fill="#6C7A9C"/>
+<polygon points="300,305 332,305 348,322 290,322" fill="#95A5C6"/>
+<polygon points="1065,342 1100,305 1142,305 1174,342" fill="#6C7A9C"/>
+<polygon points="1100,305 1132,305 1148,322 1090,322" fill="#95A5C6"/>
+<rect x="0" y="338" width="1440" height="14" fill="#2ED573"/>
+<rect x="0" y="352" width="1440" height="18" fill="#1E905A"/>
+<rect x="0" y="370" width="1440" height="70" fill="#112438"/>
+<rect x="0" y="255" width="1440" height="185" fill="url(#pvFadeBottom)"/>
 </svg>
 <div class="pv-arcade-content">
 <div class="pv-arcade-hud">
@@ -472,7 +474,7 @@ def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video g
                 if not is_active and "pv_pages" in st.session_state:
                     st.switch_page(st.session_state["pv_pages"][key])
 
-    st.markdown("<div style='height: 36px'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 44px'></div>", unsafe_allow_html=True)
 
 
 def show_page_header(title, subtitle):
