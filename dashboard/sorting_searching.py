@@ -496,63 +496,110 @@ def show_sorting_searching(df):
     st.subheader("📋 Dataset Explorer")
 
     display_df = st.session_state["sort_result"]
+    hash_index = get_filter_hash_index(display_df)
+    filter_options = hash_index["options"]
+
+    # ==========================================
+    # FILTER DROPDOWN BEBAS (HASHING)
+    # ==========================================
+    f_col1, f_col2, f_col3 = st.columns(3)
+
+    with f_col1:
+        selected_genres = st.multiselect(
+            "Filter Genre",
+            options=filter_options["genres"],
+            default=[],
+            placeholder="All Genres",
+            key="hash_filter_genre",
+        )
+
+    with f_col2:
+        selected_platforms = st.multiselect(
+            "Filter Platform",
+            options=filter_options["platforms"],
+            default=[],
+            placeholder="All Platforms",
+            key="hash_filter_platform",
+        )
+
+    with f_col3:
+        selected_years = st.multiselect(
+            "Filter Year",
+            options=filter_options["years"],
+            default=[],
+            placeholder="All Years",
+            key="hash_filter_year",
+        )
+
+    t_start = time.perf_counter()
+    filtered_df = filter_with_hash_index(
+        display_df,
+        hash_index,
+        genre=selected_genres,
+        platform=selected_platforms,
+        year=selected_years,
+    )
+    filter_time_ms = (time.perf_counter() - t_start) * 1000
 
     st.write(
-        f"Total data: **{len(display_df):,} game records**"
+        f"Total data: **{len(filtered_df):,} game records** "
+        f"(dari {len(display_df):,} total)"
     )
+    st.caption(f"⚡ Hash filter selesai dalam {filter_time_ms:.3f} ms")
 
-    col1, col2 = st.columns([1, 1])
+    if filtered_df.empty:
+        st.info("Tidak ada game yang cocok dengan kombinasi filter yang dipilih.")
+    else:
+        col1, col2 = st.columns([1, 1])
 
-    with col1:
+        with col1:
+            page_size = st.selectbox(
+                "Jumlah data per halaman",
+                [10, 25, 50, 100],
+                index=1,
+                key="dataset_page_size",
+            )
 
-        page_size = st.selectbox(
-            "Jumlah data per halaman",
-            [10, 25, 50, 100],
-            index=1,
-            key="dataset_page_size",
+        total_pages = max(
+            1,
+            (len(filtered_df) + page_size - 1) // page_size,
         )
 
-    total_pages = max(
-        1,
-        (len(display_df) + page_size - 1) // page_size,
-    )
+        # Memastikan nomor halaman tetap valid.
+        current_page = st.session_state["dataset_page"]
 
-    # Memastikan nomor halaman tetap valid.
-    current_page = st.session_state["dataset_page"]
+        if current_page > total_pages:
+            st.session_state["dataset_page"] = total_pages
 
-    if current_page > total_pages:
-        st.session_state["dataset_page"] = total_pages
+        if current_page < 1:
+            st.session_state["dataset_page"] = 1
 
-    if current_page < 1:
-        st.session_state["dataset_page"] = 1
+        with col2:
+            page = st.number_input(
+                "Halaman",
+                min_value=1,
+                max_value=total_pages,
+                step=1,
+                key="dataset_page",
+            )
 
-    with col2:
+        # Menghitung batas data yang ditampilkan.
+        start = (page - 1) * page_size
+        end = min(start + page_size, len(filtered_df))
 
-        page = st.number_input(
-            "Halaman",
-            min_value=1,
-            max_value=total_pages,
-            step=1,
-            key="dataset_page",
+        page_data = filtered_df.iloc[start:end]
+
+        st.caption(
+            f"Menampilkan data {start + 1:,}–"
+            f"{end:,} dari {len(filtered_df):,} data"
         )
 
-    # Menghitung batas data yang ditampilkan.
-    start = (page - 1) * page_size
-    end = min(start + page_size, len(display_df))
+        st.dataframe(
+            page_data,
+            use_container_width=True,
+            hide_index=True,
+        )
 
-    page_data = display_df.iloc[start:end]
-
-    st.caption(
-        f"Menampilkan data {start + 1:,}–"
-        f"{end:,} dari {len(display_df):,} data"
-    )
-
-    st.dataframe(
-        page_data,
-        use_container_width=True,
-        hide_index=True,
-    )
-
-    st.caption(
-        f"Halaman {page} dari {total_pages}"
-    )
+        st.caption(
+            f"Halaman {page} dari {total_pages}"
+        )
