@@ -69,6 +69,10 @@ p, li, label {
     font-size: 1.15rem;
 }
 
+/* =====================================
+   TOP NAVIGATION (ARCADE TABS)
+===================================== */
+
 [data-testid="stTopNavLinkContainer"] {
     flex: 0 1 auto !important;
     min-width: 0 !important;
@@ -109,6 +113,10 @@ p, li, label {
         0 3px 0 var(--pv-yellow-dark),
         0 0 12px rgba(255, 216, 77, 0.35) !important;
 }
+
+/* =====================================
+   ARCADE HERO BANNER + STACKED MENU
+===================================== */
 
 .pv-arcade-hero-wrap {
     position: relative;
@@ -187,6 +195,7 @@ p, li, label {
     z-index: 2;
 }
 
+/* Tombol pilihan menu bertumpuk di dalam banner */
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button {
     background: transparent !important;
     border: none !important;
@@ -214,12 +223,19 @@ p, li, label {
         0 0 12px rgba(255, 216, 77, 0.65) !important;
 }
 
+/* =====================================
+   PIXEL-BEVELED KPI CARDS (SEJAJAR)
+===================================== */
+
 .pv-stat-card {
     background: linear-gradient(180deg, #131836 0%, #0E1229 100%);
     border: 3px solid var(--pv-blue);
     border-radius: 6px;
     padding: 18px 20px;
-    min-height: 118px;
+    height: 125px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     box-shadow:
         inset 0 0 0 2px #1D2763,
         0 4px 0 #1A2359;
@@ -232,15 +248,15 @@ p, li, label {
         inset 0 0 0 2px #524118,
         0 4px 0 #5C4614,
         0 0 18px rgba(255, 216, 77, 0.18);
-    min-height: 132px;
+    height: 125px;
 }
 
 .pv-stat-label {
     color: #8E9EFF;
     font-family: 'Press Start 2P', monospace !important;
     font-size: 0.52rem;
-    line-height: 1.8;
-    margin-bottom: 10px;
+    line-height: 1.6;
+    margin-bottom: 8px;
 }
 
 .pv-stat-card.primary .pv-stat-label {
@@ -251,12 +267,12 @@ p, li, label {
     color: var(--pv-white);
     font-family: 'Press Start 2P', monospace !important;
     font-size: 1.35rem;
-    line-height: 1.3;
+    line-height: 1.25;
 }
 
 .pv-stat-card.primary .pv-stat-value {
     color: var(--pv-yellow);
-    font-size: 1.55rem;
+    font-size: 1.35rem;
     text-shadow: 2px 2px 0 #47360E;
 }
 
@@ -276,6 +292,10 @@ p, li, label {
         0 4px 0 #182052 !important;
 }
 
+/* =====================================
+   BUTTONS
+===================================== */
+
 .stButton > button {
     font-family: 'VT323', monospace !important;
     font-size: 1.2rem !important;
@@ -293,6 +313,10 @@ p, li, label {
     border-color: #FFF0A6 !important;
     box-shadow: 0 3px 0 var(--pv-yellow-dark);
 }
+
+/* =====================================
+   SECTION HEADINGS & DIVIDERS
+===================================== */
 
 .pv-section-title {
     color: var(--pv-yellow);
@@ -316,6 +340,10 @@ p, li, label {
     margin: 22px 0;
 }
 
+/* =====================================
+   FOOTER
+===================================== */
+
 .pv-footer {
     display: flex;
     justify-content: space-between;
@@ -334,12 +362,17 @@ p, li, label {
     letter-spacing: 4px;
 }
 
+/* =====================================
+   RESPONSIVE
+===================================== */
+
 @media (max-width: 768px) {
     .pv-arcade-title {
         font-size: 1.25rem;
     }
+    .pv-stat-value,
     .pv-stat-card.primary .pv-stat-value {
-        font-size: 1.15rem;
+        font-size: 1.1rem;
     }
 }
 </style>
