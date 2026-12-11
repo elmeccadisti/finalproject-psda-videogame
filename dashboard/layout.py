@@ -77,23 +77,80 @@ def apply_retro_style():
             font-size: 1.15rem;
         }
 
-        /* NAVIGATION
-           Tidak mengubah display, width, flex, atau posisi.
-           Tata letak diserahkan kepada Streamlit.
-        */
-        [data-testid="stNavigation"] a {
+        /* =====================================
+           TOP NAVIGATION - STREAMLIT 1.68
+        ===================================== */
+
+        [data-testid="stTopNavLinkContainer"] {
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        [data-testid="stTopNavLink"] {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 44px !important;
+            box-sizing: border-box !important;
+
+            padding: 10px 12px !important;
+
             font-family: 'VT323', monospace !important;
-            font-size: 1.2rem !important;
+            font-size: 1.3rem !important;
+            font-weight: normal !important;
+            line-height: 1.2 !important;
+
+            text-align: center !important;
+            white-space: nowrap !important;
+
             color: var(--pv-muted) !important;
+            background: #111326 !important;
+
+            border: 1px solid var(--pv-border) !important;
+            border-radius: 0 !important;
+
+            text-decoration: none !important;
+            transition: all 0.15s ease !important;
         }
 
-        [data-testid="stNavigation"] a:hover {
+        [data-testid="stTopNavLinkContainer"]:first-child
+        [data-testid="stTopNavLink"] {
+            border-radius: 5px 0 0 5px !important;
+        }
+
+        [data-testid="stTopNavLinkContainer"]:last-child
+        [data-testid="stTopNavLink"] {
+            border-radius: 0 5px 5px 0 !important;
+        }
+
+        [data-testid="stTopNavLink"]:hover {
             color: var(--pv-cyan) !important;
+            background: rgba(54, 92, 255, 0.18) !important;
+            border-color: var(--pv-blue) !important;
         }
 
-        [data-testid="stNavigation"] a[aria-current="page"] {
-            color: var(--pv-yellow) !important;
+        [data-testid="stTopNavLink"][aria-current="page"] {
+            color: #08080d !important;
+            background: var(--pv-yellow) !important;
+            border-color: var(--pv-pink) !important;
             font-weight: bold !important;
+            box-shadow: inset 0 -3px 0 rgba(118, 96, 29, 0.45) !important;
+        }
+
+        [data-testid="stTopNavLink"][aria-current="page"]:hover {
+            color: #08080d !important;
+            background: var(--pv-yellow) !important;
+        }
+
+        /* NAVIGATION ICONS */
+        [data-testid="stTopNavLink"] svg {
+            width: 17px !important;
+            height: 17px !important;
+            flex-shrink: 0 !important;
         }
 
         /* BUTTONS */
@@ -345,11 +402,18 @@ def apply_retro_style():
             .pv-stat-card.primary .pv-stat-value {
                 font-size: 1.8rem;
             }
+
+            [data-testid="stTopNavLink"] {
+                font-size: 1.1rem !important;
+                padding: 8px 5px !important;
+            }
         }
 
         @media (max-width: 480px) {
-            .pv-page-title {
-                font-size: 0.75rem;
+            [data-testid="stTopNavLink"] {
+                font-size: 0.95rem !important;
+                white-space: normal !important;
+                padding: 7px 3px !important;
             }
         }
         </style>
@@ -359,8 +423,6 @@ def apply_retro_style():
 
 
 def show_page_header(title, subtitle):
-    # HTML dibuat sebagai satu blok utuh tanpa baris kosong
-    # agar Markdown tidak memutus parsing HTML di tengah elemen.
     html = f"""
     <div class="pv-page-hero">
         <div class="pv-page-eyebrow">PIXELVAULT / GAME DATA CENTER</div>

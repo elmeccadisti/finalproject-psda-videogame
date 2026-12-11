@@ -24,26 +24,6 @@ apply_retro_style()
 
 
 # =====================================
-# HIDE OLD STREAMLIT NAVIGATION
-# =====================================
-
-st.markdown(
-    """
-    <style>
-    [data-testid="stNavigation"] {
-        display: none !important;
-    }
-
-    [data-testid="stSidebarNav"] {
-        display: none !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-# =====================================
 # LOAD DATASET
 # =====================================
 
@@ -68,54 +48,59 @@ except Exception as e:
 
 
 # =====================================
-# CUSTOM HORIZONTAL NAVIGATION
+# PAGE FUNCTIONS
 # =====================================
 
-st.markdown(
-    """
-    <div style="
-        color: #48e6e6;
-        font-family: 'Press Start 2P', monospace;
-        font-size: 0.55rem;
-        margin-bottom: 12px;
-    ">
-        PIXELVAULT MENU
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-selected_page = st.segmented_control(
-    "Navigasi halaman",
-    options=[
-        "Overview",
-        "Sorting & Searching",
-        "Tree Explorer",
-        "Game Collection",
-    ],
-    default="Overview",
-    selection_mode="single",
-    label_visibility="collapsed",
-    width="stretch",
-    key="pixelvault_navigation",
-)
-
-
-# =====================================
-# PAGE CONTENT
-# =====================================
-
-if selected_page == "Overview":
+def overview_page():
     show_overview(df)
 
-elif selected_page == "Sorting & Searching":
+
+def sorting_searching_page():
     show_sorting_searching(df)
 
-elif selected_page == "Tree Explorer":
+
+def tree_explorer_page():
     show_tree_explorer(df)
 
-elif selected_page == "Game Collection":
+
+def game_collection_page():
     show_game_collection(df)
+
+
+# =====================================
+# STREAMLIT TOP NAVIGATION
+# =====================================
+
+pages = [
+    st.Page(
+        overview_page,
+        title="Overview",
+        url_path="overview",
+        default=True,
+    ),
+    st.Page(
+        sorting_searching_page,
+        title="Sorting & Searching",
+        url_path="sorting-searching",
+    ),
+    st.Page(
+        tree_explorer_page,
+        title="Tree Explorer",
+        url_path="tree-explorer",
+    ),
+    st.Page(
+        game_collection_page,
+        title="Game Collection",
+        url_path="game-collection",
+    ),
+]
+
+nav = st.navigation(
+    pages,
+    position="top",
+)
+
+nav.run()
 
 
 # =====================================
