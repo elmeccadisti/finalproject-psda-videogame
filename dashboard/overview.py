@@ -34,28 +34,24 @@ def _metric_card(label, value, description="", icon="", primary=False):
     card_class = "pv-stat-card primary" if primary else "pv-stat-card"
     icon_html = f"{icon} " if icon else ""
 
-    st.markdown(
-        f"""
-        <div class="{card_class}">
-            <div class="pv-stat-label">{icon_html}{label}</div>
-            <div class="pv-stat-value">{value}</div>
-            <div class="pv-stat-description">{description}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html = (
+        f'<div class="{card_class}">'
+        f'<div class="pv-stat-label">{icon_html}{label}</div>'
+        f'<div class="pv-stat-value">{value}</div>'
+        f'<div class="pv-stat-description">{description}</div>'
+        '</div>'
     )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def _section_heading(title, description=""):
-    st.markdown(
-        f"""
-        <div style="margin-top: 6px; margin-bottom: 10px;">
-            <div class="pv-section-title">{title}</div>
-            <div class="pv-section-description">{description}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html = (
+        '<div style="margin-top: 6px; margin-bottom: 10px;">'
+        f'<div class="pv-section-title">{title}</div>'
+        f'<div class="pv-section-description">{description}</div>'
+        '</div>'
     )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def _pixel_divider():
@@ -136,15 +132,14 @@ def show_overview(df):
     )
 
     # -----------------------------------------------------
-    # 2. KPI CARDS (3 KOLOM SEJAJAR: RECORDS | GLOBAL SALES | GENRES)
+    # 2. KPI CARDS (3 KOLOM SEJAJAR DAN SAMA UKURAN)
     # -----------------------------------------------------
 
     sales_text = f"{total_sales:,.2f} M"
 
     col_left, col_center, col_right = st.columns(
-        [1, 1.65, 1],
+        3,
         gap="medium",
-        vertical_alignment="center",
     )
 
     with col_left:
@@ -192,31 +187,30 @@ def show_overview(df):
     genre_column, region_column = st.columns(2, gap="medium")
 
     # -----------------------------------------------------
-    # 4A. SALES BY GENRE (TOP 5 AGAR RAPI SEPERTI MOCKUP)
+    # 4A. SALES BY GENRE (TERBESAR KE TERKECIL)
     # -----------------------------------------------------
 
-    with genre_sales = (
+    with genre_column:
+        with st.container(border=True):
+            genre_sales = (
                 df.groupby("Genre", as_index=False)["Global_Sales"]
                 .sum()
             )
-            # Sudah terurut dari terbesar ke terkecil (descending)
             sorted_genres, _ = benchmark_quick_sort_sales(genre_sales)
             top_genres = sorted_genres.head(5).copy()
 
             top_name = top_genres.iloc[0]["Genre"]
             top_share = (top_genres.iloc[0]["Global_Sales"] / total_sales) * 100
 
-            st.markdown(
-                f"""
-                <div style="font-size:1.35rem; font-weight:bold; color:{TEXT};">
-                    Sales by genre
-                </div>
-                <div style="font-size:1.05rem; color:{MUTED}; margin-bottom:6px;">
-                    {top_name} memimpin dengan {top_share:.1f}% dari total penjualan global.
-                </div>
-                """,
-                unsafe_allow_html=True,
+            header_genre_html = (
+                f'<div style="font-size:1.35rem; font-weight:bold; color:{TEXT};">'
+                'Sales by genre'
+                '</div>'
+                f'<div style="font-size:1.05rem; color:{MUTED}; margin-bottom:6px;">'
+                f'{top_name} memimpin dengan {top_share:.1f}% dari total penjualan global.'
+                '</div>'
             )
+            st.markdown(header_genre_html, unsafe_allow_html=True)
 
             fig_genre = px.bar(
                 top_genres,
@@ -252,6 +246,14 @@ def show_overview(df):
                 ),
             )
 
+            fig_genre = _style_chart(fig_genre, height=290)
+
+            st.plotly_chart(
+                fig_genre,
+                use_container_width=True,
+                config={"displayModeBar": False},
+            )
+
     # -----------------------------------------------------
     # 4B. REGIONAL PERFORMANCE
     # -----------------------------------------------------
@@ -272,17 +274,15 @@ def show_overview(df):
 
             na_share = (regional_sales["Amerika Utara"] / total_sales) * 100
 
-            st.markdown(
-                f"""
-                <div style="font-size:1.35rem; font-weight:bold; color:{TEXT};">
-                    Regional performance
-                </div>
-                <div style="font-size:1.05rem; color:{MUTED}; margin-bottom:6px;">
-                    Amerika Utara menyumbang {na_share:.1f}% dari total penjualan.
-                </div>
-                """,
-                unsafe_allow_html=True,
+            header_region_html = (
+                f'<div style="font-size:1.35rem; font-weight:bold; color:{TEXT};">'
+                'Regional performance'
+                '</div>'
+                f'<div style="font-size:1.05rem; color:{MUTED}; margin-bottom:6px;">'
+                f'Amerika Utara menyumbang {na_share:.1f}% dari total penjualan.'
+                '</div>'
             )
+            st.markdown(header_region_html, unsafe_allow_html=True)
 
             fig_region = px.pie(
                 region_df,
