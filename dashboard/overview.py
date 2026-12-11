@@ -1,142 +1,70 @@
 
 import streamlit as st
 import plotly.express as px
-import pandas as pd
 
-from dashboard.game_collection import show_top_100_collection
 from dashboard.layout import show_page_header
-from src.sorting_sales import quick_sort_sales
+from dashboard.game_collection import show_top_100_collection
+from dashboard.sorting_searching import quick_sort_sales
 
 
-# =====================================
+# =========================================================
 # PIXELVAULT COLOR PALETTE
-# =====================================
+# Mengikuti referensi-tema
+# =========================================================
 
-BG = "#1b1422"
-CARD = "#261b31"
-BORDER = "#59466b"
-YELLOW = "#ffd45c"
-PURPLE = "#a78bfa"
-PINK = "#f472b6"
-CYAN = "#67d9ef"
-TEXT = "#f7efff"
-MUTED = "#b9a9c7"
+BG = "#08080D"
+CARD = "#111326"
+BORDER = "#39366B"
+
+BLUE = "#526FFF"
+PURPLE = "#A34CFF"
+CYAN = "#48E6E6"
+PINK = "#FF5CA8"
+YELLOW = "#FFD84D"
+
+TEXT = "#F5F3FF"
+MUTED = "#AAA9C5"
 
 
-# =====================================
-# OVERVIEW CUSTOM STYLE
-# =====================================
+# =========================================================
+# OVERVIEW STYLE
+# =========================================================
 
 def _apply_overview_style():
-
     st.markdown(
         """
         <style>
-        .pv-hero {
-            background: linear-gradient(110deg, #30213d, #21172d);
-            border: 1px solid #80618e;
-            border-radius: 4px;
-            padding: 20px 24px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 4px 4px 0 #100b17;
+        .pv-overview-section {
+            margin-top: 8px;
+            margin-bottom: 12px;
         }
 
-        .pv-hero-title {
+        .pv-overview-kicker {
+            color: #48E6E6;
             font-family: 'Press Start 2P', monospace;
-            font-size: clamp(14px, 1.7vw, 20px);
+            font-size: 0.58rem;
             line-height: 1.9;
-            color: #fff4dc;
-            margin-bottom: 12px;
+            margin-bottom: 6px;
+            text-shadow: 2px 2px 0 #25205c;
         }
 
-        .pv-hero-description {
+        .pv-overview-caption {
+            color: #AAA9C5;
             font-family: 'VT323', monospace;
-            font-size: 21px;
-            color: #d7c9e2;
-            line-height: 1.3;
-            max-width: 760px;
+            font-size: 1.05rem;
+            margin-bottom: 10px;
         }
 
-        .pv-hero-icons {
-            font-size: 27px;
-            text-align: right;
-            line-height: 2;
+        .pv-overview-divider {
+            border-top: 2px dashed #45416e;
+            margin: 20px 0;
         }
 
-        .pv-stat-main {
-            background: #2b2035;
-            border: 1px solid #ffd45c;
+        .pv-overview-panel {
+            background: #111326;
+            border: 1px solid #39366B;
             border-radius: 4px;
-            padding: 20px;
-            min-height: 142px;
-            box-shadow: 3px 3px 0 #100b17;
-        }
-
-        .pv-stat-small {
-            background: #261b31;
-            border: 1px solid #59466b;
-            border-radius: 4px;
-            padding: 12px 15px;
-            min-height: 65px;
-            box-shadow: 3px 3px 0 #100b17;
-        }
-
-        .pv-stat-label {
-            font-family: 'Press Start 2P', monospace;
-            color: #c8b5d6;
-            font-size: 8px;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-        }
-
-        .pv-stat-main-value {
-            font-family: 'VT323', monospace;
-            font-size: clamp(30px, 3vw, 43px);
-            color: #ffd45c;
-            font-weight: bold;
-        }
-
-        .pv-stat-small-value {
-            font-family: 'VT323', monospace;
-            font-size: 26px;
-            color: #ffffff;
-        }
-
-        .pv-stat-description {
-            color: #b9a9c7;
-            font-family: 'VT323', monospace;
-            font-size: 17px;
-            margin-top: 6px;
-        }
-
-        .pv-section-title {
-            font-family: 'Press Start 2P', monospace;
-            color: #ffd45c;
-            font-size: 9px;
-            letter-spacing: 1px;
-            margin-top: 5px;
-            margin-bottom: 8px;
-        }
-
-        .pv-section-description {
-            color: #b9a9c7;
-            font-family: 'VT323', monospace;
-            font-size: 18px;
-            margin-bottom: 12px;
-        }
-
-        .pv-panel {
-            background: #261b31;
-            border: 1px solid #59466b;
-            border-radius: 4px;
-            padding: 12px 15px 5px 15px;
-            box-shadow: 3px 3px 0 #100b17;
-        }
-
-        .pv-pixel-divider {
-            border-top: 2px dashed #59466b;
-            margin: 22px 0;
+            padding: 10px 12px;
         }
         </style>
         """,
@@ -144,285 +72,249 @@ def _apply_overview_style():
     )
 
 
-# =====================================
-# CHART STYLE
-# =====================================
+# =========================================================
+# HTML COMPONENTS
+# =========================================================
 
-def _style_chart(fig, height=400):
+def _metric_card(label, value, description="", icon="", primary=False):
+    card_class = "pv-stat-card primary" if primary else "pv-stat-card"
 
+    st.markdown(
+        f"""
+        <div class="{card_class}">
+            <span class="pv-stat-icon">{icon}</span>
+            <div class="pv-stat-label">{label}</div>
+            <div class="pv-stat-value">{value}</div>
+            <div class="pv-stat-description">{description}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _section_heading(title, description=""):
+    st.markdown(
+        f"""
+        <div class="pv-overview-section">
+            <div class="pv-overview-kicker">{title}</div>
+            <div class="pv-overview-caption">{description}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _pixel_divider():
+    st.markdown(
+        '<div class="pv-overview-divider"></div>',
+        unsafe_allow_html=True,
+    )
+
+
+# =========================================================
+# PLOTLY STYLE
+# =========================================================
+
+def _style_chart(fig, height=360):
     fig.update_layout(
-        template="plotly_dark",
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
-            family="VT323, monospace",
+            family="VT323",
             color=TEXT,
-            size=17,
+            size=15,
         ),
-        margin=dict(
-            l=15,
-            r=35,
-            t=20,
-            b=40,
-        ),
-        coloraxis_showscale=False,
-        hoverlabel=dict(
-            bgcolor=CARD,
-            bordercolor=BORDER,
+        margin=dict(l=10, r=15, t=15, b=10),
+        legend=dict(
             font=dict(
+                family="VT323",
                 color=TEXT,
-                family="VT323, monospace",
-                size=17,
+                size=14,
             ),
+            bgcolor="rgba(0,0,0,0)",
+        ),
+        hoverlabel=dict(
+            bgcolor="#17132D",
+            bordercolor=BLUE,
+            font=dict(
+                family="VT323",
+                color=TEXT,
+                size=15,
+            ),
+        ),
+    )
+
+    fig.update_xaxes(
+        showgrid=True,
+        gridcolor="rgba(130, 130, 180, 0.15)",
+        zeroline=False,
+        linecolor=BORDER,
+        tickfont=dict(
+            family="VT323",
+            color=MUTED,
+            size=13,
+        ),
+        title_font=dict(
+            family="VT323",
+            color=MUTED,
+        ),
+    )
+
+    fig.update_yaxes(
+        showgrid=False,
+        zeroline=False,
+        linecolor=BORDER,
+        tickfont=dict(
+            family="VT323",
+            color=TEXT,
+            size=14,
+        ),
+        title_font=dict(
+            family="VT323",
+            color=MUTED,
         ),
     )
 
     return fig
 
 
-# =====================================
+# =========================================================
 # OVERVIEW PAGE
-# =====================================
+# =========================================================
 
 def show_overview(df):
-
     _apply_overview_style()
 
-    # =====================================
-    # HERO HEADER
-    # =====================================
+    # -----------------------------------------------------
+    # 1. HEADER
+    # -----------------------------------------------------
 
-    st.markdown(
-        """
-        <div class="pv-hero">
-            <div class="pv-hero-title">
-                PIXELVAULT
-            </div>
-            <div class="pv-hero-description">
-                Arsip penjualan video game dari 16.597 judul.
-                Jelajahi sejarah industri game, mulai dari era
-                klasik hingga game modern.
-            </div>
-            <div class="pv-hero-icons">
-                ✦ 🕹️ 🎮
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    show_page_header(
+        "PIXELVAULT",
+        "Arsip penjualan video game dari berbagai generasi. "
+        "Jelajahi data, genre, dan pasar video game dunia.",
     )
 
-    st.write("")
+    # -----------------------------------------------------
+    # 2. KPI CARDS
+    # Layout: Global Sales besar di kiri,
+    # Game Records dan Genres di kanan.
+    # -----------------------------------------------------
 
-    # =====================================
-    # DATA PREPARATION
-    # =====================================
-
-    total_games = len(df)
-
-    total_sales = pd.to_numeric(
-        df["Global_Sales"],
-        errors="coerce",
-    ).sum()
-
+    total_records = len(df)
+    total_sales = df["Global_Sales"].sum()
     total_genres = df["Genre"].nunique()
 
-    # =====================================
-    # DATABASE SNAPSHOT
-    # =====================================
+    sales_text = f"{total_sales:,.2f} M"
 
-    metric_left, metric_right = st.columns(
+    left_column, right_column = st.columns(
         [2, 1],
         gap="medium",
     )
 
-    with metric_left:
-
-        st.markdown(
-            f"""
-            <div class="pv-stat-main">
-                <div class="pv-stat-label">
-                    GLOBAL SALES
-                </div>
-                <div class="pv-stat-main-value">
-                    {total_sales:,.2f} M
-                </div>
-                <div class="pv-stat-description">
-                    Total penjualan seluruh platform dan wilayah.
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+    with left_column:
+        _metric_card(
+            label="GLOBAL SALES",
+            value=sales_text,
+            description="Total penjualan semua platform dalam jutaan unit.",
+            icon="🪙",
+            primary=True,
         )
 
-    with metric_right:
-
-        st.markdown(
-            f"""
-            <div class="pv-stat-small">
-                <div class="pv-stat-label">
-                    GAME RECORDS
-                </div>
-                <div class="pv-stat-small-value">
-                    {total_games:,}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+    with right_column:
+        _metric_card(
+            label="GAME RECORDS",
+            value=f"{total_records:,}",
+            description="Total data game",
+            icon="🎮",
         )
 
-        st.write("")
+        st.markdown("<div style='height: 10px'></div>", unsafe_allow_html=True)
 
-        st.markdown(
-            f"""
-            <div class="pv-stat-small">
-                <div class="pv-stat-label">
-                    GENRES
-                </div>
-                <div class="pv-stat-small-value">
-                    {total_genres:,}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        _metric_card(
+            label="GENRES",
+            value=f"{total_genres:,}",
+            description="Genre yang tersedia",
+            icon="💎",
         )
 
-    # =====================================
-    # TOP 10 BEST SELLERS
-    # =====================================
+    _pixel_divider()
 
-    st.markdown('<div class="pv-pixel-divider"></div>',
-                unsafe_allow_html=True)
+    # -----------------------------------------------------
+    # 3. TOP 10 BEST-SELLING GAMES
+    # -----------------------------------------------------
 
-    st.markdown(
-        '<div class="pv-section-title">🏆 TOP 10 BEST-SELLING GAMES</div>',
-        unsafe_allow_html=True,
+    _section_heading(
+        "🏆 TOP 10 BEST-SELLING GAMES",
+        "Peringkat game berdasarkan total penjualan global.",
     )
 
-    st.markdown(
-        '<div class="pv-section-description">'
-        'Penjualan global dalam juta unit. Peringkat game '
-        'ditentukan menggunakan Quick Sort.'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+    top_10 = quick_sort_sales(df).head(10).copy()
 
-    top_games = quick_sort_sales(df).head(10).copy()
-
-    fig_top = px.bar(
-        top_games,
+    fig_top10 = px.bar(
+        top_10.sort_values("Global_Sales", ascending=True),
         x="Global_Sales",
         y="Name",
         orientation="h",
+        text="Global_Sales",
         color="Global_Sales",
         color_continuous_scale=[
-            "#a78bfa",
-            "#ffd45c",
+            "#8B70C9",
+            "#526FFF",
+            "#FFD84D",
         ],
-        labels={
-            "Global_Sales": "Global Sales (million)",
-            "Name": "Game title",
-        },
-        hover_data={
-            "Platform": True,
-            "Year": True,
-            "Global_Sales": ":.2f",
-        },
     )
 
-    fig_top.update_traces(
-        marker_line_width=0,
-        texttemplate="%{x:.2f} M",
+    fig_top10.update_traces(
+        texttemplate="%{text:.2f}",
         textposition="outside",
-        textfont=dict(
-            color=TEXT,
-            size=13,
-        ),
         cliponaxis=False,
-        hovertemplate=(
-            "<b>%{y}</b><br>"
-            "Global Sales: %{x:.2f} million"
-            "<extra></extra>"
-        ),
+        marker_line_width=0,
     )
 
-    fig_top.update_layout(
+    fig_top10.update_layout(
+        coloraxis_showscale=False,
         yaxis=dict(
             categoryorder="total ascending",
-            title="",
-            tickfont=dict(
-                color=TEXT,
-                size=15,
-            ),
+            title=None,
         ),
         xaxis=dict(
-            title="GLOBAL SALES (MILLION)",
-            title_font=dict(
-                color=MUTED,
-                size=12,
-            ),
-            tickfont=dict(
-                color=MUTED,
-                size=13,
-            ),
-            gridcolor="#40314d",
-            zeroline=False,
+            title="Global Sales (Million Units)",
         ),
-        margin=dict(
-            l=15,
-            r=75,
-            t=15,
-            b=40,
-        ),
-        height=440,
     )
 
-    fig_top = _style_chart(fig_top, 440)
+    fig_top10 = _style_chart(fig_top10, height=390)
 
-    st.markdown('<div class="pv-panel">', unsafe_allow_html=True)
-
+    st.markdown('<div class="pv-overview-panel">', unsafe_allow_html=True)
     st.plotly_chart(
-        fig_top,
+        fig_top10,
         use_container_width=True,
+        config={"displayModeBar": False},
     )
+    st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown('</div>', unsafe_allow_html=True)
+    _pixel_divider()
 
-    # =====================================
-    # GENRE + REGION ANALYSIS
-    # =====================================
-
-    st.markdown('<div class="pv-pixel-divider"></div>',
-                unsafe_allow_html=True)
-
-    st.markdown(
-        '<div class="pv-section-title">💎 GAME BREAKDOWN</div>',
-        unsafe_allow_html=True,
-    )
+    # -----------------------------------------------------
+    # 4. GAME BREAKDOWN
+    # Layout: Genre Breakdown dan Regional Performance
+    # berdampingan.
+    # -----------------------------------------------------
 
     genre_column, region_column = st.columns(
-        [1.15, 1],
+        2,
         gap="medium",
     )
 
-    # =====================================
-    # SALES BY GENRE
-    # =====================================
+    # -----------------------------------------------------
+    # 4A. SALES BY GENRE
+    # -----------------------------------------------------
 
     with genre_column:
-
-        st.markdown('<div class="pv-panel">', unsafe_allow_html=True)
-
-        st.markdown(
-            '<div class="pv-section-title">SALES BY GENRE</div>',
-            unsafe_allow_html=True,
-        )
-
-        st.markdown(
-            '<div class="pv-section-description">'
-            'Aktivitas penjualan berdasarkan genre permainan.'
-            '</div>',
-            unsafe_allow_html=True,
+        _section_heading(
+            "💠 GAME BREAKDOWN",
+            "Sales by genre",
         )
 
         genre_sales = (
@@ -433,200 +325,118 @@ def show_overview(df):
         genre_sales = quick_sort_sales(genre_sales)
 
         fig_genre = px.bar(
-            genre_sales,
+            genre_sales.sort_values(
+                "Global_Sales",
+                ascending=True,
+            ),
             x="Global_Sales",
             y="Genre",
             orientation="h",
-            color="Global_Sales",
-            color_continuous_scale=[
-                "#a78bfa",
-                "#ffd45c",
-            ],
-            labels={
-                "Global_Sales": "Sales (million)",
-                "Genre": "Genre",
-            },
             text="Global_Sales",
+            color="Genre",
+            color_discrete_sequence=[
+                YELLOW,
+                BLUE,
+                PURPLE,
+                PINK,
+                CYAN,
+            ],
         )
 
         fig_genre.update_traces(
-            marker_line_width=0,
-            texttemplate="%{x:.0f} M",
+            texttemplate="%{text:.1f}",
             textposition="outside",
-            textfont=dict(
-                color=TEXT,
-                size=12,
-            ),
             cliponaxis=False,
-            hovertemplate=(
-                "<b>%{y}</b><br>"
-                "Sales: %{x:.2f} million"
-                "<extra></extra>"
-            ),
+            marker_line_width=0,
         )
 
         fig_genre.update_layout(
-            yaxis=dict(
-                title="",
-                categoryorder="total ascending",
-                tickfont=dict(
-                    color=TEXT,
-                    size=14,
-                ),
-            ),
-            xaxis=dict(
-                title="GLOBAL SALES (MILLION)",
-                title_font=dict(
-                    color=MUTED,
-                    size=10,
-                ),
-                tickfont=dict(
-                    color=MUTED,
-                    size=11,
-                ),
-                gridcolor="#40314d",
-                zeroline=False,
-            ),
-            margin=dict(
-                l=8,
-                r=55,
-                t=10,
-                b=35,
-            ),
-            height=420,
+            showlegend=False,
+            xaxis_title="Global Sales (Million Units)",
+            yaxis_title=None,
         )
 
-        fig_genre = _style_chart(fig_genre, 420)
+        fig_genre = _style_chart(fig_genre, height=350)
 
+        st.markdown('<div class="pv-overview-panel">', unsafe_allow_html=True)
         st.plotly_chart(
             fig_genre,
             use_container_width=True,
+            config={"displayModeBar": False},
         )
+        st.markdown("</div>", unsafe_allow_html=True)
 
-        st.markdown('</div>', unsafe_allow_html=True)
-
-    # =====================================
-    # REGIONAL PERFORMANCE
-    # =====================================
+    # -----------------------------------------------------
+    # 4B. REGIONAL PERFORMANCE
+    # -----------------------------------------------------
 
     with region_column:
-
-        st.markdown('<div class="pv-panel">', unsafe_allow_html=True)
-
-        st.markdown(
-            '<div class="pv-section-title">REGIONAL PERFORMANCE</div>',
-            unsafe_allow_html=True,
+        _section_heading(
+            "🌐 REGIONAL PERFORMANCE",
+            "Perbandingan penjualan berdasarkan wilayah.",
         )
 
-        st.markdown(
-            '<div class="pv-section-description">'
-            'Kontribusi penjualan dari setiap wilayah.'
-            '</div>',
-            unsafe_allow_html=True,
-        )
+        regional_sales = {
+            "North America": df["NA_Sales"].sum(),
+            "Europe": df["EU_Sales"].sum(),
+            "Japan": df["JP_Sales"].sum(),
+            "Other": df["Other_Sales"].sum(),
+        }
 
-        region_sales = pd.DataFrame(
-            {
-                "Region": [
-                    "North America",
-                    "Europe",
-                    "Japan",
-                    "Other",
-                ],
-                "Sales": [
-                    df["NA_Sales"].sum(),
-                    df["EU_Sales"].sum(),
-                    df["JP_Sales"].sum(),
-                    df["Other_Sales"].sum(),
-                ],
-            }
+        region_df = (
+            __import__("pandas")
+            .DataFrame(
+                list(regional_sales.items()),
+                columns=["Region", "Sales"],
+            )
         )
 
         fig_region = px.pie(
-            region_sales,
+            region_df,
             names="Region",
             values="Sales",
-            hole=0.62,
+            hole=0.58,
             color="Region",
             color_discrete_map={
-                "North America": YELLOW,
-                "Europe": PURPLE,
-                "Japan": PINK,
-                "Other": CYAN,
+                "North America": BLUE,
+                "Europe": PINK,
+                "Japan": CYAN,
+                "Other": YELLOW,
             },
         )
 
         fig_region.update_traces(
             textposition="inside",
             textinfo="percent",
-            insidetextfont=dict(
-                color=TEXT,
-                size=13,
-            ),
             marker=dict(
                 line=dict(
                     color=BG,
                     width=3,
-                ),
-            ),
-            hovertemplate=(
-                "<b>%{label}</b><br>"
-                "Sales: %{value:.2f} million<br>"
-                "Share: %{percent}"
-                "<extra></extra>"
+                )
             ),
         )
 
-        fig_region.update_layout(
-            showlegend=True,
-            legend=dict(
-                orientation="h",
-                yanchor="bottom",
-                y=-0.18,
-                xanchor="center",
-                x=0.5,
-                font=dict(
-                    color=MUTED,
-                    size=13,
-                    family="VT323, monospace",
-                ),
-            ),
-            margin=dict(
-                l=8,
-                r=8,
-                t=15,
-                b=55,
-            ),
-            height=420,
-        )
+        fig_region = _style_chart(fig_region, height=350)
 
-        fig_region = _style_chart(fig_region, 420)
-
+        st.markdown('<div class="pv-overview-panel">', unsafe_allow_html=True)
         st.plotly_chart(
             fig_region,
             use_container_width=True,
+            config={"displayModeBar": False},
         )
+        st.markdown("</div>", unsafe_allow_html=True)
 
-        st.markdown('</div>', unsafe_allow_html=True)
+    _pixel_divider()
 
-    # =====================================
-    # GAME COLLECTION
-    # =====================================
+    # -----------------------------------------------------
+    # 5. GAME COLLECTION
+    # Fungsi dan isi koleksi tetap menggunakan implementasi
+    # yang sudah ada di game_collection.py.
+    # -----------------------------------------------------
 
-    st.markdown('<div class="pv-pixel-divider"></div>',
-                unsafe_allow_html=True)
-
-    st.markdown(
-        '<div class="pv-section-title">🎮 GAME COLLECTION</div>',
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        '<div class="pv-section-description">'
-        'Jelajahi koleksi game dengan penjualan global tertinggi. '
-        'Klik cover untuk melihat informasi dan rekomendasi game.'
-        '</div>',
-        unsafe_allow_html=True,
+    _section_heading(
+        "🎮 GAME COLLECTION",
+        "Jelajahi game populer berdasarkan penjualan global.",
     )
 
     show_top_100_collection(df)
