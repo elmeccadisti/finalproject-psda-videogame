@@ -26,10 +26,17 @@ def apply_retro_style():
             --pv-border: #343b91;
         }
 
-        /* Main background */
+        /* =========================================
+           MAIN BACKGROUND
+        ========================================= */
+
         .stApp {
             background:
-                radial-gradient(ellipse at 50% 0%, #15132b 0%, transparent 48%),
+                radial-gradient(
+                    ellipse at 50% 0%,
+                    #15132b 0%,
+                    transparent 48%
+                ),
                 var(--pv-bg);
             color: var(--pv-white);
             font-family: 'VT323', monospace;
@@ -49,7 +56,10 @@ def apply_retro_style():
             padding-bottom: 2.5rem;
         }
 
-        /* Headings */
+        /* =========================================
+           HEADINGS
+        ========================================= */
+
         h1, h2, h3 {
             font-family: 'Press Start 2P', monospace !important;
             color: var(--pv-white) !important;
@@ -74,37 +84,112 @@ def apply_retro_style():
             font-size: 1.15rem;
         }
 
-        /* Top navigation */
+        /* =========================================
+           TOP NAVIGATION - FIXED
+        ========================================= */
+
         [data-testid="stNavigation"] {
-            background: rgba(12, 12, 25, 0.92);
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            overflow: visible !important;
+
+            background: rgba(12, 12, 25, 0.96);
             border: 1px solid var(--pv-border);
             border-radius: 5px;
-            padding: 8px;
-            box-shadow: 0 0 12px rgba(54, 92, 255, 0.15);
+            padding: 10px 12px !important;
+
+            box-shadow:
+                0 0 12px rgba(54, 92, 255, 0.15);
         }
 
+        /* Area yang menampung daftar menu */
+        [data-testid="stNavigation"] [role="list"] {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+
+            gap: 9px !important;
+            width: 100% !important;
+        }
+
+        /* Mencegah setiap item menu mengecil */
+        [data-testid="stNavigation"] [role="listitem"] {
+            display: flex !important;
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: max-content !important;
+            margin: 0 !important;
+        }
+
+        /* Tombol menu */
         [data-testid="stNavigation"] a {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: max-content !important;
+            max-width: 100% !important;
+
+            box-sizing: border-box !important;
+            white-space: nowrap !important;
+            overflow: visible !important;
+
+            padding: 9px 16px !important;
+            margin: 0 !important;
+
             font-family: 'VT323', monospace !important;
             font-size: 1.25rem !important;
+            font-weight: normal !important;
+            line-height: 1.2 !important;
+
             color: var(--pv-muted) !important;
-            border: 1px solid transparent;
-            border-radius: 3px;
+            background: #111326 !important;
+
+            border: 1px solid transparent !important;
+            border-radius: 3px !important;
+
+            transition: all 0.15s ease;
         }
 
+        /* Ikon menu */
+        [data-testid="stNavigation"] a svg {
+            flex: 0 0 auto !important;
+            width: 18px !important;
+            height: 18px !important;
+            margin-right: 7px !important;
+        }
+
+        /* Hover */
         [data-testid="stNavigation"] a:hover {
             color: var(--pv-cyan) !important;
-            border-color: var(--pv-blue);
-            background: rgba(54, 92, 255, 0.12);
+            border-color: var(--pv-blue) !important;
+            background: rgba(54, 92, 255, 0.15) !important;
         }
 
+        /* Menu aktif */
         [data-testid="stNavigation"] a[aria-current="page"] {
             color: #08080d !important;
             background: var(--pv-yellow) !important;
             border-color: var(--pv-yellow) !important;
-            font-weight: bold;
+            font-weight: bold !important;
+            box-shadow: 2px 2px 0 #76601d;
         }
 
-        /* Buttons */
+        [data-testid="stNavigation"] a[aria-current="page"]:hover {
+            color: #08080d !important;
+            background: var(--pv-yellow) !important;
+        }
+
+        /* =========================================
+           BUTTONS
+        ========================================= */
+
         .stButton > button {
             font-family: 'VT323', monospace !important;
             font-size: 1.2rem !important;
@@ -123,7 +208,10 @@ def apply_retro_style():
             box-shadow: 3px 3px 0 var(--pv-blue);
         }
 
-        /* Inputs */
+        /* =========================================
+           INPUTS
+        ========================================= */
+
         .stTextInput input,
         .stNumberInput input,
         .stSelectbox div[data-baseweb="select"],
@@ -135,19 +223,24 @@ def apply_retro_style():
             border-color: var(--pv-border) !important;
         }
 
-        /* Selectbox text */
         [data-baseweb="popover"] {
             background: #111326 !important;
         }
 
-        /* Dataframes */
+        /* =========================================
+           DATAFRAMES
+        ========================================= */
+
         [data-testid="stDataFrame"] {
             border: 1px solid var(--pv-border);
             border-radius: 4px;
             overflow: hidden;
         }
 
-        /* Metrics */
+        /* =========================================
+           METRICS
+        ========================================= */
+
         [data-testid="stMetric"] {
             background: var(--pv-card);
             border: 1px solid var(--pv-border);
@@ -166,44 +259,62 @@ def apply_retro_style():
             font-family: 'VT323', monospace !important;
         }
 
-        /* Dividers */
+        /* =========================================
+           DIVIDERS
+        ========================================= */
+
         hr {
             border-color: var(--pv-border) !important;
         }
 
-        /* Captions */
-        [data-testid="stCaptionContainer"] {
-            color: var(--pv-muted) !important;
-            font-family: 'VT323', monospace !important;
-            font-size: 1rem !important;
-        }
-
-        /* Expanders */
-        [data-testid="stExpander"] {
-            background: var(--pv-card);
-            border: 1px solid var(--pv-border);
-            border-radius: 4px;
-        }
-
-        /* Alerts */
-        [data-testid="stAlert"] {
-            background: #15152c;
-            border: 1px solid var(--pv-blue);
-            color: var(--pv-white);
-        }
-
-        /* Custom pixel divider */
         .pv-pixel-divider {
             width: 100%;
             border-top: 2px dashed #45416e;
             margin: 22px 0;
         }
 
-        /* Page header */
+        /* =========================================
+           CAPTIONS
+        ========================================= */
+
+        [data-testid="stCaptionContainer"] {
+            color: var(--pv-muted) !important;
+            font-family: 'VT323', monospace !important;
+            font-size: 1rem !important;
+        }
+
+        /* =========================================
+           EXPANDERS
+        ========================================= */
+
+        [data-testid="stExpander"] {
+            background: var(--pv-card);
+            border: 1px solid var(--pv-border);
+            border-radius: 4px;
+        }
+
+        /* =========================================
+           ALERTS
+        ========================================= */
+
+        [data-testid="stAlert"] {
+            background: #15152c;
+            border: 1px solid var(--pv-blue);
+            color: var(--pv-white);
+        }
+
+        /* =========================================
+           PAGE HEADER
+        ========================================= */
+
         .pv-page-hero {
             position: relative;
             overflow: hidden;
-            background: linear-gradient(115deg, #111326, #17132d);
+            background: linear-gradient(
+                115deg,
+                #111326,
+                #17132d
+            );
             border: 2px solid var(--pv-blue);
             border-radius: 4px;
             padding: 24px 28px;
@@ -246,7 +357,10 @@ def apply_retro_style():
             opacity: 0.9;
         }
 
-        /* Section headings */
+        /* =========================================
+           SECTION HEADINGS
+        ========================================= */
+
         .pv-section-title {
             color: var(--pv-cyan);
             font-family: 'Press Start 2P', monospace !important;
@@ -263,9 +377,16 @@ def apply_retro_style():
             margin-bottom: 12px;
         }
 
-        /* Overview cards */
+        /* =========================================
+           OVERVIEW CARDS
+        ========================================= */
+
         .pv-stat-card {
-            background: linear-gradient(135deg, #15152d, #10101d);
+            background: linear-gradient(
+                135deg,
+                #15152d,
+                #10101d
+            );
             border: 1px solid var(--pv-blue);
             border-radius: 4px;
             padding: 16px 18px;
@@ -317,7 +438,10 @@ def apply_retro_style():
             font-size: 1.35rem;
         }
 
-        /* Chart panels */
+        /* =========================================
+           CHART PANELS
+        ========================================= */
+
         .pv-chart-panel {
             background: rgba(17, 19, 38, 0.85);
             border: 1px solid #39366b;
@@ -325,8 +449,12 @@ def apply_retro_style():
             padding: 12px 14px 4px 14px;
         }
 
-        /* Small screens */
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
+
         @media (max-width: 768px) {
+
             .block-container {
                 padding-left: 1rem;
                 padding-right: 1rem;
@@ -343,7 +471,33 @@ def apply_retro_style():
             .pv-stat-card.primary .pv-stat-value {
                 font-size: 1.8rem;
             }
+
+            [data-testid="stNavigation"] {
+                padding: 8px !important;
+            }
+
+            [data-testid="stNavigation"] [role="list"] {
+                gap: 6px !important;
+            }
+
+            [data-testid="stNavigation"] a {
+                padding: 8px 10px !important;
+                font-size: 1.1rem !important;
+            }
         }
+
+        @media (max-width: 480px) {
+
+            [data-testid="stNavigation"] [role="list"] {
+                justify-content: flex-start !important;
+            }
+
+            [data-testid="stNavigation"] a {
+                font-size: 1rem !important;
+                padding: 7px 9px !important;
+            }
+        }
+
         </style>
         """,
         unsafe_allow_html=True,
@@ -354,10 +508,21 @@ def show_page_header(title, subtitle):
     st.markdown(
         f"""
         <div class="pv-page-hero">
-            <div class="pv-page-eyebrow">PIXELVAULT / GAME DATA CENTER</div>
-            <div class="pv-page-title">{title}</div>
-            <p class="pv-page-subtitle">{subtitle}</p>
-            <div class="pv-hero-decoration">✦ 🕹️</div>
+            <div class="pv-page-eyebrow">
+                PIXELVAULT / GAME DATA CENTER
+            </div>
+
+            <div class="pv-page-title">
+                {title}
+            </div>
+
+            <p class="pv-page-subtitle">
+                {subtitle}
+            </p>
+
+            <div class="pv-hero-decoration">
+                🕹️
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
