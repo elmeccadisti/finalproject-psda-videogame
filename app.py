@@ -12,6 +12,7 @@ from dashboard.tree_explorer import show_tree_explorer
 # =====================================
 # PAGE CONFIGURATION
 # =====================================
+
 st.set_page_config(
     page_title="PixelVault | Video Game Sales",
     page_icon="🎮",
@@ -25,6 +26,7 @@ apply_retro_style()
 # =====================================
 # LOAD DATASET
 # =====================================
+
 @st.cache_data
 def get_dataset():
     return load_data()
@@ -48,6 +50,7 @@ except Exception as e:
 # =====================================
 # PAGE FUNCTIONS
 # =====================================
+
 def overview_page():
     show_overview(df)
 
@@ -67,8 +70,8 @@ def game_collection_page():
 # =====================================
 # HORIZONTAL NAVIGATION
 # =====================================
-pages = [
 
+pages = [
     st.Page(
         overview_page,
         title="Overview",
@@ -97,12 +100,11 @@ pages = [
         icon=":material/sports_esports:",
         url_path="game-collection",
     ),
-
 ]
 
 nav = st.navigation(
     pages,
-    position="top"
+    position="top",
 )
 
 nav.run()
@@ -111,9 +113,16 @@ nav.run()
 # =====================================
 # FOOTER
 # =====================================
-st.divider()
 
-st.caption(
-    f"PIXELVAULT | {len(df):,} game records "
-    "from Video Game Sales Dataset."
+st.markdown(
+    f"""
+    <div class="pv-footer">
+        ✦ PIXELVAULT ✦
+        <br>
+        {len(df):,} GAME RECORDS · VIDEO GAME SALES DATABASE
+        <br>
+        INSERT COIN TO EXPLORE
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
