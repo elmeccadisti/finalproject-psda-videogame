@@ -195,12 +195,11 @@ def show_overview(df):
     # 4A. SALES BY GENRE (TOP 5 AGAR RAPI SEPERTI MOCKUP)
     # -----------------------------------------------------
 
-    with genre_column:
-        with st.container(border=True):
-            genre_sales = (
+    with genre_sales = (
                 df.groupby("Genre", as_index=False)["Global_Sales"]
                 .sum()
             )
+            # Sudah terurut dari terbesar ke terkecil (descending)
             sorted_genres, _ = benchmark_quick_sort_sales(genre_sales)
             top_genres = sorted_genres.head(5).copy()
 
@@ -220,18 +219,18 @@ def show_overview(df):
             )
 
             fig_genre = px.bar(
-                top_genres.sort_values("Global_Sales", ascending=True),
+                top_genres,
                 x="Global_Sales",
                 y="Genre",
                 orientation="h",
                 text="Global_Sales",
                 color="Genre",
                 color_discrete_sequence=[
-                    PINK,
-                    PURPLE,
-                    BLUE_LIGHT,
-                    BLUE,
                     YELLOW,
+                    BLUE,
+                    BLUE_LIGHT,
+                    PURPLE,
+                    PINK,
                 ],
             )
 
@@ -247,14 +246,10 @@ def show_overview(df):
                 showlegend=False,
                 xaxis_title=None,
                 yaxis_title=None,
-            )
-
-            fig_genre = _style_chart(fig_genre, height=290)
-
-            st.plotly_chart(
-                fig_genre,
-                use_container_width=True,
-                config={"displayModeBar": False},
+                yaxis=dict(
+                    categoryorder="array",
+                    categoryarray=top_genres["Genre"].tolist()[::-1],
+                ),
             )
 
     # -----------------------------------------------------
