@@ -10,6 +10,10 @@ from src.steamgriddb import get_game_covers
 from dashboard.layout import show_page_header
 
 
+# =========================================================
+# CONFIGURATION
+# =========================================================
+
 page_size = 20
 recommendation_limit = 6
 
@@ -24,6 +28,10 @@ game_carousel = components.declare_component(
     path=str(component_path),
 )
 
+
+# =========================================================
+# GAME DATA
+# =========================================================
 
 @st.cache_data(show_spinner=False)
 def _get_unique_games(df):
@@ -46,7 +54,7 @@ def _format_sales(value):
 
 @st.cache_resource(show_spinner="Membangun graph rekomendasi...")
 def _get_game_graph(_games):
-    # Parameter diawali "_" agar tidak di-hash; dataset bersifat statis.
+    # Dataset bersifat statis sehingga graph cukup dibangun sekali.
     return build_game_graph(_games)
 
 
@@ -73,7 +81,6 @@ def _build_game_dict(game, cover_map):
 def _prepare_game_data(games):
     names = games["Name"].astype(str).tolist()
 
-    # Mengambil cover hanya ketika data belum tersedia di cache
     cover_map = get_game_covers(names)
 
     return [
@@ -82,9 +89,15 @@ def _prepare_game_data(games):
     ]
 
 
+# =========================================================
+# GAME RECOMMENDATION
+# =========================================================
+
 def _get_recommendations(game, all_games):
-    """Rekomendasi game segenre lewat breadth-first search pada graph."""
+    """Rekomendasi game segenre melalui breadth-first search."""
+
     graph = _get_game_graph(all_games)
+
     names = graph.recommend(
         game["name"],
         limit=recommendation_limit,
@@ -99,6 +112,7 @@ def _get_recommendations(game, all_games):
             all_games["Name"].isin(names)
         ].to_dict("records")
     }
+
     cover_map = get_game_covers(names)
 
     return [
@@ -109,16 +123,23 @@ def _get_recommendations(game, all_games):
 
 
 def _go_to_game(game):
-    # Dipanggil sebagai callback tombol rekomendasi.
     st.session_state.selected_game = game
 
 
 def _short_name(name, max_len=22):
-    return name if len(name) <= max_len else name[: max_len - 1] + "…"
+    return (
+        name
+        if len(name) <= max_len
+        else name[: max_len - 1] + "…"
+    )
 
+
+# =========================================================
+# GAME DETAILS
+# =========================================================
 
 def _render_game_info(game):
-    # Game information
+
     col_cover, col_info = st.columns(
         [0.7, 2.8],
         vertical_alignment="center",
@@ -126,6 +147,7 @@ def _render_game_info(game):
     )
 
     with col_cover:
+
         if game["cover"]:
             st.image(
                 game["cover"],
@@ -135,6 +157,7 @@ def _render_game_info(game):
             st.markdown("🎮")
 
     with col_info:
+
         st.markdown(
             f"""
             **{game['name']}**
@@ -152,7 +175,6 @@ def _render_game_info(game):
             unsafe_allow_html=True,
         )
 
-    # Sales performance
     st.markdown("**Sales Performance**")
 
     col1, col2 = st.columns(2, gap="small")
@@ -183,7 +205,6 @@ def _render_game_info(game):
             """
         )
 
-    # Global sales
     st.markdown(
         f"""
         ---
@@ -198,26 +219,49 @@ def _render_game_info(game):
 
 
 def _render_recommendations(game, all_games):
-    st.markdown("---")
-    st.markdown(f"**🔗 Similar {game['genre']} Games**")
 
-    recs = _get_recommendations(game, all_games)
+    st.markdown("---")
+
+    st.markdown(
+        f"**🔗 Similar {game['genre']} Games**"
+    )
+
+    recs = _get_recommendations(
+        game,
+        all_games,
+    )
 
     if not recs:
-        st.caption("Belum ada rekomendasi untuk game ini.")
+        st.caption(
+            "Belum ada rekomendasi untuk game ini."
+        )
         return
 
-    st.caption("Klik salah satu game untuk menelusuri graph lebih jauh.")
+    st.caption(
+        "Klik salah satu game untuk menelusuri graph lebih jauh."
+    )
 
     per_row = 3
 
     for start in range(0, len(recs), per_row):
-        cols = st.columns(per_row, gap="small")
 
-        for col, rec in zip(cols, recs[start:start + per_row]):
+        cols = st.columns(
+            per_row,
+            gap="small",
+        )
+
+        for col, rec in zip(
+            cols,
+            recs[start:start + per_row],
+        ):
+
             with col:
+
                 if rec["cover"]:
-                    st.image(rec["cover"], width=90)
+                    st.image(
+                        rec["cover"],
+                        width=90,
+                    )
                 else:
                     st.markdown("🎮")
 
@@ -229,119 +273,352 @@ def _render_recommendations(game, all_games):
                     args=(rec,),
                 )
 
-                st.caption(f"{rec['platform']} · {rec['year']}")
+                st.caption(
+                    f"{rec['platform']} · {rec['year']}"
+                )
 
 
 def _show_game_details(game, all_games):
 
     @st.dialog("Game Details", width="small")
     def show_dialog():
-        # Dialog dirender ulang (fragment) saat tombol rekomendasi diklik,
-        # jadi game aktif dibaca dari session_state, bukan dari argumen.
-        current = st.session_state.get("selected_game") or game
+
+        current = (
+            st.session_state.get("selected_game")
+            or game
+        )
 
         _render_game_info(current)
-        _render_recommendations(current, all_games)
+
+        _render_recommendations(
+            current,
+            all_games,
+        )
 
     show_dialog()
 
 
-def _render_carousel(games, carousel_id, all_games):
-    if games.empty:
-        st.info("Tidak ada data game untuk ditampilkan.")
-        return
+# =========================================================
+# SHARED COMPONENT STATE
+# =========================================================
 
-    # Menggunakan data yang sudah tersimpan di cache
-    game_data = _prepare_game_data(games)
-
-    # Siapkan graph di awal agar dialog tidak lambat saat pertama dibuka
-    _get_game_graph(all_games)
-
-    if "carousel_version" not in st.session_state:
-        st.session_state.carousel_version = 0
+def _initialize_game_state():
 
     if "selected_game" not in st.session_state:
         st.session_state.selected_game = None
 
-    component_key = (
-        f"{carousel_id}_{st.session_state.carousel_version}"
+
+def _handle_component_selection(
+    selected_index,
+    component_games,
+    all_games,
+):
+
+    if (
+        isinstance(selected_index, int)
+        and not isinstance(selected_index, bool)
+        and 0 <= selected_index < len(component_games)
+    ):
+
+        st.session_state.selected_game = (
+            component_games[selected_index]
+        )
+
+    selected_game = st.session_state.get(
+        "selected_game"
     )
-
-    selected_index = game_carousel(
-        games=game_data,
-        key=component_key,
-        default=None,
-    )
-
-    if selected_index is not None:
-        if isinstance(selected_index, int):
-            if 0 <= selected_index < len(game_data):
-                st.session_state.selected_game = game_data[
-                    selected_index
-                ]
-
-    selected_game = st.session_state.selected_game
 
     if selected_game is not None:
-        _show_game_details(selected_game, all_games)
+        _show_game_details(
+            selected_game,
+            all_games,
+        )
 
+
+# =========================================================
+# OVERVIEW: TOP 10 CAROUSEL
+# =========================================================
 
 def show_top_100_collection(df):
-    st.subheader("🏆 Top 10 Best-Selling Games")
+
+    st.subheader(
+        "🏆 Top 10 Best-Selling Games"
+    )
 
     st.caption(
         "Sepuluh game dengan Global Sales tertinggi. "
-        "Klik cover untuk melihat informasi lengkap."
+        "Hover untuk memperbesar cover dan klik untuk melihat detail."
     )
 
     all_games = _get_unique_games(df)
-    unique_games = all_games.head(10)
 
-    if unique_games.empty:
-        st.info("Tidak ada data game untuk ditampilkan.")
+    top_10 = all_games.head(10)
+
+    if top_10.empty:
+        st.info(
+            "Tidak ada data game untuk ditampilkan."
+        )
         return
 
-    _render_carousel(
-        unique_games,
-        carousel_id="top_games_carousel",
-        all_games=all_games,
+    _initialize_game_state()
+
+    game_data = _prepare_game_data(top_10)
+
+    # Siapkan graph agar rekomendasi siap saat dialog dibuka.
+    _get_game_graph(all_games)
+
+    selected_index = game_carousel(
+        mode="carousel",
+        games=game_data,
+        featured_games=[],
+        key="top_games_carousel",
+        default=None,
+    )
+
+    _handle_component_selection(
+        selected_index,
+        game_data,
+        all_games,
     )
 
 
+# =========================================================
+# PAGINATION
+# =========================================================
+
+def _get_pagination_items(current_page, total_pages):
+
+    if total_pages <= 7:
+        return list(range(1, total_pages + 1))
+
+    if current_page <= 4:
+        return [
+            1, 2, 3, 4, 5, None, total_pages
+        ]
+
+    if current_page >= total_pages - 3:
+        return [
+            1, None,
+            total_pages - 4,
+            total_pages - 3,
+            total_pages - 2,
+            total_pages - 1,
+            total_pages,
+        ]
+
+    return [
+        1,
+        None,
+        current_page - 1,
+        current_page,
+        current_page + 1,
+        None,
+        total_pages,
+    ]
+
+
+def _render_pagination(current_page, total_pages):
+
+    if total_pages <= 1:
+        return current_page
+
+    st.markdown(
+        """
+        <div style="
+            color: #48E6E6;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            margin: 12px 0 8px;
+        ">
+            SELECT PAGE
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    pagination_items = _get_pagination_items(
+        current_page,
+        total_pages,
+    )
+
+    columns = st.columns(
+        len(pagination_items),
+        gap="small",
+    )
+
+    next_page = current_page
+
+    for col, page_number in zip(
+        columns,
+        pagination_items,
+    ):
+
+        with col:
+
+            if page_number is None:
+
+                st.markdown(
+                    "<div style='text-align:center; "
+                    "padding-top:7px; color:#AAA9C5;'>"
+                    "…</div>",
+                    unsafe_allow_html=True,
+                )
+
+                continue
+
+            if st.button(
+                str(page_number),
+                key=f"collection_page_{page_number}",
+                type=(
+                    "primary"
+                    if page_number == current_page
+                    else "secondary"
+                ),
+                use_container_width=True,
+            ):
+
+                next_page = page_number
+
+    return next_page
+
+
+# =========================================================
+# GAME COLLECTION: TOP 3 + POSTER GRID
+# =========================================================
+
 def show_game_collection(df):
+
     show_page_header(
         "Game Collection",
         "Explore video games ranked by global sales.",
     )
 
-    unique_games = _get_unique_games(df)
+    all_games = _get_unique_games(df)
 
-    st.subheader("🎮 Complete Game Collection")
-    st.caption(f"Total game titles: {len(unique_games):,}")
+    total_games = len(all_games)
 
-    total_pages = (
-        len(unique_games) + page_size - 1
-    ) // page_size
+    st.subheader(
+        "🎮 Complete Game Collection"
+    )
 
-    if total_pages == 0:
-        st.info("Tidak ada data game.")
+    st.caption(
+        f"Total game titles: {total_games:,}"
+    )
+
+    if total_games == 0:
+        st.info(
+            "Tidak ada data game untuk ditampilkan."
+        )
         return
 
-    page = st.select_slider(
-        "Pilih kelompok game",
-        options=list(range(1, total_pages + 1)),
-        format_func=lambda p: (
-            f"Game {(p - 1) * page_size + 1}–"
-            f"{min(p * page_size, len(unique_games))}"
-        ),
-        key="collection_page",
+    # -----------------------------------------------------
+    # TOP 3 FEATURED
+    # -----------------------------------------------------
+
+    top_3 = all_games.head(3)
+
+    # Koleksi utama dimulai dari game peringkat keempat.
+    remaining_games = all_games.iloc[3:].reset_index(
+        drop=True
     )
 
-    start = (page - 1) * page_size
+    # -----------------------------------------------------
+    # PAGINATION STATE
+    # -----------------------------------------------------
+
+    total_remaining = len(remaining_games)
+
+    total_pages = (
+        total_remaining + page_size - 1
+    ) // page_size
+
+    if "collection_page" not in st.session_state:
+        st.session_state.collection_page = 1
+
+    current_page = st.session_state.collection_page
+
+    # Pastikan halaman tetap valid jika jumlah data berubah.
+    current_page = max(
+        1,
+        min(current_page, max(total_pages, 1)),
+    )
+
+    st.session_state.collection_page = current_page
+
+    # -----------------------------------------------------
+    # CURRENT PAGE DATA
+    # -----------------------------------------------------
+
+    start = (current_page - 1) * page_size
     end = start + page_size
 
-    _render_carousel(
-        unique_games.iloc[start:end],
-        carousel_id="complete_collection_carousel",
-        all_games=unique_games,
+    page_games = remaining_games.iloc[start:end]
+
+    # -----------------------------------------------------
+    # PREPARE COMPONENT DATA
+    # -----------------------------------------------------
+
+    featured_data = _prepare_game_data(top_3)
+
+    page_data = _prepare_game_data(page_games)
+
+    # Urutan index komponen:
+    # 0, 1, 2 = Top 3
+    # 3 onwards = game di halaman aktif.
+
+    component_games = featured_data + page_data
+
+    _initialize_game_state()
+
+    # Graph tetap mencakup seluruh koleksi game.
+    _get_game_graph(all_games)
+
+    selected_index = game_carousel(
+        mode="gallery",
+        games=page_data,
+        featured_games=featured_data,
+        key=f"collection_gallery_page_{current_page}",
+        default=None,
     )
+
+    # -----------------------------------------------------
+    # GAME DETAILS
+    # -----------------------------------------------------
+
+    _handle_component_selection(
+        selected_index,
+        component_games,
+        all_games,
+    )
+
+    # -----------------------------------------------------
+    # PAGINATION
+    # -----------------------------------------------------
+
+    st.markdown("---")
+
+    new_page = _render_pagination(
+        current_page,
+        total_pages,
+    )
+
+    if new_page != current_page:
+
+        st.session_state.collection_page = new_page
+
+        st.rerun()
+
+    # Informasi halaman
+    if total_remaining > 0:
+
+        displayed_start = start + 1
+        displayed_end = min(
+            end,
+            total_remaining,
+        )
+
+        st.caption(
+            f"Menampilkan game {displayed_start:,}–"
+            f"{displayed_end:,} dari "
+            f"{total_remaining:,} game setelah Top 3."
+        )

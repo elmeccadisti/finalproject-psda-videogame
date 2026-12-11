@@ -13,33 +13,98 @@
 
 body {
     margin: 0;
-    padding: 8px 2px;
+    padding: 10px 4px;
     background: transparent;
     color: #F5F3FF;
     font-family: 'VT323', monospace;
-    font-size: 18px;
+    font-size: 19px;
 }
 
-/* PETUNJUK CAROUSEL */
 .hint {
     color: #48E6E6;
-    font-family: 'VT323', monospace;
     font-size: 19px;
-    margin: 0 0 8px 3px;
-    letter-spacing: 0.3px;
+    margin: 0 0 10px 3px;
 }
 
-/* CAROUSEL */
+/* =====================================================
+   SHARED GAME CARD
+===================================================== */
+
+.game-card {
+    min-width: 0;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.game-card:hover {
+    transform: translateY(-5px) scale(1.045);
+    filter: drop-shadow(0 0 9px rgba(72, 230, 230, 0.35));
+    z-index: 2;
+}
+
+.cover,
+.no-cover {
+    width: 100%;
+    display: block;
+    object-fit: cover;
+    background: #111326;
+    border: 1px solid #39366B;
+    border-radius: 4px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cover {
+    pointer-events: none;
+}
+
+.no-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    color: #AAA9C5;
+    font-size: 21px;
+}
+
+.game-card:hover .cover,
+.game-card:hover .no-cover {
+    border-color: #48E6E6;
+    box-shadow: 0 0 12px rgba(72, 230, 230, 0.25);
+}
+
+.game-name {
+    margin-top: 8px;
+    color: #F5F3FF;
+    font-size: 21px;
+    line-height: 1.15;
+    min-height: 40px;
+    overflow-wrap: anywhere;
+    text-shadow: 1px 1px 0 #25205C;
+}
+
+.game-sales {
+    margin-top: 4px;
+    color: #48E6E6;
+    font-size: 19px;
+}
+
+/* =====================================================
+   OVERVIEW: COMPACT HORIZONTAL CAROUSEL
+===================================================== */
+
 .carousel-wrapper {
     position: relative;
+    padding: 0 2px;
 }
 
 .carousel {
     display: flex;
-    gap: 16px;
+    gap: 17px;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 8px 5px 17px;
+    padding: 12px 10px 20px;
     scroll-behavior: smooth;
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
@@ -65,80 +130,30 @@ body {
     background: #48E6E6;
 }
 
-/* GAME CARD */
-.game-card {
-    flex: 0 0 150px;
-    width: 150px;
+.carousel-card {
+    flex: 0 0 145px;
+    width: 145px;
     scroll-snap-align: start;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-    user-select: none;
 }
 
-.game-card:hover {
-    transform: translateY(-5px);
+.carousel-card .cover,
+.carousel-card .no-cover {
+    height: 195px;
 }
 
-/* COVER */
-.cover,
-.no-cover {
-    width: 150px;
-    height: 210px;
-    border-radius: 4px;
-    border: 1px solid #39366B;
-    background: #111326;
-    display: block;
+.carousel-card .game-name {
+    font-size: 20px;
+    min-height: 38px;
 }
 
-.cover {
-    object-fit: cover;
-    pointer-events: none;
+.carousel-card .game-sales {
+    font-size: 18px;
 }
 
-.game-card:hover .cover,
-.game-card:hover .no-cover {
-    border: 1px solid #48E6E6;
-    box-shadow: 0 0 12px rgba(72, 230, 230, 0.3);
-}
-
-/* PLACEHOLDER COVER */
-.no-cover {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 10px;
-    color: #AAA9C5;
-    font-family: 'VT323', monospace;
-    font-size: 21px;
-}
-
-/* GAME TITLE */
-.game-name {
-    margin-top: 8px;
-    color: #F5F3FF;
-    font-family: 'VT323', monospace;
-    font-size: 21px;
-    line-height: 1.15;
-    font-weight: normal;
-    min-height: 42px;
-    overflow-wrap: anywhere;
-    text-shadow: 1px 1px 0 #25205C;
-}
-
-/* GAME SALES */
-.game-sales {
-    color: #48E6E6;
-    font-family: 'VT323', monospace;
-    font-size: 19px;
-    margin-top: 3px;
-}
-
-/* NAVIGATION ARROWS */
 .arrow {
     position: absolute;
-    z-index: 3;
-    top: 80px;
+    z-index: 5;
+    top: 72px;
     width: 36px;
     height: 45px;
     border: 1px solid #526FFF;
@@ -153,43 +168,170 @@ body {
 
 .arrow:hover {
     background: #526FFF;
-    color: #FFFFFF;
+    color: white;
     border-color: #48E6E6;
     box-shadow: 0 0 10px rgba(72, 230, 230, 0.35);
 }
 
 .arrow-left {
-    left: 5px;
+    left: 4px;
 }
 
 .arrow-right {
-    right: 5px;
+    right: 4px;
+}
+
+/* =====================================================
+   GAME COLLECTION: TOP 3 FEATURED
+===================================================== */
+
+.featured-section {
+    margin-bottom: 32px;
+}
+
+.section-title {
+    color: #48E6E6;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+    margin: 8px 0 16px;
+    text-shadow: 2px 2px 0 #25205C;
+}
+
+.featured-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.featured-card {
+    position: relative;
+    min-width: 0;
+    padding: 12px;
+    background: linear-gradient(145deg, #17152F, #101123);
+    border: 1px solid #39366B;
+    border-radius: 5px;
+}
+
+.featured-card:hover {
+    border-color: #48E6E6;
+    box-shadow: 0 0 14px rgba(72, 230, 230, 0.17);
+}
+
+.featured-card .cover,
+.featured-card .no-cover {
+    height: 290px;
+}
+
+.featured-card .game-name {
+    font-size: 23px;
+    min-height: 45px;
+}
+
+.featured-card .game-sales {
+    font-size: 20px;
+}
+
+.rank-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 5px 8px;
+    border: 1px solid #526FFF;
+    border-radius: 3px;
+    color: #48E6E6;
+    font-size: 18px;
+}
+
+.featured-card:nth-child(1) .rank-label {
+    color: #FFD84D;
+    border-color: #FFD84D;
+}
+
+.featured-card:nth-child(2) .rank-label {
+    color: #D8D8EB;
+    border-color: #9292B5;
+}
+
+.featured-card:nth-child(3) .rank-label {
+    color: #FFAD70;
+    border-color: #B8754A;
+}
+
+/* =====================================================
+   GAME COLLECTION: POSTER GRID
+===================================================== */
+
+.collection-section {
+    margin-top: 22px;
+}
+
+.poster-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 22px 15px;
+    padding: 10px 2px 20px;
+}
+
+.poster-card {
+    min-width: 0;
+}
+
+.poster-card .cover,
+.poster-card .no-cover {
+    height: 210px;
+}
+
+.poster-card .game-name {
+    font-size: 20px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 900px) {
+    .poster-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .featured-card .cover,
+    .featured-card .no-cover {
+        height: 240px;
+    }
+}
+
+@media (max-width: 600px) {
+    .poster-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 12px;
+    }
+
+    .featured-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .featured-card .cover,
+    .featured-card .no-cover {
+        height: 280px;
+    }
+
+    .arrow {
+        display: none;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<p class="hint">
-    Geser ke kanan atau kiri. Klik cover untuk melihat detail game.
-</p>
-
-<div class="carousel-wrapper">
-
-    <button class="arrow arrow-left"
-        onclick="scrollCarousel(-1)">‹</button>
-
-    <button class="arrow arrow-right"
-        onclick="scrollCarousel(1)">›</button>
-
-    <div class="carousel" id="carousel"></div>
-
-</div>
+<div id="app"></div>
 
 <script>
 let games = [];
+let featuredGames = [];
+let mode = "carousel";
 
-const carousel = document.getElementById("carousel");
+const app = document.getElementById("app");
 
 function safeText(value) {
     const element = document.createElement("div");
@@ -205,53 +347,178 @@ function sendToStreamlit(index) {
     }, "*");
 }
 
-function renderCards() {
-    carousel.innerHTML = games.map((game, index) => {
-
-        const cover = game.cover
-            ? `<img class="cover"
+function makeCover(game, className = "cover") {
+    if (game.cover) {
+        return `
+            <img
+                class="${className}"
                 src="${safeText(game.cover)}"
                 alt="${safeText(game.name)}"
-                loading="lazy">`
-            : `<div class="no-cover">
-                🎮 ${safeText(game.name)}
-              </div>`;
-
-        return `
-            <div class="game-card"
-                onclick="sendToStreamlit(${index})">
-
-                ${cover}
-
-                <div class="game-name">
-                    ${safeText(game.name)}
-                </div>
-
-                <div class="game-sales">
-                    Global: ${safeText(game.global_sales)}
-                </div>
-
-            </div>
+                loading="lazy"
+            >
         `;
-    }).join("");
+    }
+
+    return `
+        <div class="no-cover">
+            🎮 ${safeText(game.name)}
+        </div>
+    `;
+}
+
+function makeGameInfo(game) {
+    return `
+        <div class="game-name">
+            ${safeText(game.name)}
+        </div>
+
+        <div class="game-sales">
+            Global: ${safeText(game.global_sales)}
+        </div>
+    `;
+}
+
+/* =====================================================
+   CAROUSEL MODE
+===================================================== */
+
+function renderCarousel() {
+    app.innerHTML = `
+        <p class="hint">
+            Geser ke kanan atau kiri. Hover untuk memperbesar cover,
+            klik untuk melihat detail game.
+        </p>
+
+        <div class="carousel-wrapper">
+            <button class="arrow arrow-left"
+                onclick="scrollCarousel(-1)">‹</button>
+
+            <button class="arrow arrow-right"
+                onclick="scrollCarousel(1)">›</button>
+
+            <div class="carousel" id="carousel"></div>
+        </div>
+    `;
+
+    const carousel = document.getElementById("carousel");
+
+    carousel.innerHTML = games.map((game, index) => `
+        <div class="game-card carousel-card"
+            onclick="sendToStreamlit(${index})">
+
+            ${makeCover(game)}
+            ${makeGameInfo(game)}
+
+        </div>
+    `).join("");
 }
 
 function scrollCarousel(direction) {
+    const carousel = document.getElementById("carousel");
+
+    if (!carousel) return;
+
     carousel.scrollBy({
         left: direction * 450,
         behavior: "smooth"
     });
 }
 
-window.addEventListener("message", function(event) {
+/* =====================================================
+   GALLERY MODE
+   Index 0-2 = Featured Top 3
+   Index 3 onwards = Current page games
+===================================================== */
 
+function renderGallery() {
+
+    const featuredHTML = featuredGames.map((game, index) => `
+        <div class="game-card featured-card"
+            onclick="sendToStreamlit(${index})">
+
+            <div class="rank-label">
+                TOP ${index + 1}
+            </div>
+
+            ${makeCover(game)}
+            ${makeGameInfo(game)}
+
+        </div>
+    `).join("");
+
+    const posterHTML = games.map((game, index) => `
+        <div class="game-card poster-card"
+            onclick="sendToStreamlit(${featuredGames.length + index})">
+
+            ${makeCover(game)}
+            ${makeGameInfo(game)}
+
+        </div>
+    `).join("");
+
+    app.innerHTML = `
+        <section class="featured-section">
+            <div class="section-title">
+                ★ TOP 3 BEST-SELLING GAMES
+            </div>
+
+            <div class="featured-grid">
+                ${featuredHTML}
+            </div>
+        </section>
+
+        <section class="collection-section">
+            <div class="section-title">
+                🎮 GAME LIBRARY
+            </div>
+
+            <div class="poster-grid">
+                ${posterHTML}
+            </div>
+        </section>
+    `;
+}
+
+/* =====================================================
+   STREAMLIT COMPONENT COMMUNICATION
+===================================================== */
+
+function updateFrameHeight() {
+    requestAnimationFrame(() => {
+        const height = Math.ceil(
+            document.body.scrollHeight + 15
+        );
+
+        window.parent.postMessage({
+            isStreamlitMessage: true,
+            type: "streamlit:setFrameHeight",
+            height: height
+        }, "*");
+    });
+}
+
+function renderComponent() {
+    if (mode === "gallery") {
+        renderGallery();
+    } else {
+        renderCarousel();
+    }
+
+    updateFrameHeight();
+}
+
+window.addEventListener("message", function(event) {
     const message = event.data;
 
     if (message && message.type === "streamlit:render") {
-        games = message.args.games || [];
-        renderCards();
-    }
+        const args = message.args || {};
 
+        mode = args.mode || "carousel";
+        games = args.games || [];
+        featuredGames = args.featured_games || [];
+
+        renderComponent();
+    }
 });
 
 window.parent.postMessage({
