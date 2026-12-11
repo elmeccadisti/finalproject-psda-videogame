@@ -48,66 +48,54 @@ except Exception as e:
 
 
 # =====================================
-# PAGE FUNCTIONS
+# CUSTOM HORIZONTAL NAVIGATION
 # =====================================
 
-def overview_page():
-    show_overview(df)
-
-
-def sorting_searching_page():
-    show_sorting_searching(df)
-
-
-def tree_explorer_page():
-    show_tree_explorer(df)
-
-
-def game_collection_page():
-    show_game_collection(df)
-
-
-# =====================================
-# HORIZONTAL NAVIGATION
-# =====================================
-
-pages = [
-    st.Page(
-        overview_page,
-        title="Overview",
-        icon=":material/dashboard:",
-        url_path="overview",
-        default=True,
-    ),
-
-    st.Page(
-        sorting_searching_page,
-        title="Sorting & Searching",
-        icon=":material/manage_search:",
-        url_path="sorting-searching",
-    ),
-
-    st.Page(
-        tree_explorer_page,
-        title="Tree Explorer",
-        icon=":material/account_tree:",
-        url_path="tree-explorer",
-    ),
-
-    st.Page(
-        game_collection_page,
-        title="Game Collection",
-        icon=":material/sports_esports:",
-        url_path="game-collection",
-    ),
-]
-
-nav = st.navigation(
-    pages,
-    position="top",
+st.markdown(
+    """
+    <div style="
+        color: #48e6e6;
+        font-family: 'Press Start 2P', monospace;
+        font-size: 0.55rem;
+        margin-bottom: 12px;
+    ">
+        PIXELVAULT MENU
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
-nav.run()
+selected_page = st.segmented_control(
+    "Navigasi halaman",
+    options=[
+        "Overview",
+        "Sorting & Searching",
+        "Tree Explorer",
+        "Game Collection",
+    ],
+    default="Overview",
+    selection_mode="single",
+    label_visibility="collapsed",
+    width="stretch",
+    key="pixelvault_navigation",
+)
+
+
+# =====================================
+# PAGE CONTENT
+# =====================================
+
+if selected_page == "Overview":
+    show_overview(df)
+
+elif selected_page == "Sorting & Searching":
+    show_sorting_searching(df)
+
+elif selected_page == "Tree Explorer":
+    show_tree_explorer(df)
+
+elif selected_page == "Game Collection":
+    show_game_collection(df)
 
 
 # =====================================
