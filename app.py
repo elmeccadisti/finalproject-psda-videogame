@@ -24,6 +24,26 @@ apply_retro_style()
 
 
 # =====================================
+# HIDE OLD STREAMLIT NAVIGATION
+# =====================================
+
+st.markdown(
+    """
+    <style>
+    [data-testid="stNavigation"] {
+        display: none !important;
+    }
+
+    [data-testid="stSidebarNav"] {
+        display: none !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# =====================================
 # LOAD DATASET
 # =====================================
 
