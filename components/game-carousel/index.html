@@ -23,7 +23,7 @@ body {
 .hint {
     color: #48E6E6;
     font-size: 19px;
-    margin: 0 0 10px 3px;
+    margin: 0 0 8px 3px;
 }
 
 /* =====================================================
@@ -34,13 +34,7 @@ body {
     min-width: 0;
     cursor: pointer;
     user-select: none;
-    transition: transform 0.22s ease, filter 0.22s ease;
-}
-
-.game-card:hover {
-    transform: translateY(-5px) scale(1.045);
-    filter: drop-shadow(0 0 9px rgba(72, 230, 230, 0.35));
-    z-index: 2;
+    position: relative;
 }
 
 .cover,
@@ -51,11 +45,14 @@ body {
     background: #111326;
     border: 1px solid #39366B;
     border-radius: 4px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cover {
     pointer-events: none;
+    transition:
+        transform 0.28s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .no-cover {
@@ -66,12 +63,26 @@ body {
     padding: 10px;
     color: #AAA9C5;
     font-size: 21px;
+    transition:
+        transform 0.28s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.game-card:hover {
+    z-index: 20;
 }
 
 .game-card:hover .cover,
 .game-card:hover .no-cover {
+    transform: scale(1.25);
+    transform-origin: center center;
+    position: relative;
+    z-index: 20;
     border-color: #48E6E6;
-    box-shadow: 0 0 12px rgba(72, 230, 230, 0.25);
+    box-shadow:
+        0 0 12px rgba(72, 230, 230, 0.55),
+        0 0 28px rgba(82, 111, 255, 0.35);
 }
 
 .game-name {
@@ -91,7 +102,7 @@ body {
 }
 
 /* =====================================================
-   OVERVIEW: COMPACT HORIZONTAL CAROUSEL
+   OVERVIEW: HORIZONTAL CAROUSEL
 ===================================================== */
 
 .carousel-wrapper {
@@ -101,14 +112,24 @@ body {
 
 .carousel {
     display: flex;
-    gap: 17px;
+    align-items: flex-start;
+    gap: 22px;
+
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 12px 10px 20px;
+
+    /*
+       Ruang tambahan agar cover yang diperbesar
+       tidak langsung terpotong.
+    */
+    padding: 42px 18px 48px;
+
     scroll-behavior: smooth;
     scroll-snap-type: x proximity;
+
     scrollbar-width: thin;
     scrollbar-color: #526FFF #17132D;
+
     -webkit-overflow-scrolling: touch;
 }
 
@@ -150,18 +171,25 @@ body {
     font-size: 18px;
 }
 
+/* Arrow navigation */
+
 .arrow {
     position: absolute;
-    z-index: 5;
-    top: 72px;
+    z-index: 30;
+    top: 80px;
+
     width: 36px;
     height: 45px;
+
     border: 1px solid #526FFF;
     border-radius: 4px;
+
     background: rgba(17, 19, 38, 0.95);
     color: #48E6E6;
+
     font-family: 'VT323', monospace;
     font-size: 30px;
+
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -202,15 +230,26 @@ body {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
+    padding: 12px 4px 28px;
 }
 
 .featured-card {
     position: relative;
     min-width: 0;
     padding: 12px;
-    background: linear-gradient(145deg, #17152F, #101123);
+
+    background: linear-gradient(
+        145deg,
+        #17152F,
+        #101123
+    );
+
     border: 1px solid #39366B;
     border-radius: 5px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .featured-card:hover {
@@ -236,8 +275,10 @@ body {
     display: inline-block;
     margin-bottom: 10px;
     padding: 5px 8px;
+
     border: 1px solid #526FFF;
     border-radius: 3px;
+
     color: #48E6E6;
     font-size: 18px;
 }
@@ -269,11 +310,12 @@ body {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 22px 15px;
-    padding: 10px 2px 20px;
+    padding: 10px 4px 30px;
 }
 
 .poster-card {
     min-width: 0;
+    padding: 5px;
 }
 
 .poster-card .cover,
@@ -318,6 +360,10 @@ body {
     .arrow {
         display: none;
     }
+
+    .carousel {
+        gap: 16px;
+    }
 }
 </style>
 </head>
@@ -347,11 +393,11 @@ function sendToStreamlit(index) {
     }, "*");
 }
 
-function makeCover(game, className = "cover") {
+function makeCover(game) {
     if (game.cover) {
         return `
             <img
-                class="${className}"
+                class="cover"
                 src="${safeText(game.cover)}"
                 alt="${safeText(game.name)}"
                 loading="lazy"
@@ -390,25 +436,31 @@ function renderCarousel() {
         </p>
 
         <div class="carousel-wrapper">
-            <button class="arrow arrow-left"
-                onclick="scrollCarousel(-1)">‹</button>
 
-            <button class="arrow arrow-right"
-                onclick="scrollCarousel(1)">›</button>
+            <button
+                class="arrow arrow-left"
+                onclick="scrollCarousel(-1)"
+            >‹</button>
+
+            <button
+                class="arrow arrow-right"
+                onclick="scrollCarousel(1)"
+            >›</button>
 
             <div class="carousel" id="carousel"></div>
+
         </div>
     `;
 
     const carousel = document.getElementById("carousel");
 
     carousel.innerHTML = games.map((game, index) => `
-        <div class="game-card carousel-card"
-            onclick="sendToStreamlit(${index})">
-
+        <div
+            class="game-card carousel-card"
+            onclick="sendToStreamlit(${index})"
+        >
             ${makeCover(game)}
             ${makeGameInfo(game)}
-
         </div>
     `).join("");
 }
@@ -433,8 +485,10 @@ function scrollCarousel(direction) {
 function renderGallery() {
 
     const featuredHTML = featuredGames.map((game, index) => `
-        <div class="game-card featured-card"
-            onclick="sendToStreamlit(${index})">
+        <div
+            class="game-card featured-card"
+            onclick="sendToStreamlit(${index})"
+        >
 
             <div class="rank-label">
                 TOP ${index + 1}
@@ -447,17 +501,18 @@ function renderGallery() {
     `).join("");
 
     const posterHTML = games.map((game, index) => `
-        <div class="game-card poster-card"
-            onclick="sendToStreamlit(${featuredGames.length + index})">
-
+        <div
+            class="game-card poster-card"
+            onclick="sendToStreamlit(${featuredGames.length + index})"
+        >
             ${makeCover(game)}
             ${makeGameInfo(game)}
-
         </div>
     `).join("");
 
     app.innerHTML = `
         <section class="featured-section">
+
             <div class="section-title">
                 ★ TOP 3 BEST-SELLING GAMES
             </div>
@@ -465,9 +520,11 @@ function renderGallery() {
             <div class="featured-grid">
                 ${featuredHTML}
             </div>
+
         </section>
 
         <section class="collection-section">
+
             <div class="section-title">
                 🎮 GAME LIBRARY
             </div>
@@ -475,6 +532,7 @@ function renderGallery() {
             <div class="poster-grid">
                 ${posterHTML}
             </div>
+
         </section>
     `;
 }
@@ -486,7 +544,7 @@ function renderGallery() {
 function updateFrameHeight() {
     requestAnimationFrame(() => {
         const height = Math.ceil(
-            document.body.scrollHeight + 15
+            document.body.scrollHeight + 20
         );
 
         window.parent.postMessage({
@@ -498,6 +556,7 @@ function updateFrameHeight() {
 }
 
 function renderComponent() {
+
     if (mode === "gallery") {
         renderGallery();
     } else {
@@ -505,12 +564,41 @@ function renderComponent() {
     }
 
     updateFrameHeight();
+
+    // Perbarui tinggi ketika cover selesai dimuat.
+    app.querySelectorAll("img").forEach(img => {
+        if (!img.complete) {
+            img.addEventListener(
+                "load",
+                updateFrameHeight,
+                { once: true }
+            );
+
+            img.addEventListener(
+                "error",
+                updateFrameHeight,
+                { once: true }
+            );
+        }
+    });
 }
 
+// Pantau perubahan tinggi konten.
+const resizeObserver = new ResizeObserver(() => {
+    updateFrameHeight();
+});
+
+resizeObserver.observe(document.body);
+
 window.addEventListener("message", function(event) {
+
     const message = event.data;
 
-    if (message && message.type === "streamlit:render") {
+    if (
+        message &&
+        message.type === "streamlit:render"
+    ) {
+
         const args = message.args || {};
 
         mode = args.mode || "carousel";
