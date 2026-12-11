@@ -1,10 +1,11 @@
 
 import streamlit as st
+import pandas as pd
 import plotly.express as px
 
 from dashboard.layout import show_page_header
 from dashboard.game_collection import show_top_100_collection
-from dashboard.sorting_searching import quick_sort_sales
+from src.sorting_sales import benchmark_quick_sort_sales
 
 
 # =========================================================
@@ -125,7 +126,12 @@ def _style_chart(fig, height=360):
             color=TEXT,
             size=15,
         ),
-        margin=dict(l=10, r=15, t=15, b=10),
+        margin=dict(
+            l=10,
+            r=25,
+            t=15,
+            b=10,
+        ),
         legend=dict(
             font=dict(
                 family="VT323",
@@ -184,6 +190,7 @@ def _style_chart(fig, height=360):
 # =========================================================
 
 def show_overview(df):
+
     _apply_overview_style()
 
     # -----------------------------------------------------
@@ -198,7 +205,8 @@ def show_overview(df):
 
     # -----------------------------------------------------
     # 2. KPI CARDS
-    # Layout: Global Sales besar di kiri,
+    # Layout:
+    # Global Sales besar di kiri.
     # Game Records dan Genres di kanan.
     # -----------------------------------------------------
 
@@ -214,6 +222,7 @@ def show_overview(df):
     )
 
     with left_column:
+
         _metric_card(
             label="GLOBAL SALES",
             value=sales_text,
@@ -223,6 +232,7 @@ def show_overview(df):
         )
 
     with right_column:
+
         _metric_card(
             label="GAME RECORDS",
             value=f"{total_records:,}",
@@ -230,7 +240,10 @@ def show_overview(df):
             icon="🎮",
         )
 
-        st.markdown("<div style='height: 10px'></div>", unsafe_allow_html=True)
+        st.markdown(
+            "<div style='height: 10px'></div>",
+            unsafe_allow_html=True,
+        )
 
         _metric_card(
             label="GENRES",
@@ -243,6 +256,7 @@ def show_overview(df):
 
     # -----------------------------------------------------
     # 3. TOP 10 BEST-SELLING GAMES
+    # Menggunakan Quick Sort dari src.sorting_sales.
     # -----------------------------------------------------
 
     _section_heading(
@@ -250,10 +264,15 @@ def show_overview(df):
         "Peringkat game berdasarkan total penjualan global.",
     )
 
-    top_10 = quick_sort_sales(df).head(10).copy()
+    sorted_games, _ = benchmark_quick_sort_sales(df)
+
+    top_10 = sorted_games.head(10).copy()
 
     fig_top10 = px.bar(
-        top_10.sort_values("Global_Sales", ascending=True),
+        top_10.sort_values(
+            "Global_Sales",
+            ascending=True,
+        ),
         x="Global_Sales",
         y="Name",
         orientation="h",
@@ -284,22 +303,24 @@ def show_overview(df):
         ),
     )
 
-    fig_top10 = _style_chart(fig_top10, height=390)
-
-    st.markdown('<div class="pv-overview-panel">', unsafe_allow_html=True)
-    st.plotly_chart(
+    fig_top10 = _style_chart(
         fig_top10,
-        use_container_width=True,
-        config={"displayModeBar": False},
+        height=390,
     )
-    st.markdown("</div>", unsafe_allow_html=True)
+
+    with st.container(border=True):
+
+        st.plotly_chart(
+            fig_top10,
+            use_container_width=True,
+            config={"displayModeBar": False},
+        )
 
     _pixel_divider()
 
     # -----------------------------------------------------
-    # 4. GAME BREAKDOWN
-    # Layout: Genre Breakdown dan Regional Performance
-    # berdampingan.
+    # 4. GAME BREAKDOWN DAN REGIONAL PERFORMANCE
+    # Layout: Dua grafik berdampingan.
     # -----------------------------------------------------
 
     genre_column, region_column = st.columns(
@@ -312,20 +333,27 @@ def show_overview(df):
     # -----------------------------------------------------
 
     with genre_column:
+
         _section_heading(
             "💠 GAME BREAKDOWN",
-            "Sales by genre",
+            "Total penjualan berdasarkan genre game.",
         )
 
         genre_sales = (
-            df.groupby("Genre", as_index=False)["Global_Sales"]
+            df.groupby(
+                "Genre",
+                as_index=False,
+            )["Global_Sales"]
             .sum()
         )
 
-        genre_sales = quick_sort_sales(genre_sales)
+        # Menggunakan Quick Sort yang sama.
+        sorted_genres, _ = benchmark_quick_sort_sales(
+            genre_sales
+        )
 
         fig_genre = px.bar(
-            genre_sales.sort_values(
+            sorted_genres.sort_values(
                 "Global_Sales",
                 ascending=True,
             ),
@@ -356,21 +384,25 @@ def show_overview(df):
             yaxis_title=None,
         )
 
-        fig_genre = _style_chart(fig_genre, height=350)
-
-        st.markdown('<div class="pv-overview-panel">', unsafe_allow_html=True)
-        st.plotly_chart(
+        fig_genre = _style_chart(
             fig_genre,
-            use_container_width=True,
-            config={"displayModeBar": False},
+            height=350,
         )
-        st.markdown("</div>", unsafe_allow_html=True)
+
+        with st.container(border=True):
+
+            st.plotly_chart(
+                fig_genre,
+                use_container_width=True,
+                config={"displayModeBar": False},
+            )
 
     # -----------------------------------------------------
     # 4B. REGIONAL PERFORMANCE
     # -----------------------------------------------------
 
     with region_column:
+
         _section_heading(
             "🌐 REGIONAL PERFORMANCE",
             "Perbandingan penjualan berdasarkan wilayah.",
@@ -383,12 +415,9 @@ def show_overview(df):
             "Other": df["Other_Sales"].sum(),
         }
 
-        region_df = (
-            __import__("pandas")
-            .DataFrame(
-                list(regional_sales.items()),
-                columns=["Region", "Sales"],
-            )
+        region_df = pd.DataFrame(
+            list(regional_sales.items()),
+            columns=["Region", "Sales"],
         )
 
         fig_region = px.pie(
@@ -416,22 +445,24 @@ def show_overview(df):
             ),
         )
 
-        fig_region = _style_chart(fig_region, height=350)
-
-        st.markdown('<div class="pv-overview-panel">', unsafe_allow_html=True)
-        st.plotly_chart(
+        fig_region = _style_chart(
             fig_region,
-            use_container_width=True,
-            config={"displayModeBar": False},
+            height=350,
         )
-        st.markdown("</div>", unsafe_allow_html=True)
+
+        with st.container(border=True):
+
+            st.plotly_chart(
+                fig_region,
+                use_container_width=True,
+                config={"displayModeBar": False},
+            )
 
     _pixel_divider()
 
     # -----------------------------------------------------
     # 5. GAME COLLECTION
-    # Fungsi dan isi koleksi tetap menggunakan implementasi
-    # yang sudah ada di game_collection.py.
+    # Mempertahankan fungsi koleksi yang sudah ada.
     # -----------------------------------------------------
 
     _section_heading(
