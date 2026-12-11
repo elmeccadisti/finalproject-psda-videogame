@@ -23,6 +23,10 @@ from src.searching_rank import (
     compare_rank_search,
 )
 
+from src.hashing_filter import (
+    build_filter_hash_index,
+    filter_with_hash_index,
+)
 
 @st.cache_data(show_spinner="Menyiapkan data berdasarkan nama...")
 def get_data_sorted_by_name(df):
