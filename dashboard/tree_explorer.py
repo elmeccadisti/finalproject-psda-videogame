@@ -27,7 +27,7 @@ def _pick(tree, label, path, key, disabled=False):
 
 def show_tree_explorer(df):
     show_page_header(
-        "🌳 Tree Explorer",
+        "Tree Explorer",
         "Cari game secara mengerucut: Genre → Platform → Publisher.",
     )
 
