@@ -15,11 +15,7 @@ from src.steamgriddb import get_game_covers
 from dashboard.layout import show_arcade_banner
 
 
-# =========================================================
-# CONFIGURATION
-# =========================================================
-
-PAGE_SIZE = 15  # 5 kolom x 3 baris agar fit di layar
+PAGE_SIZE = 15
 RECOMMENDATION_LIMIT = 6
 
 component_path = (
@@ -34,14 +30,9 @@ game_carousel = components.declare_component(
 )
 
 
-# =========================================================
-# GAME COLLECTION STYLING
-# =========================================================
-
 def _apply_collection_style():
     css = """
 <style>
-/* Judul kartu game (ringkas agar fit di layar) */
 .pv-card-title {
     font-family: 'VT323', monospace;
     font-size: 21px;
@@ -61,7 +52,6 @@ def _apply_collection_style():
     text-shadow: 1px 1px 0 #1C2766;
 }
 
-/* Info penjualan & platform */
 .pv-card-sales {
     font-family: 'VT323', monospace;
     font-size: 19px;
@@ -84,7 +74,6 @@ def _apply_collection_style():
     margin-bottom: 8px;
 }
 
-/* Cover rasio 1:1 / persegi ringkas agar 3 baris muat di layar */
 .pv-cover {
     width: 100%;
     aspect-ratio: 1 / 1;
@@ -114,7 +103,6 @@ def _apply_collection_style():
     font-size: 36px;
 }
 
-/* Input & Dropdown tema Pixel Arcade */
 .stTextInput input,
 .stSelectbox div[data-baseweb="select"] {
     font-family: 'VT323', monospace !important;
@@ -129,7 +117,6 @@ def _apply_collection_style():
     background: #10142C !important;
 }
 
-/* Tombol Lihat Detail di dalam kartu game */
 [data-testid="stVerticalBlockBorderWrapper"] .stButton > button {
     font-family: 'VT323', monospace !important;
     font-size: 1.05rem !important;
@@ -149,10 +136,6 @@ def _apply_collection_style():
 """
     st.markdown(css, unsafe_allow_html=True)
 
-
-# =========================================================
-# GAME DATA & FILTER INDEX
-# =========================================================
 
 @st.cache_data(show_spinner=False)
 def _get_unique_games(df):
@@ -215,10 +198,6 @@ def _prepare_game_data(games):
     ]
 
 
-# =========================================================
-# GAME RECOMMENDATION & DETAILS DIALOG
-# =========================================================
-
 def _get_recommendations(game, all_games):
     graph = _get_game_graph(all_games)
     names = graph.recommend(
@@ -250,11 +229,9 @@ def _go_to_game(game):
 
 
 def _short_name(name, max_len=22):
-    return (
-        name
-        if len(name) <= max_len
-        else name[:max_len - 1] + "…"
-    )
+    if len(name) <= max_len:
+        return name
+    return name[:max_len - 1] + "…"
 
 
 def _render_game_info(game):
@@ -271,22 +248,15 @@ def _render_game_info(game):
             st.markdown("🎮")
 
     with col_info:
-        st.markdown(
-            f"""
-            **{game['name']}**
-
-            <span style="font-size:17px;">
-            <span style="color:#FFD84D;">
-            Global Rank #{game['rank']}
-            </span>
-            <br>
-            {game['platform']} · {game['year']}
-            <br>
-            {game['genre']} · {game['publisher']}
-            </span>
-            """,
-            unsafe_allow_html=True,
+        info_html = (
+            f"**{game['name']}**\n\n"
+            '<span style="font-size:17px;">'
+            f'<span style="color:#FFD84D;">Global Rank #{game["rank"]}</span><br>'
+            f"{game['platform']} · {game['year']}<br>"
+            f"{game['genre']} · {game['publisher']}"
+            "</span>"
         )
+        st.markdown(info_html, unsafe_allow_html=True)
 
     st.markdown("**Sales Performance**")
 
@@ -294,41 +264,19 @@ def _render_game_info(game):
 
     with col1:
         st.markdown(
-            f"""
-            North America
-
-            **{game['na_sales']}**
-
-            Japan
-
-            **{game['jp_sales']}**
-            """
+            f"North America\n\n**{game['na_sales']}**\n\nJapan\n\n**{game['jp_sales']}**"
         )
 
     with col2:
         st.markdown(
-            f"""
-            Europe
-
-            **{game['eu_sales']}**
-
-            Other Regions
-
-            **{game['other_sales']}**
-            """
+            f"Europe\n\n**{game['eu_sales']}**\n\nOther Regions\n\n**{game['other_sales']}**"
         )
 
-    st.markdown(
-        f"""
-        ---
-        <span style="color:#7A95FF; font-size:17px;">
-        Global Sales
-        </span>
-
-        **:orange[{game['global_sales']}]**
-        """,
-        unsafe_allow_html=True,
+    global_html = (
+        '---\n<span style="color:#7A95FF; font-size:17px;">Global Sales</span>\n\n'
+        f"**:orange[{game['global_sales']}]**"
     )
+    st.markdown(global_html, unsafe_allow_html=True)
 
 
 def _render_recommendations(game, all_games):
@@ -380,10 +328,6 @@ def _show_game_details(game, all_games):
     show_dialog()
 
 
-# =========================================================
-# SHARED STATE
-# =========================================================
-
 def _initialize_game_state():
     defaults = {
         "selected_game": None,
@@ -397,10 +341,6 @@ def _initialize_game_state():
         if key not in st.session_state:
             st.session_state[key] = value
 
-
-# =========================================================
-# OVERVIEW: TOP 10 CAROUSEL
-# =========================================================
 
 def show_top_100_collection(df):
     header_html = (
@@ -445,10 +385,6 @@ def show_top_100_collection(df):
     if selected_game is not None:
         _show_game_details(selected_game, all_games)
 
-
-# =========================================================
-# PAGINATION
-# =========================================================
 
 def _get_pagination_items(current_page, total_pages):
     if total_pages <= 7:
@@ -534,10 +470,6 @@ def _render_pagination(current_page, total_pages):
     return next_page
 
 
-# =========================================================
-# COLLECTION CARD
-# =========================================================
-
 def _render_collection_card(game, key):
     with st.container(border=True):
         if game["cover"]:
@@ -573,9 +505,12 @@ def _render_collection_card(game, key):
         )
 
 
-# =========================================================
-# GAME COLLECTION PAGE (BANNER + SEARCH + FILTER + GRID)
-# =========================================================
+def _format_year_label(val):
+    s = str(val)
+    if s.replace(".", "", 1).isdigit():
+        return str(int(float(s)))
+    return s
+
 
 def show_game_collection(df):
     _apply_collection_style()
@@ -584,7 +519,6 @@ def show_game_collection(df):
     all_games = _get_unique_games(df)
     total_records = len(df)
 
-    # 1. Arcade Banner dengan menu vertikal (GAME COLLECTION aktif)
     show_arcade_banner(
         active_page="game_collection",
         subtitle=f"Arsip penjualan video game dari {total_records:,} judul.",
@@ -597,7 +531,6 @@ def show_game_collection(df):
     hash_index = _get_collection_hash_index(all_games)
     options = hash_index["options"]
 
-    # 2. Panel Search & Dropdown Filter (Genre, Platform, Tahun)
     with st.container(border=True):
         search_col, btn_col = st.columns([5.2, 1], vertical_alignment="bottom")
 
@@ -635,3 +568,95 @@ def show_game_collection(df):
             )
 
         with f_col3:
+            year_list = [_format_year_label(y) for y in options["years"]]
+            selected_year = st.selectbox(
+                "Filter Tahun",
+                options=["Semua Tahun"] + year_list,
+                key="gc_year_select",
+            )
+
+    filter_changed = (
+        apply_clicked
+        or search_input != st.session_state.gc_search_query
+        or selected_genre != st.session_state.gc_genre
+        or selected_platform != st.session_state.gc_platform
+        or selected_year != st.session_state.gc_year
+    )
+
+    if filter_changed:
+        st.session_state.gc_search_query = search_input
+        st.session_state.gc_genre = selected_genre
+        st.session_state.gc_platform = selected_platform
+        st.session_state.gc_year = selected_year
+        st.session_state.collection_page = 1
+
+    genre_arg = [] if selected_genre == "Semua Genre" else [selected_genre]
+    platform_arg = [] if selected_platform == "Semua Platform" else [selected_platform]
+
+    if selected_year == "Semua Tahun":
+        year_arg = []
+    else:
+        matched_years = [
+            y for y in options["years"]
+            if _format_year_label(y) == selected_year
+        ]
+        year_arg = matched_years if matched_years else [selected_year]
+
+    filtered_games = filter_with_hash_index(
+        all_games,
+        hash_index,
+        genre=genre_arg,
+        platform=platform_arg,
+        year=year_arg,
+    )
+
+    if search_input.strip():
+        filtered_games = linear_search_substring(
+            filtered_games,
+            search_input.strip(),
+        )
+
+    filtered_games = filtered_games.reset_index(drop=True)
+    total_filtered = len(filtered_games)
+
+    total_pages = max(1, (total_filtered + PAGE_SIZE - 1) // PAGE_SIZE)
+    current_page = max(1, min(st.session_state.collection_page, total_pages))
+    st.session_state.collection_page = current_page
+
+    start = (current_page - 1) * PAGE_SIZE
+    end = min(start + PAGE_SIZE, total_filtered)
+
+    if total_filtered == 0:
+        st.caption("Total data: 0 game records")
+        st.info("Tidak ada game yang cocok dengan kata kunci atau filter yang dipilih.")
+    else:
+        st.caption(
+            f"Total data: {total_filtered:,} game records | Menampilkan data {start + 1:,}-{end:,}"
+        )
+
+        page_games = filtered_games.iloc[start:end]
+        page_data = _prepare_game_data(page_games)
+
+        for row_start in range(0, len(page_data), 5):
+            row_games = page_data[row_start:row_start + 5]
+            columns = st.columns(5, gap="small")
+
+            for offset, (col, game) in enumerate(zip(columns, row_games)):
+                game_index = start + row_start + offset
+                with col:
+                    _render_collection_card(
+                        game,
+                        key=f"library_game_{current_page}_{game_index}",
+                    )
+
+        st.markdown("<div style='height: 12px'></div>", unsafe_allow_html=True)
+
+        new_page = _render_pagination(current_page, total_pages)
+        if new_page != current_page:
+            st.session_state.collection_page = new_page
+            st.rerun()
+
+    selected_game = st.session_state.get("selected_game")
+    if selected_game is not None:
+        _get_game_graph(all_games)
+        _show_game_details(selected_game, all_games)
