@@ -26,7 +26,10 @@ def apply_retro_style():
             --pv-border: #343b91;
         }
 
-        /* MAIN BACKGROUND */
+        /* =====================================
+           MAIN BACKGROUND
+        ===================================== */
+
         .stApp {
             background:
                 radial-gradient(
@@ -52,7 +55,10 @@ def apply_retro_style():
             padding-bottom: 2.5rem;
         }
 
-        /* HEADINGS */
+        /* =====================================
+           HEADINGS
+        ===================================== */
+
         h1, h2, h3 {
             font-family: 'Press Start 2P', monospace !important;
             color: var(--pv-white) !important;
@@ -78,7 +84,8 @@ def apply_retro_style():
         }
 
         /* =====================================
-           TOP NAVIGATION - STREAMLIT 1.68
+           TOP NAVIGATION
+           PIXELVAULT NEON OUTLINE STYLE
         ===================================== */
 
         [data-testid="stTopNavLinkContainer"] {
@@ -114,36 +121,58 @@ def apply_retro_style():
             border-radius: 0 !important;
 
             text-decoration: none !important;
-            transition: all 0.15s ease !important;
+            box-shadow: none !important;
+
+            transition: all 0.18s ease !important;
         }
 
+        /* Sudut kiri */
         [data-testid="stTopNavLinkContainer"]:first-child
         [data-testid="stTopNavLink"] {
             border-radius: 5px 0 0 5px !important;
         }
 
+        /* Sudut kanan */
         [data-testid="stTopNavLinkContainer"]:last-child
         [data-testid="stTopNavLink"] {
             border-radius: 0 5px 5px 0 !important;
         }
 
+        /* HOVER */
         [data-testid="stTopNavLink"]:hover {
             color: var(--pv-cyan) !important;
-            background: rgba(54, 92, 255, 0.18) !important;
+            background: rgba(54, 92, 255, 0.12) !important;
             border-color: var(--pv-blue) !important;
+
+            box-shadow:
+                inset 0 0 8px rgba(54, 92, 255, 0.12),
+                0 0 7px rgba(54, 92, 255, 0.2) !important;
         }
 
+        /* ACTIVE PAGE - PINK NEON OUTLINE */
         [data-testid="stTopNavLink"][aria-current="page"] {
-            color: #08080d !important;
-            background: var(--pv-yellow) !important;
-            border-color: var(--pv-pink) !important;
+            color: var(--pv-white) !important;
+            background: #111326 !important;
+
+            border: 2px solid var(--pv-pink) !important;
+
             font-weight: bold !important;
-            box-shadow: inset 0 -3px 0 rgba(118, 96, 29, 0.45) !important;
+
+            box-shadow:
+                inset 0 0 8px rgba(255, 92, 168, 0.08),
+                0 0 8px rgba(255, 92, 168, 0.3) !important;
         }
 
+        /* ACTIVE PAGE WHEN HOVERED */
         [data-testid="stTopNavLink"][aria-current="page"]:hover {
-            color: #08080d !important;
-            background: var(--pv-yellow) !important;
+            color: var(--pv-white) !important;
+            background: #17132d !important;
+
+            border-color: var(--pv-pink) !important;
+
+            box-shadow:
+                inset 0 0 10px rgba(255, 92, 168, 0.12),
+                0 0 12px rgba(255, 92, 168, 0.4) !important;
         }
 
         /* NAVIGATION ICONS */
@@ -153,7 +182,10 @@ def apply_retro_style():
             flex-shrink: 0 !important;
         }
 
-        /* BUTTONS */
+        /* =====================================
+           BUTTONS
+        ===================================== */
+
         .stButton > button {
             font-family: 'VT323', monospace !important;
             font-size: 1.2rem !important;
@@ -172,7 +204,10 @@ def apply_retro_style():
             box-shadow: 3px 3px 0 var(--pv-blue);
         }
 
-        /* INPUTS */
+        /* =====================================
+           INPUTS
+        ===================================== */
+
         .stTextInput input,
         .stNumberInput input,
         .stSelectbox div[data-baseweb="select"],
@@ -188,14 +223,20 @@ def apply_retro_style():
             background: #111326 !important;
         }
 
-        /* DATAFRAMES */
+        /* =====================================
+           DATAFRAMES
+        ===================================== */
+
         [data-testid="stDataFrame"] {
             border: 1px solid var(--pv-border);
             border-radius: 4px;
             overflow: hidden;
         }
 
-        /* METRICS */
+        /* =====================================
+           METRICS
+        ===================================== */
+
         [data-testid="stMetric"] {
             background: var(--pv-card);
             border: 1px solid var(--pv-border);
@@ -214,7 +255,10 @@ def apply_retro_style():
             font-family: 'VT323', monospace !important;
         }
 
-        /* DIVIDERS */
+        /* =====================================
+           DIVIDERS
+        ===================================== */
+
         hr {
             border-color: var(--pv-border) !important;
         }
@@ -225,28 +269,40 @@ def apply_retro_style():
             margin: 22px 0;
         }
 
-        /* CAPTIONS */
+        /* =====================================
+           CAPTIONS
+        ===================================== */
+
         [data-testid="stCaptionContainer"] {
             color: var(--pv-muted) !important;
             font-family: 'VT323', monospace !important;
             font-size: 1rem !important;
         }
 
-        /* EXPANDERS */
+        /* =====================================
+           EXPANDERS
+        ===================================== */
+
         [data-testid="stExpander"] {
             background: var(--pv-card);
             border: 1px solid var(--pv-border);
             border-radius: 4px;
         }
 
-        /* ALERTS */
+        /* =====================================
+           ALERTS
+        ===================================== */
+
         [data-testid="stAlert"] {
             background: #15152c;
             border: 1px solid var(--pv-blue);
             color: var(--pv-white);
         }
 
-        /* PAGE HEADER */
+        /* =====================================
+           PAGE HEADER
+        ===================================== */
+
         .pv-page-hero {
             position: relative;
             overflow: hidden;
@@ -293,7 +349,10 @@ def apply_retro_style():
             opacity: 0.9;
         }
 
-        /* SECTION HEADINGS */
+        /* =====================================
+           SECTION HEADINGS
+        ===================================== */
+
         .pv-section-title {
             color: var(--pv-cyan);
             font-family: 'Press Start 2P', monospace !important;
@@ -310,7 +369,10 @@ def apply_retro_style():
             margin-bottom: 12px;
         }
 
-        /* OVERVIEW CARDS */
+        /* =====================================
+           OVERVIEW CARDS
+        ===================================== */
+
         .pv-stat-card {
             background: linear-gradient(135deg, #15152d, #10101d);
             border: 1px solid var(--pv-blue);
@@ -364,7 +426,10 @@ def apply_retro_style():
             font-size: 1.35rem;
         }
 
-        /* CHART PANELS */
+        /* =====================================
+           CHART PANELS
+        ===================================== */
+
         .pv-chart-panel {
             background: rgba(17, 19, 38, 0.85);
             border: 1px solid #39366b;
@@ -372,7 +437,10 @@ def apply_retro_style():
             padding: 12px 14px 4px 14px;
         }
 
-        /* FOOTER */
+        /* =====================================
+           FOOTER
+        ===================================== */
+
         .pv-footer {
             text-align: center;
             color: var(--pv-muted);
@@ -384,7 +452,10 @@ def apply_retro_style():
             border-top: 1px solid var(--pv-border);
         }
 
-        /* RESPONSIVE */
+        /* =====================================
+           RESPONSIVE
+        ===================================== */
+
         @media (max-width: 768px) {
             .block-container {
                 padding-left: 1rem;
