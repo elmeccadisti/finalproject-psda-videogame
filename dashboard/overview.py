@@ -10,7 +10,6 @@ from src.sorting_sales import benchmark_quick_sort_sales
 
 # =========================================================
 # PIXELVAULT COLOR PALETTE
-# Mengikuti referensi-tema
 # =========================================================
 
 BG = "#08080D"
@@ -122,21 +121,21 @@ def _style_chart(fig, height=360):
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
-            family="VT323",
+            family="VT323, monospace",
             color=TEXT,
-            size=15,
+            size=18,
         ),
         margin=dict(
             l=10,
-            r=25,
+            r=35,
             t=15,
             b=10,
         ),
         legend=dict(
             font=dict(
-                family="VT323",
+                family="VT323, monospace",
                 color=TEXT,
-                size=14,
+                size=18,
             ),
             bgcolor="rgba(0,0,0,0)",
         ),
@@ -144,9 +143,9 @@ def _style_chart(fig, height=360):
             bgcolor="#17132D",
             bordercolor=BLUE,
             font=dict(
-                family="VT323",
+                family="VT323, monospace",
                 color=TEXT,
-                size=15,
+                size=18,
             ),
         ),
     )
@@ -157,13 +156,14 @@ def _style_chart(fig, height=360):
         zeroline=False,
         linecolor=BORDER,
         tickfont=dict(
-            family="VT323",
+            family="VT323, monospace",
             color=MUTED,
-            size=13,
+            size=17,
         ),
         title_font=dict(
-            family="VT323",
+            family="VT323, monospace",
             color=MUTED,
+            size=19,
         ),
     )
 
@@ -172,13 +172,14 @@ def _style_chart(fig, height=360):
         zeroline=False,
         linecolor=BORDER,
         tickfont=dict(
-            family="VT323",
+            family="VT323, monospace",
             color=TEXT,
-            size=14,
+            size=18,
         ),
         title_font=dict(
-            family="VT323",
+            family="VT323, monospace",
             color=MUTED,
+            size=19,
         ),
     )
 
@@ -205,9 +206,6 @@ def show_overview(df):
 
     # -----------------------------------------------------
     # 2. KPI CARDS
-    # Layout:
-    # Global Sales besar di kiri.
-    # Game Records dan Genres di kanan.
     # -----------------------------------------------------
 
     total_records = len(df)
@@ -256,7 +254,6 @@ def show_overview(df):
 
     # -----------------------------------------------------
     # 3. TOP 10 BEST-SELLING GAMES
-    # Menggunakan Quick Sort dari src.sorting_sales.
     # -----------------------------------------------------
 
     _section_heading(
@@ -290,6 +287,18 @@ def show_overview(df):
         textposition="outside",
         cliponaxis=False,
         marker_line_width=0,
+        textfont=dict(
+            family="VT323, monospace",
+            color=TEXT,
+            size=18,
+        ),
+        hoverlabel=dict(
+            font=dict(
+                family="VT323, monospace",
+                size=18,
+                color=TEXT,
+            ),
+        ),
     )
 
     fig_top10.update_layout(
@@ -297,9 +306,24 @@ def show_overview(df):
         yaxis=dict(
             categoryorder="total ascending",
             title=None,
+            tickfont=dict(
+                family="VT323, monospace",
+                color=TEXT,
+                size=18,
+            ),
         ),
         xaxis=dict(
             title="Global Sales (Million Units)",
+            tickfont=dict(
+                family="VT323, monospace",
+                color=MUTED,
+                size=17,
+            ),
+            title_font=dict(
+                family="VT323, monospace",
+                color=MUTED,
+                size=19,
+            ),
         ),
     )
 
@@ -320,7 +344,6 @@ def show_overview(df):
 
     # -----------------------------------------------------
     # 4. GAME BREAKDOWN DAN REGIONAL PERFORMANCE
-    # Layout: Dua grafik berdampingan.
     # -----------------------------------------------------
 
     genre_column, region_column = st.columns(
@@ -347,7 +370,6 @@ def show_overview(df):
             .sum()
         )
 
-        # Menggunakan Quick Sort yang sama.
         sorted_genres, _ = benchmark_quick_sort_sales(
             genre_sales
         )
@@ -376,6 +398,11 @@ def show_overview(df):
             textposition="outside",
             cliponaxis=False,
             marker_line_width=0,
+            textfont=dict(
+                family="VT323, monospace",
+                color=TEXT,
+                size=18,
+            ),
         )
 
         fig_genre.update_layout(
@@ -443,6 +470,11 @@ def show_overview(df):
                     width=3,
                 )
             ),
+            textfont=dict(
+                family="VT323, monospace",
+                color=TEXT,
+                size=18,
+            ),
         )
 
         fig_region = _style_chart(
@@ -462,7 +494,6 @@ def show_overview(df):
 
     # -----------------------------------------------------
     # 5. GAME COLLECTION
-    # Mempertahankan fungsi koleksi yang sudah ada.
     # -----------------------------------------------------
 
     _section_heading(

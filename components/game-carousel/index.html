@@ -3,23 +3,33 @@
 <html>
 <head>
 <meta charset="UTF-8">
+
 <style>
-* { box-sizing: border-box; }
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
     padding: 8px 2px;
     background: transparent;
-    color: #f1f5f9;
-    font-family: Arial, sans-serif;
+    color: #F5F3FF;
+    font-family: 'VT323', monospace;
+    font-size: 18px;
 }
 
+/* PETUNJUK CAROUSEL */
 .hint {
-    color: #94a3b8;
-    font-size: 12px;
+    color: #48E6E6;
+    font-family: 'VT323', monospace;
+    font-size: 19px;
     margin: 0 0 8px 3px;
+    letter-spacing: 0.3px;
 }
 
+/* CAROUSEL */
 .carousel-wrapper {
     position: relative;
 }
@@ -33,20 +43,29 @@ body {
     scroll-behavior: smooth;
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
-    scrollbar-color: #64748b #1e293b;
+    scrollbar-color: #526FFF #17132D;
     -webkit-overflow-scrolling: touch;
 }
 
-.carousel::-webkit-scrollbar { height: 7px; }
-.carousel::-webkit-scrollbar-track {
-    background: #1e293b;
-    border-radius: 10px;
+.carousel::-webkit-scrollbar {
+    height: 7px;
 }
-.carousel::-webkit-scrollbar-thumb {
-    background: #64748b;
+
+.carousel::-webkit-scrollbar-track {
+    background: #17132D;
     border-radius: 10px;
 }
 
+.carousel::-webkit-scrollbar-thumb {
+    background: #526FFF;
+    border-radius: 10px;
+}
+
+.carousel::-webkit-scrollbar-thumb:hover {
+    background: #48E6E6;
+}
+
+/* GAME CARD */
 .game-card {
     flex: 0 0 150px;
     width: 150px;
@@ -60,12 +79,14 @@ body {
     transform: translateY(-5px);
 }
 
-.cover, .no-cover {
+/* COVER */
+.cover,
+.no-cover {
     width: 150px;
     height: 210px;
-    border-radius: 9px;
-    border: 1px solid #334155;
-    background: #1e293b;
+    border-radius: 4px;
+    border: 1px solid #39366B;
+    background: #111326;
     display: block;
 }
 
@@ -74,57 +95,87 @@ body {
     pointer-events: none;
 }
 
+.game-card:hover .cover,
+.game-card:hover .no-cover {
+    border: 1px solid #48E6E6;
+    box-shadow: 0 0 12px rgba(72, 230, 230, 0.3);
+}
+
+/* PLACEHOLDER COVER */
 .no-cover {
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     padding: 10px;
-    color: #94a3b8;
-    font-size: 13px;
+    color: #AAA9C5;
+    font-family: 'VT323', monospace;
+    font-size: 21px;
 }
 
+/* GAME TITLE */
 .game-name {
     margin-top: 8px;
-    font-size: 12px;
-    line-height: 1.4;
-    font-weight: bold;
-    min-height: 34px;
+    color: #F5F3FF;
+    font-family: 'VT323', monospace;
+    font-size: 21px;
+    line-height: 1.15;
+    font-weight: normal;
+    min-height: 42px;
     overflow-wrap: anywhere;
+    text-shadow: 1px 1px 0 #25205C;
 }
 
+/* GAME SALES */
 .game-sales {
-    color: #94a3b8;
-    font-size: 11px;
+    color: #48E6E6;
+    font-family: 'VT323', monospace;
+    font-size: 19px;
     margin-top: 3px;
 }
 
+/* NAVIGATION ARROWS */
 .arrow {
     position: absolute;
     z-index: 3;
     top: 80px;
     width: 36px;
     height: 45px;
-    border: none;
-    border-radius: 7px;
-    background: rgba(15, 23, 42, 0.9);
-    color: white;
-    font-size: 25px;
+    border: 1px solid #526FFF;
+    border-radius: 4px;
+    background: rgba(17, 19, 38, 0.95);
+    color: #48E6E6;
+    font-family: 'VT323', monospace;
+    font-size: 30px;
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.arrow:hover { background: #6c4cff; }
-.arrow-left { left: 5px; }
-.arrow-right { right: 5px; }
+.arrow:hover {
+    background: #526FFF;
+    color: #FFFFFF;
+    border-color: #48E6E6;
+    box-shadow: 0 0 10px rgba(72, 230, 230, 0.35);
+}
+
+.arrow-left {
+    left: 5px;
+}
+
+.arrow-right {
+    right: 5px;
+}
 </style>
 </head>
 
 <body>
+
 <p class="hint">
     Geser ke kanan atau kiri. Klik cover untuk melihat detail game.
 </p>
 
 <div class="carousel-wrapper">
+
     <button class="arrow arrow-left"
         onclick="scrollCarousel(-1)">‹</button>
 
@@ -132,10 +183,12 @@ body {
         onclick="scrollCarousel(1)">›</button>
 
     <div class="carousel" id="carousel"></div>
+
 </div>
 
 <script>
 let games = [];
+
 const carousel = document.getElementById("carousel");
 
 function safeText(value) {
@@ -154,6 +207,7 @@ function sendToStreamlit(index) {
 
 function renderCards() {
     carousel.innerHTML = games.map((game, index) => {
+
         const cover = game.cover
             ? `<img class="cover"
                 src="${safeText(game.cover)}"
@@ -166,6 +220,7 @@ function renderCards() {
         return `
             <div class="game-card"
                 onclick="sendToStreamlit(${index})">
+
                 ${cover}
 
                 <div class="game-name">
@@ -175,6 +230,7 @@ function renderCards() {
                 <div class="game-sales">
                     Global: ${safeText(game.global_sales)}
                 </div>
+
             </div>
         `;
     }).join("");
@@ -188,12 +244,14 @@ function scrollCarousel(direction) {
 }
 
 window.addEventListener("message", function(event) {
+
     const message = event.data;
 
     if (message && message.type === "streamlit:render") {
         games = message.args.games || [];
         renderCards();
     }
+
 });
 
 window.parent.postMessage({
@@ -208,5 +266,6 @@ window.parent.postMessage({
     height: 340
 }, "*");
 </script>
+
 </body>
 </html>
