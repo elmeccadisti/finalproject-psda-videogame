@@ -531,7 +531,6 @@ def show_sorting_searching(df):
             key="hash_filter_year",
         )
 
-    t_start = time.perf_counter()
     filtered_df = filter_with_hash_index(
         display_df,
         hash_index,
@@ -539,13 +538,11 @@ def show_sorting_searching(df):
         platform=selected_platforms,
         year=selected_years,
     )
-    filter_time_ms = (time.perf_counter() - t_start) * 1000
 
     st.write(
         f"Total data: **{len(filtered_df):,} game records** "
         f"(dari {len(display_df):,} total)"
     )
-    st.caption(f"⚡ Hash filter selesai dalam {filter_time_ms:.3f} ms")
 
     if filtered_df.empty:
         st.info("Tidak ada game yang cocok dengan kombinasi filter yang dipilih.")
