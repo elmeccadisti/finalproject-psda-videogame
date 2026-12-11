@@ -1,0 +1,111 @@
+import unittest
+import pandas as pd
+
+from src.game_graph import GameGraph, build_game_graph
+
+
+def _make_df():
+    rows = [
+        # name, platform, year, genre, publisher
+        ("sport 1", "wii",  2006, "Sports", "nintendo"),
+        ("sport 2", "wii",  2007, "Sports", "nintendo"),
+        ("sport 3", "ps2",  2001, "Sports", "ea"),
+        ("sport 4", "ps2",  2002, "Sports", "ea"),
+        ("sport 5", "x360", 2012, "Sports", "konami"),
+        ("race 1",  "ps",   1998, "Racing", "sony"),
+        ("race 2",  "ps",   1999, "Racing", "sony"),
+        ("Solo",    "nes",  1985, "Puzzle", "nintendo"),
+    ]
+    return pd.DataFrame(
+        rows, columns=["Name", "Platform", "Year", "Genre", "Publisher"]
+    )
+
+
+class TestBuildGameGraph(unittest.TestCase):
+    def setUp(self):
+        self.df = _make_df()
+        self.genre = dict(zip(self.df["Name"], self.df["Genre"]))
+        self.graph = build_game_graph(self.df, k=2)
+
+    def test_edges_only_within_same_genre(self):
+        for name, tetangga in self.graph.adj.items():
+            for t in tetangga:
+                self.assertEqual(self.genre[name], self.genre[t])
+
+    def test_graph_is_undirected(self):
+        for name, tetangga in self.graph.adj.items():
+            for t, bobot in tetangga.items():
+                self.assertEqual(self.graph.adj[t][name], bobot)
+
+    def test_recommendations_same_genre_and_exclude_self(self):
+        recs = self.graph.recommend("sport 1", limit=4)
+        self.assertGreater(len(recs), 0)
+        for name in recs:
+            self.assertNotEqual(name, "sport 1")
+            self.assertEqual(self.genre[name], "Sports")
+
+    def test_most_similar_game_comes_first(self):
+        self.assertEqual(self.graph.recommend("sport 1")[0], "sport 2")
+
+    def test_limit_and_no_duplicates(self):
+        self.assertEqual(len(self.graph.recommend("sport 1", limit=2)), 2)
+        recs = self.graph.recommend("sport 1", limit=10)
+        self.assertEqual(len(recs), len(set(recs)))
+
+    def test_unknown_game_returns_empty(self):
+        self.assertEqual(self.graph.recommend("Tidak Ada"), [])
+
+    def test_single_game_in_genre_has_no_recommendation(self):
+        self.assertEqual(self.graph.recommend("Solo"), [])
+
+    def test_duplicate_names_become_one_node(self):
+        df = pd.concat([self.df, self.df.iloc[[0]]], ignore_index=True)
+        graph = build_game_graph(df, k=2)
+        recs = graph.recommend("sport 1", limit=10)
+        self.assertEqual(len(recs), len(set(recs)))
+
+    def test_missing_year_and_unknown_publisher_do_not_crash(self):
+        df = self.df.copy()
+        df["Year"] = pd.array(df["Year"], dtype="Int64")
+        df.loc[0, "Year"] = pd.NA
+        df.loc[1, "Publisher"] = "Unknown"
+        df.loc[2, "Publisher"] = "Unknown"
+        graph = build_game_graph(df, k=2)
+        self.assertGreater(len(graph.recommend("sport 1")), 0)
+
+    def test_empty_dataframe(self):
+        graph = build_game_graph(self.df.iloc[0:0])
+        self.assertEqual(graph.recommend("sport 1"), [])
+
+
+class TestBreadthFirstSearch(unittest.TestCase):
+    def test_bfs_order_on_chain(self):
+        g = GameGraph()
+        g.add_edge("a", "b", 5)
+        g.add_edge("b", "c", 4)
+        g.add_edge("c", "d", 3)
+        self.assertEqual(g.recommend("a", limit=10), ["b", "c", "d"])
+        self.assertEqual(g.recommend("a", limit=2), ["b", "c"])
+
+    def test_direct_neighbors_sorted_by_weight(self):
+        g = GameGraph()
+        g.add_edge("awal", "lemah", 1)
+        g.add_edge("awal", "kuat", 9)
+        g.add_edge("awal", "sedang", 5)
+        self.assertEqual(g.recommend("awal", limit=3), ["kuat", "sedang", "lemah"])
+
+    def test_direct_neighbors_come_before_deeper_ones(self):
+        g = GameGraph()
+        g.add_edge("awal", "dekat", 1)
+        g.add_edge("dekat", "jauh", 100)
+        g.add_edge("awal", "dekat2", 0.5)
+        self.assertEqual(g.recommend("awal", limit=3), ["dekat", "dekat2", "jauh"])
+
+    def test_self_loop_ignored(self):
+        g = GameGraph()
+        g.add_edge("a", "a", 1)
+        self.assertEqual(g.recommend("a"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
