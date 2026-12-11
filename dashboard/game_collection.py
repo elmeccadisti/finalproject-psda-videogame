@@ -1,3 +1,4 @@
+import random
 from pathlib import Path
 from html import escape
 
@@ -74,7 +75,9 @@ def _apply_collection_style():
     margin-bottom: 8px;
 }
 
-.pv-cover {
+/* Cover dengan Rank Badge & Efek Shimmer saat Hover */
+.pv-cover-wrap {
+    position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
@@ -83,26 +86,125 @@ def _apply_collection_style():
     border-radius: 5px;
 }
 
-.pv-cover img {
+.pv-cover-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.25),
+        transparent
+    );
+    transform: skewX(-22deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"]:hover .pv-cover-wrap::after {
+    left: 140%;
+}
+
+.pv-cover-wrap img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.25s ease;
 }
 
-.pv-no-cover {
+[data-testid="stVerticalBlockBorderWrapper"]:hover .pv-cover-wrap img {
+    transform: scale(1.06);
+}
+
+.pv-no-cover-inner {
     width: 100%;
-    aspect-ratio: 1 / 1;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     background: #14193B;
-    border: 2px solid #38499E;
-    border-radius: 5px;
     color: #7A95FF;
     font-size: 36px;
 }
 
+/* Rank Badge di Pojok Kiri Atas Cover */
+.pv-rank-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 3;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.48rem;
+    padding: 4px 6px;
+    border-radius: 3px;
+    background: rgba(8, 9, 20, 0.88);
+    border: 1.5px solid #4B6BFF;
+    color: #7A95FF;
+    text-shadow: 1px 1px 0 #000000;
+}
+
+.pv-rank-badge.gold {
+    border-color: #FFD84D;
+    color: #FFD84D;
+    box-shadow: 0 0 8px rgba(255, 216, 77, 0.5);
+}
+
+.pv-rank-badge.silver {
+    border-color: #E2E6FF;
+    color: #E2E6FF;
+}
+
+.pv-rank-badge.bronze {
+    border-color: #FFAD70;
+    color: #FFAD70;
+}
+
+.pv-rank-badge.hit {
+    border-color: #FF5CA8;
+    color: #FF5CA8;
+}
+
+/* Segmented HP/XP Sales Bar di Modal Detail */
+.pv-hp-row {
+    margin-bottom: 10px;
+}
+
+.pv-hp-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+    color: #F5F3FF;
+    margin-bottom: 3px;
+}
+
+.pv-hp-track {
+    width: 100%;
+    height: 14px;
+    background: #080914;
+    border: 2px solid #38499E;
+    border-radius: 3px;
+    padding: 1px;
+    overflow: hidden;
+}
+
+.pv-hp-fill {
+    height: 100%;
+    background-image: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 8px,
+        rgba(8, 9, 20, 0.45) 8px,
+        rgba(8, 9, 20, 0.45) 10px
+    );
+    transition: width 0.35s ease;
+}
+
+/* Input & Dropdown tema Pixel Arcade */
 .stTextInput input,
 .stSelectbox div[data-baseweb="select"] {
     font-family: 'VT323', monospace !important;
@@ -117,6 +219,7 @@ def _apply_collection_style():
     background: #10142C !important;
 }
 
+/* Tombol Lihat Detail di dalam kartu game */
 [data-testid="stVerticalBlockBorderWrapper"] .stButton > button {
     font-family: 'VT323', monospace !important;
     font-size: 1.05rem !important;
@@ -159,6 +262,13 @@ def _format_sales(value):
         return "-"
 
 
+def _to_float(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 @st.cache_resource(show_spinner="Membangun graph rekomendasi...")
 def _get_game_graph(_games):
     return build_game_graph(_games)
@@ -180,6 +290,11 @@ def _build_game_dict(game, cover_map):
         "year": year_str,
         "genre": str(game.get("Genre", "-")),
         "publisher": str(game.get("Publisher", "-")),
+        "na_num": _to_float(game.get("NA_Sales")),
+        "eu_num": _to_float(game.get("EU_Sales")),
+        "jp_num": _to_float(game.get("JP_Sales")),
+        "other_num": _to_float(game.get("Other_Sales")),
+        "global_num": _to_float(game.get("Global_Sales")),
         "na_sales": _format_sales(game.get("NA_Sales")),
         "eu_sales": _format_sales(game.get("EU_Sales")),
         "jp_sales": _format_sales(game.get("JP_Sales")),
@@ -234,16 +349,31 @@ def _short_name(name, max_len=22):
     return name[:max_len - 1] + "…"
 
 
+def _hp_bar_html(label, amount_text, amount_num, total_num, color):
+    pct = min(100, int((amount_num / total_num) * 100)) if total_num > 0 else 0
+    return (
+        '<div class="pv-hp-row">'
+        '<div class="pv-hp-header">'
+        f"<span>{label}</span>"
+        f'<span style="color:{color}; font-weight:bold;">{amount_text} ({pct}%)</span>'
+        "</div>"
+        '<div class="pv-hp-track">'
+        f'<div class="pv-hp-fill" style="width:{pct}%; background-color:{color};"></div>'
+        "</div>"
+        "</div>"
+    )
+
+
 def _render_game_info(game):
     col_cover, col_info = st.columns(
-        [0.7, 2.8],
+        [0.75, 2.75],
         vertical_alignment="center",
         gap="small",
     )
 
     with col_cover:
         if game["cover"]:
-            st.image(game["cover"], width=85)
+            st.image(game["cover"], width=90)
         else:
             st.markdown("🎮")
 
@@ -258,19 +388,22 @@ def _render_game_info(game):
         )
         st.markdown(info_html, unsafe_allow_html=True)
 
-    st.markdown("**Sales Performance**")
+    st.markdown("**⚔️ Regional Sales HP Bars**")
 
-    col1, col2 = st.columns(2, gap="small")
+    total_num = game.get("global_num") or (
+        game.get("na_num", 0)
+        + game.get("eu_num", 0)
+        + game.get("jp_num", 0)
+        + game.get("other_num", 0)
+    )
 
-    with col1:
-        st.markdown(
-            f"North America\n\n**{game['na_sales']}**\n\nJapan\n\n**{game['jp_sales']}**"
-        )
-
-    with col2:
-        st.markdown(
-            f"Europe\n\n**{game['eu_sales']}**\n\nOther Regions\n\n**{game['other_sales']}**"
-        )
+    bars_html = (
+        _hp_bar_html("North America", game["na_sales"], game.get("na_num", 0), total_num, "#4B6BFF")
+        + _hp_bar_html("Europe", game["eu_sales"], game.get("eu_num", 0), total_num, "#48E6E6")
+        + _hp_bar_html("Japan", game["jp_sales"], game.get("jp_num", 0), total_num, "#FF5CA8")
+        + _hp_bar_html("Other Regions", game["other_sales"], game.get("other_num", 0), total_num, "#A34CFF")
+    )
+    st.markdown(bars_html, unsafe_allow_html=True)
 
     global_html = (
         '---\n<span style="color:#7A95FF; font-size:17px;">Global Sales</span>\n\n'
@@ -470,19 +603,35 @@ def _render_pagination(current_page, total_pages):
     return next_page
 
 
+def _get_rank_badge_html(game):
+    rank_str = str(game.get("rank", "-"))
+    global_num = game.get("global_num", 0.0)
+
+    if rank_str == "1":
+        return '<div class="pv-rank-badge gold">🥇 #1</div>'
+    if rank_str == "2":
+        return '<div class="pv-rank-badge silver">🥈 #2</div>'
+    if rank_str == "3":
+        return '<div class="pv-rank-badge bronze">🥉 #3</div>'
+    if global_num >= 10.0:
+        return f'<div class="pv-rank-badge hit">🔥 #{escape(rank_str)}</div>'
+    return f'<div class="pv-rank-badge">#{escape(rank_str)}</div>'
+
+
 def _render_collection_card(game, key):
     with st.container(border=True):
+        badge_html = _get_rank_badge_html(game)
+
         if game["cover"]:
             cover_url = escape(str(game["cover"]), quote=True)
-            st.markdown(
-                f'<div class="pv-cover"><img src="{cover_url}" alt="Game cover" loading="lazy"></div>',
-                unsafe_allow_html=True,
-            )
+            cover_inner = f'<img src="{cover_url}" alt="Game cover" loading="lazy">'
         else:
-            st.markdown(
-                '<div class="pv-no-cover">🎮</div>',
-                unsafe_allow_html=True,
-            )
+            cover_inner = '<div class="pv-no-cover-inner">🎮</div>'
+
+        st.markdown(
+            f'<div class="pv-cover-wrap">{badge_html}{cover_inner}</div>',
+            unsafe_allow_html=True,
+        )
 
         safe_name = escape(str(game["name"]))
         st.markdown(
@@ -532,7 +681,7 @@ def show_game_collection(df):
     options = hash_index["options"]
 
     with st.container(border=True):
-        search_col, btn_col = st.columns([5.2, 1], vertical_alignment="bottom")
+        search_col, gacha_col = st.columns([4.4, 1.4], vertical_alignment="bottom")
 
         with search_col:
             search_input = st.text_input(
@@ -543,12 +692,12 @@ def show_game_collection(df):
                 key="gc_search_box",
             )
 
-        with btn_col:
-            apply_clicked = st.button(
-                "▼ Filter",
+        with gacha_col:
+            gacha_clicked = st.button(
+                "🎲 MYSTERY GACHA",
                 type="primary",
                 use_container_width=True,
-                key="gc_apply_filter",
+                key="gc_mystery_gacha",
             )
 
         f_col1, f_col2, f_col3 = st.columns(3, gap="medium")
@@ -575,9 +724,15 @@ def show_game_collection(df):
                 key="gc_year_select",
             )
 
+    if gacha_clicked:
+        random_idx = random.randint(0, len(all_games) - 1)
+        random_row = all_games.iloc[[random_idx]]
+        random_prepared = _prepare_game_data(random_row)
+        if random_prepared:
+            st.session_state.selected_game = random_prepared[0]
+
     filter_changed = (
-        apply_clicked
-        or search_input != st.session_state.gc_search_query
+        search_input != st.session_state.gc_search_query
         or selected_genre != st.session_state.gc_genre
         or selected_platform != st.session_state.gc_platform
         or selected_year != st.session_state.gc_year
