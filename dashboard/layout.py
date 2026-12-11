@@ -498,4 +498,101 @@ def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video g
 <stop offset="100%" stop-color="#080914" stop-opacity="1"/>
 </linearGradient>
 <linearGradient id="pvFadeTop" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0%" stop-color="#080914" stop-opacity="0
+<stop offset="0%" stop-color="#080914" stop-opacity="0.75"/>
+<stop offset="100%" stop-color="#080914" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="1440" height="45" fill="url(#pvFadeTop)"/>
+<rect x="300" y="95" width="6" height="6" fill="#FFFFFF"/>
+<rect x="297" y="98" width="12" height="2" fill="#FFFFFF"/>
+<rect x="302" y="92" width="2" height="12" fill="#FFFFFF"/>
+<rect x="1020" y="68" width="6" height="6" fill="#FFFFFF"/>
+<rect x="1017" y="71" width="12" height="2" fill="#FFFFFF"/>
+<rect x="1022" y="65" width="2" height="12" fill="#FFFFFF"/>
+<rect x="1140" y="110" width="4" height="4" fill="#FFD84D"/>
+<rect x="440" y="195" width="4" height="4" fill="#FFD84D"/>
+<g class="pv-cloud-drift" fill="#E5B8F4">
+<rect x="110" y="62" width="76" height="12"/>
+<rect x="126" y="52" width="44" height="12"/>
+<rect x="98" y="70" width="98" height="8" fill="#8C9EFF"/>
+</g>
+<g class="pv-cloud-drift" fill="#E5B8F4">
+<rect x="680" y="55" width="70" height="10"/>
+<rect x="696" y="47" width="38" height="10"/>
+<rect x="670" y="63" width="90" height="7" fill="#8C9EFF"/>
+</g>
+<g class="pv-cloud-drift" fill="#E5B8F4">
+<rect x="1230" y="72" width="88" height="12"/>
+<rect x="1248" y="60" width="50" height="14"/>
+<rect x="1218" y="82" width="112" height="8" fill="#8C9EFF"/>
+</g>
+<g>
+<rect x="165" y="225" width="22" height="135" fill="#2ECC71"/>
+<rect x="169" y="225" width="6" height="135" fill="#7BED9F"/>
+<rect x="137" y="250" width="28" height="16" fill="#2ECC71"/>
+<rect x="137" y="230" width="15" height="24" fill="#2ECC71"/>
+<rect x="187" y="264" width="26" height="16" fill="#2ECC71"/>
+<rect x="198" y="242" width="15" height="26" fill="#2ECC71"/>
+</g>
+<g>
+<rect x="1255" y="225" width="22" height="135" fill="#2ECC71"/>
+<rect x="1259" y="225" width="6" height="135" fill="#7BED9F"/>
+<rect x="1229" y="260" width="26" height="16" fill="#2ECC71"/>
+<rect x="1229" y="239" width="15" height="25" fill="#2ECC71"/>
+<rect x="1277" y="248" width="28" height="16" fill="#2ECC71"/>
+<rect x="1290" y="228" width="15" height="24" fill="#2ECC71"/>
+</g>
+<polygon points="265,358 300,320 342,320 374,358" fill="#6C7A9C"/>
+<polygon points="300,320 332,320 348,338 290,338" fill="#95A5C6"/>
+<polygon points="1065,358 1100,320 1142,320 1174,358" fill="#6C7A9C"/>
+<polygon points="1100,320 1132,320 1148,338 1090,338" fill="#95A5C6"/>
+<rect x="0" y="354" width="1440" height="14" fill="#2ED573"/>
+<rect x="0" y="368" width="1440" height="18" fill="#1E905A"/>
+<rect x="0" y="386" width="1440" height="74" fill="#112438"/>
+<rect x="0" y="270" width="1440" height="190" fill="url(#pvFadeBottom)"/>
+</svg>
+<div class="pv-arcade-content">
+<div class="pv-arcade-hud">
+<span class="pv-hud-hearts">♥ ♥ ♥</span>
+<span class="pv-hud-coins">🪙 x 3</span>
+</div>
+<div class="pv-arcade-title">PIXELVAULT</div>
+<div class="pv-arcade-subtitle">{subtitle}</div>
+</div>
+</div>
+"""
+    st.markdown(banner_html, unsafe_allow_html=True)
+
+    menu_items = [
+        ("overview", "OVERVIEW"),
+        ("game_collection", "GAME COLLECTION"),
+        ("sorting_searching", "SORTING & SEARCHING"),
+        ("tree_explorer", "TREE EXPLORER"),
+    ]
+
+    _, center_col, _ = st.columns([0.9, 2.2, 0.9])
+    with center_col:
+        for key, label in menu_items:
+            is_active = key == active_page
+            display_label = f"▶  {label}  ◀" if is_active else label
+            if st.button(
+                display_label,
+                key=f"banner_nav_{active_page}_{key}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
+                if not is_active and "pv_pages" in st.session_state:
+                    st.switch_page(st.session_state["pv_pages"][key])
+
+    st.markdown("<div style='height: 44px'></div>", unsafe_allow_html=True)
+
+
+def show_page_header(title, subtitle):
+    html = f"""
+<div class="pv-stat-card" style="margin-bottom: 18px;">
+<div class="pv-stat-label">PIXELVAULT / GAME DATA CENTER</div>
+<div class="pv-stat-value" style="font-size: 1.25rem;">{title}</div>
+<div class="pv-stat-description">{subtitle}</div>
+</div>
+"""
+    st.markdown(html, unsafe_allow_html=True)
