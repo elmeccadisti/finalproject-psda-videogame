@@ -1,4 +1,3 @@
-
 import streamlit as st
 
 from src.data_loader import load_data
@@ -79,6 +78,11 @@ pages = [
         default=True,
     ),
     st.Page(
+        game_collection_page,
+        title="Game Collection",
+        url_path="game-collection",
+    ),
+    st.Page(
         sorting_searching_page,
         title="Sorting & Searching",
         url_path="sorting-searching",
@@ -88,12 +92,14 @@ pages = [
         title="Tree Explorer",
         url_path="tree-explorer",
     ),
-    st.Page(
-        game_collection_page,
-        title="Game Collection",
-        url_path="game-collection",
-    ),
 ]
+
+st.session_state["pv_pages"] = {
+    "overview": pages[0],
+    "game_collection": pages[1],
+    "sorting_searching": pages[2],
+    "tree_explorer": pages[3],
+}
 
 nav = st.navigation(
     pages,
@@ -110,11 +116,10 @@ nav.run()
 st.markdown(
     f"""
     <div class="pv-footer">
-        ✦ PIXELVAULT ✦
-        <br>
-        {len(df):,} GAME RECORDS · VIDEO GAME SALES DATABASE
-        <br>
-        INSERT COIN TO EXPLORE
+        <div class="pv-footer-text">
+            PIXELVAULT | {len(df):,} game records dari Video Game Sales Dataset.
+        </div>
+        <div class="pv-footer-hearts">♥ ♥ ♥</div>
     </div>
     """,
     unsafe_allow_html=True,
