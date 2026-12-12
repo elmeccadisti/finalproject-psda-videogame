@@ -296,6 +296,7 @@ def show_tree_explorer(df):
     if st.session_state.explorer_previous_path != current_path:
         st.session_state.explorer_page = 1
         st.session_state.explorer_previous_path = current_path
+        st.session_state.selected_game = None
 
     # -----------------------------------------------------
     # PAGINATION CALCULATION
