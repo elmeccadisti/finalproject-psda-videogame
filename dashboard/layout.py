@@ -1,5 +1,5 @@
-
 import streamlit as st
+from dashboard.music_player import render_music_player
 
 
 def apply_retro_style():
@@ -54,6 +54,16 @@ def apply_retro_style():
 }
 
 /* =====================================
+   HILANGKAN SPACE KOSONG HEADER ATAS
+===================================== */
+
+header[data-testid="stHeader"],
+[data-testid="stTopNav"],
+[data-testid="stDecoration"] {
+    display: none !important;
+}
+
+/* =====================================
    MAIN BACKGROUND + MOVING PIXEL GRID
 ===================================== */
 
@@ -70,7 +80,6 @@ def apply_retro_style():
     overflow-x: hidden;
 }
 
-/* CRT Scanlines tipis di seluruh layar */
 .stApp::after {
     content: "";
     position: fixed;
@@ -95,7 +104,7 @@ def apply_retro_style():
 
 .block-container {
     max-width: 1320px;
-    padding-top: 0.5rem;
+    padding-top: 0 !important;
     padding-bottom: 2rem;
 }
 
@@ -127,58 +136,14 @@ p, li, label {
 }
 
 /* =====================================
-   TOP NAVIGATION (ARCADE TABS)
-===================================== */
-
-[data-testid="stTopNavLinkContainer"] {
-    flex: 0 1 auto !important;
-    min-width: 0 !important;
-    margin-right: 8px !important;
-}
-
-[data-testid="stTopNavLink"] {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: 38px !important;
-    padding: 6px 16px !important;
-    font-family: 'VT323', monospace !important;
-    font-size: 1.25rem !important;
-    line-height: 1.2 !important;
-    white-space: nowrap !important;
-    color: var(--pv-muted) !important;
-    background: #10142C !important;
-    border: 2px solid var(--pv-border) !important;
-    border-radius: 4px !important;
-    box-shadow: inset 0 2px 0 rgba(122, 149, 255, 0.25) !important;
-    text-decoration: none !important;
-    transition: all 0.15s ease !important;
-}
-
-[data-testid="stTopNavLink"]:hover {
-    color: var(--pv-white) !important;
-    background: #182047 !important;
-    border-color: var(--pv-blue-bright) !important;
-}
-
-[data-testid="stTopNavLink"][aria-current="page"] {
-    color: #14121D !important;
-    background: var(--pv-yellow) !important;
-    border: 2px solid #FFF0A6 !important;
-    font-weight: bold !important;
-    box-shadow:
-        0 3px 0 var(--pv-yellow-dark),
-        0 0 12px rgba(255, 216, 77, 0.35) !important;
-}
-
-/* =====================================
-   FULL-BLEED ARCADE HERO BANNER
+   FULL-BLEED ARCADE HERO BANNER (TOP: 0)
 ===================================== */
 
 .pv-arcade-hero-wrap {
     position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
+    margin-top: -78px;
     background: linear-gradient(
         180deg,
         #161952 0%,
@@ -188,35 +153,38 @@ p, li, label {
         #080914 100%
     );
     overflow: hidden;
-    padding: 20px 24px 235px 24px;
+    padding: 86px 24px 235px 24px;
     margin-bottom: -239px;
     text-align: center;
+    z-index: 1;
 }
 
-.pv-arcade-hud {
-    max-width: 1320px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 16px 12px 16px;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 0.78rem;
+.pv-hud-top-row {
+    position: relative;
+    z-index: 5;
+    padding-top: 12px;
 }
 
 .pv-hud-hearts {
     display: inline-block;
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 0.78rem;
     color: #FF4D79;
     letter-spacing: 4px;
     text-shadow: 2px 2px 0 #13163B;
     animation: pvPulse 1.8s ease-in-out infinite;
+    padding-top: 10px;
 }
 
 .pv-hud-coins {
     display: inline-block;
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 0.78rem;
     color: var(--pv-yellow);
     text-shadow: 2px 2px 0 #13163B;
     animation: pvFloat 2.2s ease-in-out infinite;
+    padding-top: 10px;
+    white-space: nowrap;
 }
 
 .pv-arcade-title {
@@ -228,7 +196,7 @@ p, li, label {
         4px 4px 0 #131845,
         -2px -2px 0 #2D3FA3,
         0 0 22px rgba(122, 149, 255, 0.45);
-    margin: 8px 0 10px 0;
+    margin: 4px 0 10px 0;
 }
 
 .pv-arcade-subtitle {
@@ -258,7 +226,7 @@ p, li, label {
 }
 
 /* Tombol pilihan menu bertumpuk di dalam banner */
-[data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button {
+div[class*="st-key-banner_nav_"] .stButton > button {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -272,13 +240,13 @@ p, li, label {
     transition: transform 0.14s ease, color 0.14s ease !important;
 }
 
-[data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button:hover {
+div[class*="st-key-banner_nav_"] .stButton > button:hover {
     background: rgba(12, 16, 44, 0.35) !important;
     color: #FFFFFF !important;
     transform: scale(1.04);
 }
 
-[data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button[kind="primary"] {
+div[class*="st-key-banner_nav_"] .stButton > button[kind="primary"] {
     font-size: 1.12rem !important;
     color: var(--pv-yellow) !important;
     text-shadow:
@@ -468,7 +436,7 @@ p, li, label {
     .pv-arcade-title {
         font-size: 1.4rem;
     }
-    [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type .stButton > button {
+    div[class*="st-key-banner_nav_"] .stButton > button {
         font-size: 0.85rem !important;
     }
     .pv-stat-card.primary .pv-stat-value {
@@ -488,6 +456,33 @@ def show_arcade_banner(
     active_page="overview",
     subtitle="Arsip penjualan video game dari 16.597 judul.",
 ):
+    # =====================================
+    # TOP HUD: HEARTS (LEFT) + BGM & COINS (RIGHT)
+    # =====================================
+    hud_left, _, hud_bgm, hud_coins = st.columns(
+        [1.2, 2.3, 2.3, 0.7],
+        vertical_alignment="center",
+    )
+
+    with hud_left:
+        st.markdown(
+            '<div class="pv-hud-top-row"><span class="pv-hud-hearts">♥ ♥ ♥</span></div>',
+            unsafe_allow_html=True,
+        )
+
+    with hud_bgm:
+        st.markdown('<div style="height: 8px;"></div>', unsafe_allow_html=True)
+        render_music_player()
+
+    with hud_coins:
+        st.markdown(
+            '<div class="pv-hud-top-row" style="text-align:right;"><span class="pv-hud-coins">🪙 x 3</span></div>',
+            unsafe_allow_html=True,
+        )
+
+    # =====================================
+    # FULL-BLEED PIXEL SCENERY & TITLE
+    # =====================================
     banner_html = f"""
 <div class="pv-arcade-hero-wrap">
 <svg class="pv-arcade-scenery" viewBox="0 0 1440 460" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -498,12 +493,7 @@ def show_arcade_banner(
 <stop offset="84%" stop-color="#080914" stop-opacity="0.72"/>
 <stop offset="100%" stop-color="#080914" stop-opacity="1"/>
 </linearGradient>
-<linearGradient id="pvFadeTop" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0%" stop-color="#080914" stop-opacity="0.75"/>
-<stop offset="100%" stop-color="#080914" stop-opacity="0"/>
-</linearGradient>
 </defs>
-<rect x="0" y="0" width="1440" height="45" fill="url(#pvFadeTop)"/>
 <rect x="300" y="95" width="6" height="6" fill="#FFFFFF"/>
 <rect x="297" y="98" width="12" height="2" fill="#FFFFFF"/>
 <rect x="302" y="92" width="2" height="12" fill="#FFFFFF"/>
@@ -513,19 +503,19 @@ def show_arcade_banner(
 <rect x="1140" y="110" width="4" height="4" fill="#FFD84D"/>
 <rect x="440" y="195" width="4" height="4" fill="#FFD84D"/>
 <g class="pv-cloud-drift" fill="#E5B8F4">
-<rect x="110" y="62" width="76" height="12"/>
-<rect x="126" y="52" width="44" height="12"/>
-<rect x="98" y="70" width="98" height="8" fill="#8C9EFF"/>
+<rect x="110" y="88" width="76" height="12"/>
+<rect x="126" y="78" width="44" height="12"/>
+<rect x="98" y="96" width="98" height="8" fill="#8C9EFF"/>
 </g>
 <g class="pv-cloud-drift" fill="#E5B8F4">
-<rect x="680" y="55" width="70" height="10"/>
-<rect x="696" y="47" width="38" height="10"/>
-<rect x="670" y="63" width="90" height="7" fill="#8C9EFF"/>
+<rect x="680" y="75" width="70" height="10"/>
+<rect x="696" y="67" width="38" height="10"/>
+<rect x="670" y="83" width="90" height="7" fill="#8C9EFF"/>
 </g>
 <g class="pv-cloud-drift" fill="#E5B8F4">
-<rect x="1230" y="72" width="88" height="12"/>
-<rect x="1248" y="60" width="50" height="14"/>
-<rect x="1218" y="82" width="112" height="8" fill="#8C9EFF"/>
+<rect x="1230" y="92" width="88" height="12"/>
+<rect x="1248" y="80" width="50" height="14"/>
+<rect x="1218" y="102" width="112" height="8" fill="#8C9EFF"/>
 </g>
 <g>
 <rect x="165" y="225" width="22" height="135" fill="#2ECC71"/>
@@ -553,10 +543,6 @@ def show_arcade_banner(
 <rect x="0" y="270" width="1440" height="190" fill="url(#pvFadeBottom)"/>
 </svg>
 <div class="pv-arcade-content">
-<div class="pv-arcade-hud">
-<span class="pv-hud-hearts">♥ ♥ ♥</span>
-<span class="pv-hud-coins">🪙 x 3</span>
-</div>
 <div class="pv-arcade-title">PIXELVAULT</div>
 <div class="pv-arcade-subtitle">{subtitle}</div>
 </div>
@@ -571,7 +557,7 @@ def show_arcade_banner(
     menu_items = [
         ("overview", "OVERVIEW"),
         ("game_collection", "GAME COLLECTION"),
-                ("tree_explorer", "GAME EXPLORER"),
+        ("tree_explorer", "GAME EXPLORER"),
     ]
 
     _, center_col, _ = st.columns([0.9, 2.2, 0.9])
