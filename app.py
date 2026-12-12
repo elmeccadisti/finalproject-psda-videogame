@@ -6,7 +6,9 @@ from dashboard.layout import apply_retro_style
 from dashboard.music_player import render_music_player
 from dashboard.game_collection import show_game_collection
 from dashboard.overview import show_overview
-from dashboard.tree_explorer import show_tree_explorer
+from dashboard.tree_explorer import (
+    show_tree_explorer as show_game_explorer,
+)
 
 
 # =====================================
@@ -55,8 +57,8 @@ def overview_page():
     show_overview(df)
 
 
-def tree_explorer_page():
-    show_tree_explorer(df)
+def game_explorer_page():
+    show_game_explorer(df)
 
 
 def game_collection_page():
@@ -74,13 +76,15 @@ pages = [
         url_path="overview",
         default=True,
     ),
+
     st.Page(
         game_collection_page,
         title="Game Collection",
         url_path="game-collection",
     ),
+
     st.Page(
-        tree_explorer_page,
+        game_explorer_page,
         title="Game Explorer",
         url_path="game-explorer",
     ),

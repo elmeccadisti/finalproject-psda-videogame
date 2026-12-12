@@ -1,3 +1,4 @@
+
 import streamlit as st
 
 
@@ -486,7 +487,10 @@ p, li, label {
     st.markdown(css, unsafe_allow_html=True)
 
 
-def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video game dari 16.597 judul."):
+def show_arcade_banner(
+    active_page="overview",
+    subtitle="Arsip penjualan video game dari 16.597 judul.",
+):
     banner_html = f"""
 <div class="pv-arcade-hero-wrap">
 <svg class="pv-arcade-scenery" viewBox="0 0 1440 460" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -563,28 +567,45 @@ def show_arcade_banner(active_page="overview", subtitle="Arsip penjualan video g
 """
     st.markdown(banner_html, unsafe_allow_html=True)
 
+    # =====================================
+    # BANNER NAVIGATION
+    # =====================================
+
     menu_items = [
         ("overview", "OVERVIEW"),
         ("game_collection", "GAME COLLECTION"),
         ("sorting_searching", "SORTING & SEARCHING"),
-        ("tree_explorer", "TREE EXPLORER"),
+        ("tree_explorer", "GAME EXPLORER"),
     ]
 
     _, center_col, _ = st.columns([0.9, 2.2, 0.9])
+
     with center_col:
         for key, label in menu_items:
             is_active = key == active_page
-            display_label = f"▶  {label}  ◀" if is_active else label
+            display_label = (
+                f"▶  {label}  ◀" if is_active else label
+            )
+
             if st.button(
                 display_label,
                 key=f"banner_nav_{active_page}_{key}",
                 type="primary" if is_active else "secondary",
                 use_container_width=True,
             ):
-                if not is_active and "pv_pages" in st.session_state:
-                    st.switch_page(st.session_state["pv_pages"][key])
+                if (
+                    not is_active
+                    and "pv_pages" in st.session_state
+                    and key in st.session_state["pv_pages"]
+                ):
+                    st.switch_page(
+                        st.session_state["pv_pages"][key]
+                    )
 
-    st.markdown("<div style='height: 44px'></div>", unsafe_allow_html=True)
+    st.markdown(
+        "<div style='height: 44px'></div>",
+        unsafe_allow_html=True,
+    )
 
 
 def show_page_header(title, subtitle):
