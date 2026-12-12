@@ -179,20 +179,17 @@ p, li, label {
     position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    border: none !important;
-    border-radius: 0 !important;
     background: linear-gradient(
         180deg,
-        #0D0F2B 0%,
-        #1F246B 25%,
-        #3544A8 58%,
-        #222E78 82%,
+        #161952 0%,
+        #2D3899 35%,
+        #445CC9 68%,
+        #273B94 86%,
         #080914 100%
     );
     overflow: hidden;
-    padding: 26px 24px 245px 24px;
-    margin-top: -0.5rem;
-    margin-bottom: -220px;
+    padding: 20px 24px 235px 24px;
+    margin-bottom: -255px; /* Naikkan menu ke atas sekitar 40px */
     text-align: center;
 }
 
@@ -602,7 +599,7 @@ def show_arcade_banner(
                     )
 
     st.markdown(
-        "<div style='height: 44px'></div>",
+        "<div style='height: 78px'></div>",
         unsafe_allow_html=True,
     )
 
