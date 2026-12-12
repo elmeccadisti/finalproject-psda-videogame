@@ -15,6 +15,7 @@ def render_music_player():
     """
 
     project_root = Path(__file__).resolve().parents[1]
+
     audio_path = (
         project_root
         / "assets"
@@ -59,9 +60,11 @@ def render_music_player():
           width: 100%;
           height: 100%;
           min-height: 100px;
+
           display: flex;
           justify-content: flex-end;
           align-items: center;
+
           padding: 8px 4px 12px;
         }}
 
@@ -155,6 +158,7 @@ def render_music_player():
         }}
 
         @media (max-width: 600px) {{
+
           .player-wrap {{
             justify-content: center;
           }}
@@ -196,6 +200,7 @@ def render_music_player():
         <div class="player">
 
           <div class="track">
+
             <div class="track-title">
               ♪ PIXELVAULT BGM
             </div>
@@ -203,6 +208,7 @@ def render_music_player():
             <div class="track-sub" id="status">
               RETRO ARCADE • PAUSED
             </div>
+
           </div>
 
           <button id="playButton" type="button">
@@ -210,7 +216,9 @@ def render_music_player():
           </button>
 
           <label class="volume" title="Volume">
+
             ♪
+
             <input
               id="volume"
               type="range"
@@ -219,15 +227,19 @@ def render_music_player():
               step="0.01"
               value="0.35"
             >
+
           </label>
 
           <label class="loop" title="Ulangi backsound">
+
             <input
               id="loop"
               type="checkbox"
               checked
             >
+
             LOOP
+
           </label>
 
         </div>
@@ -235,21 +247,37 @@ def render_music_player():
       </div>
 
       <audio id="bgm" preload="auto" loop>
+
         <source
           src="data:audio/wav;base64,{audio_base64}"
           type="audio/wav"
         >
+
       </audio>
 
       <script>
-        const audio = document.getElementById("bgm");
-        const playButton = document.getElementById("playButton");
-        const statusText = document.getElementById("status");
-        const volumeSlider = document.getElementById("volume");
-        const loopToggle = document.getElementById("loop");
 
-        // Memuat preferensi sebelumnya.
+        const audio = document.getElementById("bgm");
+
+        const playButton =
+          document.getElementById("playButton");
+
+        const statusText =
+          document.getElementById("status");
+
+        const volumeSlider =
+          document.getElementById("volume");
+
+        const loopToggle =
+          document.getElementById("loop");
+
+
+        // =================================
+        // LOAD SAVED PREFERENCES
+        // =================================
+
         try {{
+
           const savedVolume =
             sessionStorage.getItem("pv_bgm_volume");
 
@@ -263,62 +291,142 @@ def render_music_player():
           if (savedLoop !== null) {{
             loopToggle.checked = savedLoop === "true";
           }}
+
         }} catch (error) {{}}
 
+
         audio.volume = Number(volumeSlider.value);
+
         audio.loop = loopToggle.checked;
 
+
+        // =================================
+        // UPDATE PLAYER DISPLAY
+        // =================================
+
         function updatePlayer() {{
+
           if (audio.paused) {{
+
             playButton.textContent = "▶ PLAY";
-            statusText.textContent = "RETRO ARCADE • PAUSED";
+
+            statusText.textContent =
+              "RETRO ARCADE • PAUSED";
+
           }} else {{
+
             playButton.textContent = "Ⅱ PAUSE";
-            statusText.textContent = "RETRO ARCADE • PLAYING";
+
+            statusText.textContent =
+              "RETRO ARCADE • PLAYING";
+
           }}
+
         }}
 
-        playButton.addEventListener("click", async () => {{
-          if (audio.paused) {{
-            try {{
-              await audio.play();
-            }} catch (error) {{
-              statusText.textContent = "CLICK PLAY TO START";
+
+        // =================================
+        // PLAY / PAUSE
+        // =================================
+
+        playButton.addEventListener(
+          "click",
+          async () => {{
+
+            if (audio.paused) {{
+
+              try {{
+
+                await audio.play();
+
+              }} catch (error) {{
+
+                statusText.textContent =
+                  "CLICK PLAY TO START";
+
+              }}
+
+            }} else {{
+
+              audio.pause();
+
             }}
-          }} else {{
-            audio.pause();
+
+            updatePlayer();
+
           }}
+        );
 
-          updatePlayer();
-        }});
 
-        volumeSlider.addEventListener("input", () => {{
-          audio.volume = Number(volumeSlider.value);
+        // =================================
+        // VOLUME CONTROL
+        // =================================
 
-          try {{
-            sessionStorage.setItem(
-              "pv_bgm_volume",
-              volumeSlider.value
-            );
-          }} catch (error) {{}}
-        }});
+        volumeSlider.addEventListener(
+          "input",
+          () => {{
 
-        loopToggle.addEventListener("change", () => {{
-          audio.loop = loopToggle.checked;
+            audio.volume =
+              Number(volumeSlider.value);
 
-          try {{
-            sessionStorage.setItem(
-              "pv_bgm_loop",
-              String(loopToggle.checked)
-            );
-          }} catch (error) {{}}
-        }});
+            try {{
 
-        audio.addEventListener("play", updatePlayer);
-        audio.addEventListener("pause", updatePlayer);
-        audio.addEventListener("ended", updatePlayer);
+              sessionStorage.setItem(
+                "pv_bgm_volume",
+                volumeSlider.value
+              );
+
+            }} catch (error) {{}}
+
+          }}
+        );
+
+
+        // =================================
+        // LOOP CONTROL
+        // =================================
+
+        loopToggle.addEventListener(
+          "change",
+          () => {{
+
+            audio.loop = loopToggle.checked;
+
+            try {{
+
+              sessionStorage.setItem(
+                "pv_bgm_loop",
+                String(loopToggle.checked)
+              );
+
+            }} catch (error) {{}}
+
+          }}
+        );
+
+
+        // =================================
+        // AUDIO EVENTS
+        // =================================
+
+        audio.addEventListener(
+          "play",
+          updatePlayer
+        );
+
+        audio.addEventListener(
+          "pause",
+          updatePlayer
+        );
+
+        audio.addEventListener(
+          "ended",
+          updatePlayer
+        );
+
 
         updatePlayer();
+
       </script>
 
     </body>
@@ -327,6 +435,6 @@ def render_music_player():
 
     components.html(
         player_html,
-        height=105,
+        height=120,
         scrolling=False,
     )

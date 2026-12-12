@@ -103,7 +103,6 @@ st.session_state["pv_pages"] = {
     "tree_explorer": pages[3],
 }
 
-# Buat navigasi terlebih dahulu.
 nav = st.navigation(
     pages,
     position="top",
@@ -111,26 +110,13 @@ nav = st.navigation(
 
 
 # =====================================
-# GLOBAL MUSIC PLAYER
+# MUSIC PLAYER POSITION
 # =====================================
 
-# Pemutar dirender setelah navigasi dibuat.
-# Spacer memberikan jarak aman dari navbar.
-st.markdown(
-    """
-    <div style="height: 20px; width: 100%;"></div>
-    """,
-    unsafe_allow_html=True,
-)
-
-render_music_player()
-
-st.markdown(
-    """
-    <div style="height: 12px; width: 100%;"></div>
-    """,
-    unsafe_allow_html=True,
-)
+# Menyiapkan tempat pemutar musik.
+# Posisi container berada setelah navigasi
+# dan sebelum konten halaman.
+music_player_slot = st.container()
 
 
 # =====================================
@@ -138,6 +124,37 @@ st.markdown(
 # =====================================
 
 nav.run()
+
+
+# =====================================
+# GLOBAL MUSIC PLAYER
+# =====================================
+
+# Mengisi container yang sudah disiapkan.
+# Pemutar tetap berada di atas konten halaman.
+with music_player_slot:
+
+    st.markdown(
+        """
+        <div style="
+            height: 18px;
+            width: 100%;
+        "></div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    render_music_player()
+
+    st.markdown(
+        """
+        <div style="
+            height: 12px;
+            width: 100%;
+        "></div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 # =====================================
