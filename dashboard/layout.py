@@ -189,7 +189,7 @@ p, li, label {
     );
     overflow: hidden;
     padding: 20px 24px 235px 24px;
-    margin-bottom: -255px; /* Naikkan menu ke atas sekitar 40px */
+    margin-bottom: -239px;
     text-align: center;
 }
 
@@ -599,7 +599,7 @@ def show_arcade_banner(
                     )
 
     st.markdown(
-        "<div style='height: 78px'></div>",
+        "<div style='height: 62px'></div>",
         unsafe_allow_html=True,
     )
 
