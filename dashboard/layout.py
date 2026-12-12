@@ -163,7 +163,7 @@ p, li, label {
     );
     overflow: hidden;
     padding: 96px 24px 235px 24px;
-    margin-bottom: -239px;
+    margin-bottom: -258px;
     text-align: center;
     z-index: 0;
 }
@@ -474,7 +474,7 @@ def show_arcade_banner(
     # TOP HUD: HEARTS (LEFT) + BGM & COINS (RIGHT)
     # =====================================
     hud_left, _, hud_bgm, hud_coins = st.columns(
-        [1.0, 1.8, 3.0, 0.7],
+        [0.8, 2.7, 2.3, 0.7],
         vertical_alignment="center",
     )
 
@@ -598,7 +598,7 @@ def show_arcade_banner(
                     )
 
     st.markdown(
-        "<div style='height: 62px'></div>",
+        "<div style='height: 81px'></div>",
         unsafe_allow_html=True,
     )
 
