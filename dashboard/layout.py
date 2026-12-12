@@ -190,9 +190,9 @@ p, li, label {
         #080914 100%
     );
     overflow: hidden;
-    padding: 56px 24px 300px 24px;
+    padding: 26px 24px 245px 24px;
     margin-top: -0.5rem;
-    margin-bottom: -265px;
+    margin-bottom: -220px;
     text-align: center;
 }
 
@@ -602,7 +602,7 @@ def show_arcade_banner(
                     )
 
     st.markdown(
-        "<div style='height: 28px'></div>",
+        "<div style='height: 44px'></div>",
         unsafe_allow_html=True,
     )
 
