@@ -14,7 +14,7 @@ from dashboard.tree_explorer import (
 # =====================================
 
 st.set_page_config(
-    page_title="PixelVault | Video Game Sales",
+    page_title="GameVerse | Video Game Sales",
     page_icon="🎮",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -97,6 +97,7 @@ nav = st.navigation(
     position="hidden",
 )
 
+
 # =====================================
 # RUN SELECTED PAGE
 # =====================================
@@ -112,7 +113,7 @@ st.markdown(
     f"""
     <div class="pv-footer">
         <div class="pv-footer-text">
-            PIXELVAULT | {len(df):,} game records dari Video Game Sales Dataset.
+            GAMEVERSE | {len(df):,} game records dari Video Game Sales Dataset.
         </div>
         <div class="pv-footer-hearts">♥ ♥ ♥</div>
     </div>
