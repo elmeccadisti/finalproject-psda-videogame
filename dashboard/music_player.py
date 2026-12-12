@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import base64
 
@@ -8,7 +7,7 @@ import streamlit.components.v1 as components
 
 def render_music_player():
     """
-    Menampilkan pemutar backsound PIXELVAULT.
+    Menampilkan pemutar backsound GAMEVERSE.
 
     File audio:
         assets/pixelvault_8bit_backsound.wav
@@ -202,7 +201,7 @@ def render_music_player():
           <div class="track">
 
             <div class="track-title">
-              ♪ PIXELVAULT BGM
+              ♪ GAMEVERSE BGM
             </div>
 
             <div class="track-sub" id="status">
