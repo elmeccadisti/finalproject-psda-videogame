@@ -3,7 +3,7 @@ import time
 
 import streamlit as st
 
-from dashboard.layout import show_page_header
+from dashboard.layout import show_arcade_banner
 
 # Algoritma Sorting Orang 2
 from src.sorting_sales import benchmark_quick_sort_sales
@@ -28,6 +28,7 @@ from src.hashing_filter import (
     filter_with_hash_index,
 )
 
+
 @st.cache_data(show_spinner="Menyiapkan data berdasarkan nama...")
 def get_data_sorted_by_name(df):
     """
@@ -37,23 +38,23 @@ def get_data_sorted_by_name(df):
     """
     return merge_sort_name(df)
 
+
 @st.cache_data(show_spinner=False)
 def get_filter_hash_index(data):
     """Membangun dan men-cache hash index untuk filter Genre, Platform, Year."""
     return build_filter_hash_index(data)
 
+
 def show_sorting_searching(df):
 
     # ==========================================
-    # HEADER
+    # ARCADE BANNER
     # ==========================================
 
-    show_page_header(
-        "🔍 SORTING & SEARCHING",
-        "Explore, sort, and search the video game sales dataset."
+    show_arcade_banner(
+        active_page="sorting_searching",
+        subtitle=f"Arsip penjualan video game dari {len(df):,} judul.",
     )
-
-    st.markdown("---")
 
     # ==========================================
     # MENYIAPKAN SESSION STATE
@@ -334,7 +335,6 @@ def show_sorting_searching(df):
 
                     else:
 
-                        # Data harus diurutkan sebelum Binary Search.
                         sorted_df = get_data_sorted_by_name(df)
 
                         result = binary_search_exact(
@@ -378,7 +378,6 @@ def show_sorting_searching(df):
 
                     else:
 
-                        # Data harus diurutkan sebelum Binary Search.
                         sorted_df = get_data_sorted_by_name(df)
 
                         result = binary_search_prefix(
@@ -502,6 +501,7 @@ def show_sorting_searching(df):
     # ==========================================
     # FILTER DROPDOWN BEBAS (HASHING)
     # ==========================================
+
     f_col1, f_col2, f_col3 = st.columns(3)
 
     with f_col1:
@@ -546,7 +546,9 @@ def show_sorting_searching(df):
 
     if filtered_df.empty:
         st.info("Tidak ada game yang cocok dengan kombinasi filter yang dipilih.")
+
     else:
+
         col1, col2 = st.columns([1, 1])
 
         with col1:

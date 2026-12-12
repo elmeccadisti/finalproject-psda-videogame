@@ -1,6 +1,7 @@
+
 import streamlit as st
 
-from dashboard.layout import show_page_header
+from dashboard.layout import show_arcade_banner
 from src.game_tree import build_game_tree
 from src.sorting_sales import quick_sort_sales
 
@@ -26,50 +27,93 @@ def _pick(tree, label, path, key, disabled=False):
 
 
 def show_tree_explorer(df):
-    show_page_header(
-        "Tree Explorer",
-        "Cari game secara mengerucut: Genre → Platform → Publisher.",
+
+    # ==========================================
+    # ARCADE BANNER
+    # ==========================================
+
+    show_arcade_banner(
+        active_page="tree_explorer",
+        subtitle=f"Arsip penjualan video game dari {len(df):,} judul.",
     )
 
+    # ==========================================
+    # MEMBANGUN GAME TREE
+    # ==========================================
+
     tree = _get_tree(df)
+
+    # ==========================================
+    # FILTER HIERARKIS
+    # GENRE → PLATFORM → PUBLISHER
+    # ==========================================
+
     col_genre, col_platform, col_publisher = st.columns(3)
 
     with col_genre:
-        genre = _pick(tree, "Genre", (), key="tree_genre")
+        genre = _pick(
+            tree,
+            "Genre",
+            (),
+            key="tree_genre",
+        )
 
-    # Key memuat pilihan induk, jadi pilihan anak otomatis kosong lagi
-    # ketika induknya diganti.
+    # Key memuat pilihan induk, jadi pilihan anak
+    # otomatis kosong lagi ketika induknya diganti.
     with col_platform:
         platform = _pick(
-            tree, "Platform", (genre,),
+            tree,
+            "Platform",
+            (genre,),
             key=f"tree_platform_{genre}",
             disabled=genre is None,
         )
 
     with col_publisher:
         publisher = _pick(
-            tree, "Publisher", (genre, platform),
+            tree,
+            "Publisher",
+            (genre, platform),
             key=f"tree_publisher_{genre}_{platform}",
             disabled=platform is None,
         )
 
-    # Jalur yang sudah dipilih, dari root ke node terdalam
+    # ==========================================
+    # MENAMPILKAN JALUR TREE
+    # ==========================================
+
     path = []
+
     for value in (genre, platform, publisher):
         if value is None:
             break
+
         path.append(value)
 
-    st.markdown("**Jalur:** " + " → ".join(["Semua Game", *path]))
+    st.markdown(
+        "**Jalur:** " + " → ".join(["Semua Game", *path])
+    )
+
+    # ==========================================
+    # HASIL PENELUSURAN TREE
+    # ==========================================
 
     if not path:
-        st.info("Pilih Genre terlebih dahulu untuk mulai menelusuri tree.")
+        st.info(
+            "Pilih Genre terlebih dahulu untuk mulai menelusuri tree."
+        )
         return
 
-    result = quick_sort_sales(df.iloc[tree.collect_rows(*path)])
+    result = quick_sort_sales(
+        df.iloc[tree.collect_rows(*path)]
+    )
 
     st.write(
         f"Ditemukan **{len(result):,} game records**, "
         "diurutkan dari Global Sales tertinggi."
     )
-    st.dataframe(result, hide_index=True)
+
+    st.dataframe(
+        result,
+        hide_index=True,
+    )
