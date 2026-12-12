@@ -721,7 +721,7 @@ def show_top_100_collection(df):
     game_data = _prepare_game_data(top_10)
     _get_game_graph(all_games)
 
-        carousel_nonce = st.session_state.get("carousel_nonce", 0)
+    carousel_nonce = st.session_state.get("carousel_nonce", 0)
 
     selected_index = game_carousel(
         mode="carousel",
