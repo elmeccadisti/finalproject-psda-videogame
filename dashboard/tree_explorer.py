@@ -4,7 +4,6 @@ import streamlit as st
 from dashboard.layout import show_arcade_banner
 from dashboard.game_collection import (
     _apply_collection_style,
-    _prepare_game_data,
     _render_collection_card,
     _get_unique_games,
     _show_game_details,
@@ -14,7 +13,7 @@ from src.sorting_sales import quick_sort_sales
 
 
 # =========================================================
-# KONFIGURASI
+# CONFIGURATION
 # =========================================================
 
 ITEMS_PER_PAGE = 15
@@ -32,8 +31,8 @@ def _get_tree(df):
 
 def _pick(tree, label, path, key, disabled=False):
     """
-    Menampilkan dropdown berdasarkan anak node pada tree
-    yang sedang dipilih.
+    Menampilkan dropdown berdasarkan anak node
+    pada tree yang sedang dipilih.
     """
     options = [] if disabled else tree.options(*path)
 
@@ -51,13 +50,99 @@ def _pick(tree, label, path, key, disabled=False):
 
 
 # =========================================================
+# GAME DATA PREPARATION
+# =========================================================
+
+def _to_float(value):
+    """
+    Mengubah nilai menjadi float.
+    Nilai kosong atau tidak valid menjadi 0.
+    """
+    try:
+        if value is None:
+            return 0.0
+
+        return float(value)
+
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _format_sales(value):
+    """
+    Format angka penjualan dalam satuan juta.
+    """
+    try:
+        return f"{float(value):,.2f} M"
+
+    except (TypeError, ValueError):
+        return "-"
+
+
+def _prepare_explorer_game_data(data):
+    """
+    Menyiapkan data game langsung dari DataFrame.
+
+    Tidak menggunakan _prepare_game_data() atau
+    get_game_covers(), sehingga proses pengambilan
+    cover tidak mengganggu halaman Game Explorer.
+
+    Struktur dictionary disesuaikan dengan format
+    yang digunakan oleh _render_collection_card()
+    dan _show_game_details().
+    """
+    games = []
+
+    for _, row in data.iterrows():
+
+        year_raw = row.get("Year", "-")
+
+        try:
+            if year_raw is None:
+                year = "-"
+
+            elif str(year_raw).strip() == "":
+                year = "-"
+
+            else:
+                year = str(int(float(year_raw)))
+
+        except (TypeError, ValueError):
+            year = "-"
+
+        game = {
+            "name": str(row.get("Name", "Unknown")),
+            "cover": "",
+            "rank": str(row.get("Rank", "-")),
+            "platform": str(row.get("Platform", "-")),
+            "year": year,
+            "genre": str(row.get("Genre", "-")),
+            "publisher": str(row.get("Publisher", "-")),
+
+            "na_num": _to_float(row.get("NA_Sales")),
+            "eu_num": _to_float(row.get("EU_Sales")),
+            "jp_num": _to_float(row.get("JP_Sales")),
+            "other_num": _to_float(row.get("Other_Sales")),
+            "global_num": _to_float(row.get("Global_Sales")),
+
+            "na_sales": _format_sales(row.get("NA_Sales")),
+            "eu_sales": _format_sales(row.get("EU_Sales")),
+            "jp_sales": _format_sales(row.get("JP_Sales")),
+            "other_sales": _format_sales(row.get("Other_Sales")),
+            "global_sales": _format_sales(row.get("Global_Sales")),
+        }
+
+        games.append(game)
+
+    return games
+
+
+# =========================================================
 # PAGINATION
 # =========================================================
 
 def _show_pagination(total_items, total_pages):
-    """
-    Menampilkan tombol navigasi halaman.
-    """
+
     if total_pages <= 1:
         return
 
@@ -115,7 +200,8 @@ def show_tree_explorer(df):
     show_arcade_banner(
         active_page="tree_explorer",
         subtitle=(
-            f"Jelajahi koleksi dari {len(df):,} data penjualan video game."
+            f"Jelajahi koleksi dari {len(df):,} "
+            "data penjualan video game."
         ),
     )
 
@@ -159,7 +245,7 @@ def show_tree_explorer(df):
             tree,
             "Platform",
             (genre,),
-            key=f"tree_platform_{genre}",
+            key="tree_platform",
             disabled=genre is None,
         )
 
@@ -168,7 +254,7 @@ def show_tree_explorer(df):
             tree,
             "Publisher",
             (genre, platform),
-            key=f"tree_publisher_{genre}_{platform}",
+            key="tree_publisher",
             disabled=platform is None,
         )
 
@@ -204,6 +290,7 @@ def show_tree_explorer(df):
             ">
                 LOKASI PENELUSURAN
             </div>
+
             <div style="
                 color: #ffffff;
                 font-weight: bold;
@@ -227,7 +314,7 @@ def show_tree_explorer(df):
         return
 
     # -----------------------------------------------------
-    # GET RESULT
+    # GET RESULT FROM TREE
     # -----------------------------------------------------
 
     row_indices = tree.collect_rows(*path)
@@ -270,6 +357,7 @@ def show_tree_explorer(df):
             ">
                 {total_items:,} game ditemukan!
             </div>
+
             <div style="
                 color: #c5cbe3;
                 font-size: 0.9rem;
@@ -340,16 +428,17 @@ def show_tree_explorer(df):
         unsafe_allow_html=True,
     )
 
-    # _prepare_game_data mengembalikan satu list game.
-    # Setiap elemen sudah berisi informasi dan cover game.
-    games = _prepare_game_data(page_result)
+    # Menyiapkan dictionary game secara langsung.
+    # Tidak memanggil get_game_covers().
+    games = _prepare_explorer_game_data(page_result)
 
-    # Menampilkan kartu dalam grid.
+    # Menampilkan kartu game.
     for row_start in range(
         0,
         len(games),
         CARDS_PER_ROW,
     ):
+
         columns = st.columns(
             CARDS_PER_ROW,
             gap="small",
@@ -360,12 +449,13 @@ def show_tree_explorer(df):
         ]
 
         for col, game in zip(columns, row_games):
+
             with col:
                 _render_collection_card(
                     game,
                     key=(
                         f"explorer_{current_page}_"
-                        f"{row_start}_{game.get('name', 'game')}"
+                        f"{row_start}_{game['rank']}"
                     ),
                 )
 
@@ -392,6 +482,7 @@ def show_tree_explorer(df):
     selected_game = st.session_state.get("selected_game")
 
     if selected_game is not None:
+
         all_games = _get_unique_games(df)
 
         _show_game_details(
