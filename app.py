@@ -2,6 +2,7 @@ import streamlit as st
 
 from src.data_loader import load_data
 from dashboard.layout import apply_retro_style
+from dashboard.music_player import render_music_player
 from dashboard.game_collection import show_game_collection
 from dashboard.overview import show_overview
 from dashboard.sorting_searching import show_sorting_searching
@@ -20,6 +21,10 @@ st.set_page_config(
 )
 
 apply_retro_style()
+
+# Pemutar backsound global: diletakkan sebelum navigasi agar muncul
+# pada seluruh halaman aplikasi.
+render_music_player()
 
 
 # =====================================
