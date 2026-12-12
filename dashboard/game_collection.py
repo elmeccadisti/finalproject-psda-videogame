@@ -645,8 +645,20 @@ def _render_recommendations(game, all_games):
                 st.caption(f"{rec['platform']} · {rec['year']}")
 
 
+def _clear_selected_game():
+    st.session_state.selected_game = None
+    st.session_state.last_carousel_index = None
+    st.session_state.carousel_nonce = (
+        st.session_state.get("carousel_nonce", 0) + 1
+    )
+
+
 def _show_game_details(game, all_games):
-    @st.dialog("Game Details", width="small")
+    @st.dialog(
+        "Game Details",
+        width="small",
+        on_dismiss=_clear_selected_game,
+    )
     def show_dialog():
         current = st.session_state.get("selected_game") or game
 
@@ -654,11 +666,10 @@ def _show_game_details(game, all_games):
         _render_recommendations(current, all_games)
 
         if st.button("Close Details", use_container_width=True):
-            st.session_state.selected_game = None
+            _clear_selected_game()
             st.rerun()
 
     show_dialog()
-
 
 # =========================================================
 # SESSION STATE
@@ -710,19 +721,25 @@ def show_top_100_collection(df):
     game_data = _prepare_game_data(top_10)
     _get_game_graph(all_games)
 
+        carousel_nonce = st.session_state.get("carousel_nonce", 0)
+
     selected_index = game_carousel(
         mode="carousel",
         games=game_data,
         featured_games=[],
-        key="top_games_carousel",
+        key=f"top_games_carousel_{carousel_nonce}",
         default=None,
     )
+
+    last_idx = st.session_state.get("last_carousel_index")
 
     if (
         isinstance(selected_index, int)
         and not isinstance(selected_index, bool)
         and 0 <= selected_index < len(game_data)
+        and selected_index != last_idx
     ):
+        st.session_state.last_carousel_index = selected_index
         st.session_state.selected_game = game_data[selected_index]
 
     selected_game = st.session_state.get("selected_game")
@@ -1091,6 +1108,7 @@ def show_game_collection(df):
         st.session_state.gc_previous_sort_order = selected_sort_order
 
         st.session_state.collection_page = 1
+        st.session_state.selected_game = None
 
     # -----------------------------------------------------
     # HASH-BASED FILTERING
@@ -1220,6 +1238,7 @@ def show_game_collection(df):
 
         if new_page != current_page:
             st.session_state.collection_page = new_page
+            st.session_state.selected_game = None
             st.rerun()
 
     # -----------------------------------------------------
