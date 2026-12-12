@@ -602,7 +602,7 @@ def show_arcade_banner(
                     )
 
     st.markdown(
-        "<div style='height: 44px'></div>",
+        "<div style='height: 40px'></div>",
         unsafe_allow_html=True,
     )
 
