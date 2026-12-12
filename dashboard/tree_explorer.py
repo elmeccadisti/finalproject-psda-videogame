@@ -4,6 +4,7 @@ import streamlit as st
 from dashboard.layout import show_arcade_banner
 from dashboard.game_collection import (
     _apply_collection_style,
+    _prepare_game_data,
     _render_collection_card,
     _get_unique_games,
     _show_game_details,
@@ -47,94 +48,6 @@ def _pick(tree, label, path, key, disabled=False):
         disabled=disabled,
         key=key,
     )
-
-
-# =========================================================
-# GAME DATA PREPARATION
-# =========================================================
-
-def _to_float(value):
-    """
-    Mengubah nilai menjadi float.
-    Nilai kosong atau tidak valid menjadi 0.
-    """
-    try:
-        if value is None:
-            return 0.0
-
-        return float(value)
-
-    except (TypeError, ValueError):
-        return 0.0
-
-
-def _format_sales(value):
-    """
-    Format angka penjualan dalam satuan juta.
-    """
-    try:
-        return f"{float(value):,.2f} M"
-
-    except (TypeError, ValueError):
-        return "-"
-
-
-def _prepare_explorer_game_data(data):
-    """
-    Menyiapkan data game langsung dari DataFrame.
-
-    Tidak menggunakan _prepare_game_data() atau
-    get_game_covers(), sehingga proses pengambilan
-    cover tidak mengganggu halaman Game Explorer.
-
-    Struktur dictionary disesuaikan dengan format
-    yang digunakan oleh _render_collection_card()
-    dan _show_game_details().
-    """
-    games = []
-
-    for _, row in data.iterrows():
-
-        year_raw = row.get("Year", "-")
-
-        try:
-            if year_raw is None:
-                year = "-"
-
-            elif str(year_raw).strip() == "":
-                year = "-"
-
-            else:
-                year = str(int(float(year_raw)))
-
-        except (TypeError, ValueError):
-            year = "-"
-
-        game = {
-            "name": str(row.get("Name", "Unknown")),
-            "cover": "",
-            "rank": str(row.get("Rank", "-")),
-            "platform": str(row.get("Platform", "-")),
-            "year": year,
-            "genre": str(row.get("Genre", "-")),
-            "publisher": str(row.get("Publisher", "-")),
-
-            "na_num": _to_float(row.get("NA_Sales")),
-            "eu_num": _to_float(row.get("EU_Sales")),
-            "jp_num": _to_float(row.get("JP_Sales")),
-            "other_num": _to_float(row.get("Other_Sales")),
-            "global_num": _to_float(row.get("Global_Sales")),
-
-            "na_sales": _format_sales(row.get("NA_Sales")),
-            "eu_sales": _format_sales(row.get("EU_Sales")),
-            "jp_sales": _format_sales(row.get("JP_Sales")),
-            "other_sales": _format_sales(row.get("Other_Sales")),
-            "global_sales": _format_sales(row.get("Global_Sales")),
-        }
-
-        games.append(game)
-
-    return games
 
 
 # =========================================================
@@ -194,6 +107,19 @@ def _show_pagination(total_items, total_pages):
 def show_tree_explorer(df):
 
     # -----------------------------------------------------
+    # INITIALIZE STATE
+    # -----------------------------------------------------
+
+    if "explorer_page" not in st.session_state:
+        st.session_state.explorer_page = 1
+
+    if "explorer_previous_path" not in st.session_state:
+        st.session_state.explorer_previous_path = None
+
+    if "selected_game" not in st.session_state:
+        st.session_state.selected_game = None
+
+    # -----------------------------------------------------
     # HEADER
     # -----------------------------------------------------
 
@@ -206,9 +132,11 @@ def show_tree_explorer(df):
     )
 
     # -----------------------------------------------------
-    # STYLE
+    # COLLECTION STYLE
     # -----------------------------------------------------
 
+    # Gunakan CSS asli dari Game Collection.
+    # Jangan menuliskan ulang CSS di halaman ini.
     _apply_collection_style()
 
     # -----------------------------------------------------
@@ -270,9 +198,7 @@ def show_tree_explorer(df):
 
         path.append(value)
 
-    path_label = " → ".join(
-        ["Semua Game"] + path
-    )
+    path_label = " → ".join(["Semua Game"] + path)
 
     st.markdown(
         f"""
@@ -314,7 +240,7 @@ def show_tree_explorer(df):
         return
 
     # -----------------------------------------------------
-    # GET RESULT FROM TREE
+    # GET TREE RESULT
     # -----------------------------------------------------
 
     row_indices = tree.collect_rows(*path)
@@ -372,20 +298,18 @@ def show_tree_explorer(df):
     )
 
     # -----------------------------------------------------
-    # PAGINATION STATE
+    # RESET PAGINATION WHEN CATEGORY CHANGES
     # -----------------------------------------------------
-
-    if "explorer_page" not in st.session_state:
-        st.session_state.explorer_page = 1
 
     current_path = tuple(path)
 
-    if (
-        "explorer_previous_path" not in st.session_state
-        or st.session_state.explorer_previous_path != current_path
-    ):
+    if st.session_state.explorer_previous_path != current_path:
         st.session_state.explorer_page = 1
         st.session_state.explorer_previous_path = current_path
+
+    # -----------------------------------------------------
+    # PAGINATION CALCULATION
+    # -----------------------------------------------------
 
     total_pages = (
         total_items + ITEMS_PER_PAGE - 1
@@ -398,10 +322,7 @@ def show_tree_explorer(df):
 
     current_page = st.session_state.explorer_page
 
-    start_index = (
-        current_page - 1
-    ) * ITEMS_PER_PAGE
-
+    start_index = (current_page - 1) * ITEMS_PER_PAGE
     end_index = min(
         start_index + ITEMS_PER_PAGE,
         total_items,
@@ -428,11 +349,15 @@ def show_tree_explorer(df):
         unsafe_allow_html=True,
     )
 
-    # Menyiapkan dictionary game secara langsung.
-    # Tidak memanggil get_game_covers().
-    games = _prepare_explorer_game_data(page_result)
+    # PENTING:
+    # Fungsi ini mengembalikan SATU list dictionary game.
+    # Setiap dictionary sudah memiliki cover dan informasi game.
+    games = _prepare_game_data(page_result)
 
-    # Menampilkan kartu game.
+    # -----------------------------------------------------
+    # RENDER GAME GRID
+    # -----------------------------------------------------
+
     for row_start in range(
         0,
         len(games),
