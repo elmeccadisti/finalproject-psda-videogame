@@ -1,3 +1,4 @@
+
 import streamlit as st
 
 from src.data_loader import load_data
@@ -21,10 +22,6 @@ st.set_page_config(
 )
 
 apply_retro_style()
-
-# Pemutar backsound global: diletakkan sebelum navigasi agar muncul
-# pada seluruh halaman aplikasi.
-render_music_player()
 
 
 # =====================================
@@ -110,6 +107,20 @@ nav = st.navigation(
     pages,
     position="top",
 )
+
+
+# =====================================
+# GLOBAL MUSIC PLAYER
+# =====================================
+
+# Diletakkan setelah deklarasi navigasi agar pemutar
+# muncul di bawah area navigasi, bukan tertutup olehnya.
+render_music_player()
+
+
+# =====================================
+# RUN SELECTED PAGE
+# =====================================
 
 nav.run()
 
