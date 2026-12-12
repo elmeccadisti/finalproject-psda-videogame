@@ -59,8 +59,16 @@ def apply_retro_style():
 
 header[data-testid="stHeader"],
 [data-testid="stTopNav"],
-[data-testid="stDecoration"] {
+[data-testid="stDecoration"],
+[data-testid="stToolbar"] {
     display: none !important;
+}
+
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
 }
 
 /* =====================================
@@ -143,7 +151,8 @@ p, li, label {
     position: relative;
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    margin-top: -78px;
+    margin-right: calc(50% - 50vw);
+    margin-top: -92px;
     background: linear-gradient(
         180deg,
         #161952 0%,
@@ -153,16 +162,23 @@ p, li, label {
         #080914 100%
     );
     overflow: hidden;
-    padding: 86px 24px 235px 24px;
+    padding: 96px 24px 235px 24px;
     margin-bottom: -239px;
     text-align: center;
-    z-index: 1;
+    z-index: 0;
+}
+
+/* Pastikan baris HUD & Menu berada DI ATAS background banner */
+[data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:nth-of-type(1),
+[data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:nth-of-type(2) {
+    position: relative;
+    z-index: 10;
 }
 
 .pv-hud-top-row {
     position: relative;
-    z-index: 5;
-    padding-top: 12px;
+    z-index: 10;
+    padding-top: 14px;
 }
 
 .pv-hud-hearts {
@@ -173,7 +189,6 @@ p, li, label {
     letter-spacing: 4px;
     text-shadow: 2px 2px 0 #13163B;
     animation: pvPulse 1.8s ease-in-out infinite;
-    padding-top: 10px;
 }
 
 .pv-hud-coins {
@@ -183,7 +198,6 @@ p, li, label {
     color: var(--pv-yellow);
     text-shadow: 2px 2px 0 #13163B;
     animation: pvFloat 2.2s ease-in-out infinite;
-    padding-top: 10px;
     white-space: nowrap;
 }
 
@@ -235,7 +249,7 @@ div[class*="st-key-banner_nav_"] .stButton > button {
     letter-spacing: 2px !important;
     padding: 6px 12px !important;
     min-height: 38px !important;
-    color: rgba(240, 244, 255, 0.82) !important;
+    color: rgba(240, 244, 255, 0.85) !important;
     text-shadow: 2px 2px 0 #131845 !important;
     transition: transform 0.14s ease, color 0.14s ease !important;
 }
@@ -460,7 +474,7 @@ def show_arcade_banner(
     # TOP HUD: HEARTS (LEFT) + BGM & COINS (RIGHT)
     # =====================================
     hud_left, _, hud_bgm, hud_coins = st.columns(
-        [1.2, 2.3, 2.3, 0.7],
+        [1.0, 1.8, 3.0, 0.7],
         vertical_alignment="center",
     )
 
@@ -471,7 +485,6 @@ def show_arcade_banner(
         )
 
     with hud_bgm:
-        st.markdown('<div style="height: 8px;"></div>', unsafe_allow_html=True)
         render_music_player()
 
     with hud_coins:
