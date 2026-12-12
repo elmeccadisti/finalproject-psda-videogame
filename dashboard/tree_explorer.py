@@ -11,20 +11,28 @@ from src.game_tree import build_game_tree
 from src.sorting_sales import quick_sort_sales
 
 
-PAGE_SIZE = 15
+# =========================================================
+# KONFIGURASI
+# =========================================================
+
+ITEMS_PER_PAGE = 15
+CARDS_PER_ROW = 5
 
 
 # =========================================================
-# GAME TREE
+# TREE DATA
 # =========================================================
 
-@st.cache_resource(show_spinner="Menyusun tree game...")
+@st.cache_resource(show_spinner="Menyusun koleksi game...")
 def _get_tree(df):
     return build_game_tree(df)
 
 
 def _pick(tree, label, path, key, disabled=False):
-    """Dropdown yang pilihannya hanya berasal dari anak node saat ini."""
+    """
+    Menampilkan dropdown berdasarkan anak node pada tree
+    yang sedang dipilih.
+    """
     options = [] if disabled else tree.options(*path)
 
     return st.selectbox(
@@ -44,86 +52,99 @@ def _pick(tree, label, path, key, disabled=False):
 # PAGINATION
 # =========================================================
 
-def _render_explorer_pagination(current_page, total_pages):
+def _show_pagination(total_items, total_pages):
+    """
+    Menampilkan tombol navigasi halaman.
+    """
     if total_pages <= 1:
-        return current_page
+        return
+
+    current_page = st.session_state.explorer_page
 
     col_prev, col_info, col_next = st.columns(
-        [1, 2, 1],
-        vertical_alignment="center",
+        [1, 2, 1]
     )
-
-    new_page = current_page
 
     with col_prev:
         if st.button(
-            "‹ Sebelumnya",
+            "← Sebelumnya",
             disabled=current_page <= 1,
             use_container_width=True,
             key="explorer_prev",
         ):
-            new_page = current_page - 1
+            st.session_state.explorer_page -= 1
+            st.rerun()
 
     with col_info:
         st.markdown(
-            (
-                f"<div style='text-align:center; "
-                f"padding-top:8px; color:#9DA4C9;'>"
-                f"Page <b>{current_page}</b> of "
-                f"<b>{total_pages}</b></div>"
-            ),
+            f"""
+            <div style="
+                text-align:center;
+                padding:8px;
+                font-weight:bold;
+            ">
+                Halaman {current_page} dari {total_pages}
+                <br>
+                <small>{total_items:,} game ditemukan</small>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
 
     with col_next:
         if st.button(
-            "Berikutnya ›",
+            "Selanjutnya →",
             disabled=current_page >= total_pages,
             use_container_width=True,
             key="explorer_next",
         ):
-            new_page = current_page + 1
-
-    return new_page
+            st.session_state.explorer_page += 1
+            st.rerun()
 
 
 # =========================================================
-# MAIN GAME EXPLORER
+# GAME EXPLORER
 # =========================================================
 
 def show_tree_explorer(df):
 
-    _apply_collection_style()
-
-    # ==========================================
-    # ARCADE BANNER
-    # ==========================================
+    # -----------------------------------------------------
+    # HEADER
+    # -----------------------------------------------------
 
     show_arcade_banner(
         active_page="tree_explorer",
         subtitle=(
-            f"Explore your game universe from "
-            f"{len(df):,} game records."
+            f"Jelajahi koleksi dari {len(df):,} data penjualan video game."
         ),
     )
 
-    # ==========================================
-    # MEMBANGUN GAME TREE
-    # ==========================================
+    # -----------------------------------------------------
+    # STYLE
+    # -----------------------------------------------------
+
+    _apply_collection_style()
+
+    # -----------------------------------------------------
+    # BUILD TREE
+    # -----------------------------------------------------
 
     tree = _get_tree(df)
 
-    # ==========================================
-    # FILTER HIERARKIS
-    # GENRE → PLATFORM → PUBLISHER
-    # ==========================================
-
-    st.markdown("**🌳 EXPLORE GAME COLLECTION**")
-
-    col_genre, col_platform, col_publisher = st.columns(
-        3,
-        gap="medium",
+    st.markdown(
+        """
+        <div style="
+            margin: 18px 0 12px 0;
+            font-size: 1.05rem;
+            font-weight: bold;
+        ">
+            🧭 Jelajahi Berdasarkan Kategori
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
+
+    col_genre, col_platform, col_publisher = st.columns(3)
 
     with col_genre:
         genre = _pick(
@@ -151,9 +172,9 @@ def show_tree_explorer(df):
             disabled=platform is None,
         )
 
-    # ==========================================
-    # MENAMPILKAN JALUR TREE
-    # ==========================================
+    # -----------------------------------------------------
+    # SELECTED PATH
+    # -----------------------------------------------------
 
     path = []
 
@@ -163,130 +184,199 @@ def show_tree_explorer(df):
 
         path.append(value)
 
-    path_label = " → ".join(["All Games", *path])
+    path_label = " → ".join(
+        ["Semua Game"] + path
+    )
 
     st.markdown(
         f"""
         <div style="
-            background:#10142C;
-            border:1px solid #38499E;
-            border-left:4px solid #48E6E6;
-            border-radius:5px;
-            padding:10px 14px;
-            margin:12px 0 18px 0;
-            color:#F5F3FF;
-            font-family:'VT323', monospace;
-            font-size:20px;
+            background: rgba(15, 20, 45, 0.75);
+            border: 1px solid #6554c0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin: 14px 0 20px 0;
         ">
-            <span style="color:#48E6E6;">CURRENT PATH:</span>
-            {path_label}
+            <div style="
+                color: #9da9d8;
+                font-size: 0.8rem;
+                margin-bottom: 5px;
+            ">
+                LOKASI PENELUSURAN
+            </div>
+            <div style="
+                color: #ffffff;
+                font-weight: bold;
+            ">
+                {path_label}
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # ==========================================
-    # HASIL PENELUSURAN TREE
-    # ==========================================
+    # -----------------------------------------------------
+    # EMPTY SELECTION
+    # -----------------------------------------------------
 
     if not path:
         st.info(
-            "Pilih Genre terlebih dahulu untuk mulai "
-            "menjelajahi koleksi game."
+            "Silakan pilih genre terlebih dahulu "
+            "untuk mulai menjelajahi koleksi game."
+        )
+        return
+
+    # -----------------------------------------------------
+    # GET RESULT
+    # -----------------------------------------------------
+
+    row_indices = tree.collect_rows(*path)
+
+    if not row_indices:
+        st.warning(
+            "Tidak ada game yang ditemukan pada kategori ini."
         )
         return
 
     result = quick_sort_sales(
-        df.iloc[tree.collect_rows(*path)]
+        df.iloc[row_indices]
     ).reset_index(drop=True)
 
-    total_results = len(result)
+    total_items = len(result)
 
-    st.markdown("---")
-    st.markdown("**🎮 DISCOVERED GAMES**")
-
-    if total_results == 0:
-        st.info("Tidak ada game yang ditemukan pada kategori ini.")
+    if total_items == 0:
+        st.warning(
+            "Tidak ada game yang ditemukan pada kategori ini."
+        )
         return
 
-    st.caption(
-        f"Found {total_results:,} game records "
-        f"· Sorted by Global Sales (Highest to Lowest)"
-    )
-
-    # ==========================================
-    # RESET PAGE SAAT FILTER BERUBAH
-    # ==========================================
-
-    current_path = tuple(path)
-
-    if st.session_state.get("explorer_previous_path") != current_path:
-        st.session_state.explorer_previous_path = current_path
-        st.session_state.explorer_page = 1
-
-    # ==========================================
-    # PAGINATION
-    # ==========================================
-
-    total_pages = max(
-        1,
-        (total_results + PAGE_SIZE - 1) // PAGE_SIZE,
-    )
-
-    current_page = st.session_state.get("explorer_page", 1)
-    current_page = max(1, min(current_page, total_pages))
-
-    st.session_state.explorer_page = current_page
-
-    start = (current_page - 1) * PAGE_SIZE
-    end = min(start + PAGE_SIZE, total_results)
-
-    page_result = result.iloc[start:end]
-
-    # ==========================================
-    # MENYIAPKAN COVER GAME
-    # ==========================================
-
-    game_data = _prepare_game_data(page_result)
-
-    # ==========================================
-    # GAME COLLECTION GRID
-    # ==========================================
-
-    st.caption(
-        f"Showing {start + 1:,}–{end:,} "
-        f"of {total_results:,} games"
-    )
-
-    for row_start in range(0, len(game_data), 5):
-        row_games = game_data[row_start:row_start + 5]
-        columns = st.columns(5, gap="small")
-
-        for offset, (col, game) in enumerate(
-            zip(columns, row_games)
-        ):
-            game_index = start + row_start + offset
-
-            with col:
-                _render_collection_card(
-                    game,
-                    key=f"explorer_game_{current_page}_{game_index}",
-                )
-
-    # ==========================================
-    # PAGINATION CONTROLS
-    # ==========================================
+    # -----------------------------------------------------
+    # RESULT INFORMATION
+    # -----------------------------------------------------
 
     st.markdown(
-        "<div style='height:12px'></div>",
+        f"""
+        <div style="
+            margin: 12px 0 18px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(20, 35, 65, 0.65);
+            border-left: 4px solid #00d9ff;
+        ">
+            <div style="
+                font-size: 1.15rem;
+                font-weight: bold;
+                color: #00e5ff;
+            ">
+                {total_items:,} game ditemukan!
+            </div>
+            <div style="
+                color: #c5cbe3;
+                font-size: 0.9rem;
+                margin-top: 5px;
+            ">
+                Daftar game diurutkan berdasarkan total
+                penjualan global tertinggi.
+            </div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
-    new_page = _render_explorer_pagination(
-        current_page,
+    # -----------------------------------------------------
+    # PAGINATION STATE
+    # -----------------------------------------------------
+
+    if "explorer_page" not in st.session_state:
+        st.session_state.explorer_page = 1
+
+    current_path = tuple(path)
+
+    if (
+        "explorer_previous_path" not in st.session_state
+        or st.session_state.explorer_previous_path != current_path
+    ):
+        st.session_state.explorer_page = 1
+        st.session_state.explorer_previous_path = current_path
+
+    total_pages = (
+        total_items + ITEMS_PER_PAGE - 1
+    ) // ITEMS_PER_PAGE
+
+    st.session_state.explorer_page = min(
+        max(st.session_state.explorer_page, 1),
         total_pages,
     )
 
-    if new_page != current_page:
-        st.session_state.explorer_page = new_page
-        st.rerun()
+    current_page = st.session_state.explorer_page
+
+    start_index = (
+        current_page - 1
+    ) * ITEMS_PER_PAGE
+
+    end_index = min(
+        start_index + ITEMS_PER_PAGE,
+        total_items,
+    )
+
+    page_result = result.iloc[
+        start_index:end_index
+    ].copy()
+
+    # -----------------------------------------------------
+    # GAME CARDS
+    # -----------------------------------------------------
+
+    st.markdown(
+        """
+        <div style="
+            margin: 18px 0 12px 0;
+            font-size: 1.05rem;
+            font-weight: bold;
+        ">
+            🎮 Hasil Penelusuran Game
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Menyiapkan data dan cover untuk kartu game.
+    covers, games = _prepare_game_data(page_result)
+
+    # Menampilkan kartu dalam grid.
+    for row_start in range(
+        0,
+        len(games),
+        CARDS_PER_ROW,
+    ):
+        columns = st.columns(CARDS_PER_ROW)
+
+        row_games = games[
+            row_start:row_start + CARDS_PER_ROW
+        ]
+
+        for col, game in zip(columns, row_games):
+            with col:
+                _render_collection_card(
+                    game,
+                    key=(
+                        f"explorer_{current_page}_"
+                        f"{row_start}_{game.get('Name', 'game')}"
+                    ),
+                )
+
+    # -----------------------------------------------------
+    # PAGINATION
+    # -----------------------------------------------------
+
+    st.markdown("---")
+
+    _show_pagination(
+        total_items=total_items,
+        total_pages=total_pages,
+    )
+
+    st.caption(
+        f"Menampilkan game {start_index + 1:,}–{end_index:,} "
+        f"dari total {total_items:,} game."
+    )

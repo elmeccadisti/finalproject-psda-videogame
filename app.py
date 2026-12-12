@@ -81,16 +81,19 @@ pages = [
     ),
     st.Page(
         tree_explorer_page,
-        title="Tree Explorer",
-        url_path="tree-explorer",
+        title="Game Explorer",
+        url_path="game-explorer",
     ),
 ]
 
+
+# Menyimpan referensi halaman untuk navigasi internal.
 st.session_state["pv_pages"] = {
     "overview": pages[0],
     "game_collection": pages[1],
     "tree_explorer": pages[2],
 }
+
 
 nav = st.navigation(
     pages,
