@@ -954,18 +954,41 @@ def show_game_collection(df):
     options = hash_index["options"]
 
     # -----------------------------------------------------
-    # SEARCH: FULL WIDTH
+    # SEARCH AND MYSTERY GACHA: SAME ROW
     # -----------------------------------------------------
 
     st.markdown("**🔍 SEARCH GAME**")
 
-    search_input = st.text_input(
-        "Cari judul game",
-        value=st.session_state.gc_search_query,
-        placeholder="Ketik judul game yang ingin dicari...",
-        label_visibility="collapsed",
-        key="gc_search_box",
+    search_col, gacha_col = st.columns(
+        [4.4, 1.4],
+        gap="medium",
+        vertical_alignment="bottom",
     )
+
+    with search_col:
+        search_input = st.text_input(
+            "Cari judul game",
+            value=st.session_state.gc_search_query,
+            placeholder="Ketik judul game yang ingin dicari...",
+            label_visibility="collapsed",
+            key="gc_search_box",
+        )
+
+    with gacha_col:
+        gacha_clicked = st.button(
+            "🎲 MYSTERY GACHA",
+            type="primary",
+            use_container_width=True,
+            key="gc_mystery_gacha",
+        )
+
+    if gacha_clicked:
+        random_idx = random.randint(0, len(all_games) - 1)
+        random_row = all_games.iloc[[random_idx]]
+        random_prepared = _prepare_game_data(random_row)
+
+        if random_prepared:
+            st.session_state.selected_game = random_prepared[0]
 
     # -----------------------------------------------------
     # SORTING AND FILTER: SAME ROW
@@ -1032,28 +1055,6 @@ def show_game_collection(df):
                 options=["Semua Tahun"] + year_list,
                 key="gc_year_select",
             )
-
-    # -----------------------------------------------------
-    # MYSTERY GACHA
-    # -----------------------------------------------------
-
-    gacha_col, _ = st.columns([1, 4])
-
-    with gacha_col:
-        gacha_clicked = st.button(
-            "🎲 MYSTERY GACHA",
-            type="primary",
-            use_container_width=True,
-            key="gc_mystery_gacha",
-        )
-
-    if gacha_clicked:
-        random_idx = random.randint(0, len(all_games) - 1)
-        random_row = all_games.iloc[[random_idx]]
-        random_prepared = _prepare_game_data(random_row)
-
-        if random_prepared:
-            st.session_state.selected_game = random_prepared[0]
 
     # -----------------------------------------------------
     # RESET PAGINATION WHEN CONTROLS CHANGE
