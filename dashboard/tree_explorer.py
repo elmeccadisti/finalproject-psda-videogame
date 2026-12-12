@@ -6,6 +6,8 @@ from dashboard.game_collection import (
     _apply_collection_style,
     _prepare_game_data,
     _render_collection_card,
+    _get_unique_games,
+    _show_game_details,
 )
 from src.game_tree import build_game_tree
 from src.sorting_sales import quick_sort_sales
@@ -61,9 +63,7 @@ def _show_pagination(total_items, total_pages):
 
     current_page = st.session_state.explorer_page
 
-    col_prev, col_info, col_next = st.columns(
-        [1, 2, 1]
-    )
+    col_prev, col_info, col_next = st.columns([1, 2, 1])
 
     with col_prev:
         if st.button(
@@ -340,8 +340,9 @@ def show_tree_explorer(df):
         unsafe_allow_html=True,
     )
 
-    # Menyiapkan data dan cover untuk kartu game.
-    covers, games = _prepare_game_data(page_result)
+    # _prepare_game_data mengembalikan satu list game.
+    # Setiap elemen sudah berisi informasi dan cover game.
+    games = _prepare_game_data(page_result)
 
     # Menampilkan kartu dalam grid.
     for row_start in range(
@@ -349,7 +350,10 @@ def show_tree_explorer(df):
         len(games),
         CARDS_PER_ROW,
     ):
-        columns = st.columns(CARDS_PER_ROW)
+        columns = st.columns(
+            CARDS_PER_ROW,
+            gap="small",
+        )
 
         row_games = games[
             row_start:row_start + CARDS_PER_ROW
@@ -361,7 +365,7 @@ def show_tree_explorer(df):
                     game,
                     key=(
                         f"explorer_{current_page}_"
-                        f"{row_start}_{game.get('Name', 'game')}"
+                        f"{row_start}_{game.get('name', 'game')}"
                     ),
                 )
 
@@ -380,3 +384,17 @@ def show_tree_explorer(df):
         f"Menampilkan game {start_index + 1:,}–{end_index:,} "
         f"dari total {total_items:,} game."
     )
+
+    # -----------------------------------------------------
+    # GAME DETAILS
+    # -----------------------------------------------------
+
+    selected_game = st.session_state.get("selected_game")
+
+    if selected_game is not None:
+        all_games = _get_unique_games(df)
+
+        _show_game_details(
+            selected_game,
+            all_games,
+        )
