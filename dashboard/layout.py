@@ -574,8 +574,7 @@ def show_arcade_banner(
     menu_items = [
         ("overview", "OVERVIEW"),
         ("game_collection", "GAME COLLECTION"),
-        ("sorting_searching", "SORTING & SEARCHING"),
-        ("tree_explorer", "GAME EXPLORER"),
+                ("tree_explorer", "GAME EXPLORER"),
     ]
 
     _, center_col, _ = st.columns([0.9, 2.2, 0.9])
