@@ -69,7 +69,7 @@ def game_collection_page():
 
 
 # =====================================
-# STREAMLIT TOP NAVIGATION
+# PAGE NAVIGATION
 # =====================================
 
 pages = [
@@ -103,6 +103,7 @@ st.session_state["pv_pages"] = {
     "tree_explorer": pages[3],
 }
 
+# Buat navigasi terlebih dahulu.
 nav = st.navigation(
     pages,
     position="top",
@@ -113,9 +114,23 @@ nav = st.navigation(
 # GLOBAL MUSIC PLAYER
 # =====================================
 
-# Diletakkan setelah deklarasi navigasi agar pemutar
-# muncul di bawah area navigasi, bukan tertutup olehnya.
+# Pemutar dirender setelah navigasi dibuat.
+# Spacer memberikan jarak aman dari navbar.
+st.markdown(
+    """
+    <div style="height: 20px; width: 100%;"></div>
+    """,
+    unsafe_allow_html=True,
+)
+
 render_music_player()
+
+st.markdown(
+    """
+    <div style="height: 12px; width: 100%;"></div>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # =====================================
