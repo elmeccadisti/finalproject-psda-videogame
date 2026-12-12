@@ -556,7 +556,7 @@ def show_arcade_banner(
 <rect x="0" y="270" width="1440" height="190" fill="url(#pvFadeBottom)"/>
 </svg>
 <div class="pv-arcade-content">
-<div class="pv-arcade-title">PIXELVAULT</div>
+<div class="pv-arcade-title">GAMEVERSE</div>
 <div class="pv-arcade-subtitle">{subtitle}</div>
 </div>
 </div>
@@ -606,7 +606,7 @@ def show_arcade_banner(
 def show_page_header(title, subtitle):
     html = f"""
 <div class="pv-stat-card" style="margin-bottom: 18px;">
-<div class="pv-stat-label">PIXELVAULT / GAME DATA CENTER</div>
+<div class="pv-stat-label">GAMEVERSE / GAME DATA CENTER</div>
 <div class="pv-stat-value" style="font-size: 1.25rem;">{title}</div>
 <div class="pv-stat-description">{subtitle}</div>
 </div>
