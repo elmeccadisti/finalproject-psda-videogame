@@ -1,9 +1,7 @@
-
 import streamlit as st
 
 from src.data_loader import load_data
 from dashboard.layout import apply_retro_style
-from dashboard.music_player import render_music_player
 from dashboard.game_collection import show_game_collection
 from dashboard.overview import show_overview
 from dashboard.tree_explorer import (
@@ -76,13 +74,11 @@ pages = [
         url_path="overview",
         default=True,
     ),
-
     st.Page(
         game_collection_page,
         title="Game Collection",
         url_path="game-collection",
     ),
-
     st.Page(
         game_explorer_page,
         title="Game Explorer",
@@ -90,62 +86,22 @@ pages = [
     ),
 ]
 
-
-# Menyimpan referensi halaman untuk navigasi internal.
 st.session_state["pv_pages"] = {
     "overview": pages[0],
     "game_collection": pages[1],
     "tree_explorer": pages[2],
 }
 
-
 nav = st.navigation(
     pages,
-    position="top",
+    position="hidden",
 )
-
-
-# =====================================
-# MUSIC PLAYER POSITION
-# =====================================
-
-music_player_slot = st.container()
-
 
 # =====================================
 # RUN SELECTED PAGE
 # =====================================
 
 nav.run()
-
-
-# =====================================
-# GLOBAL MUSIC PLAYER
-# =====================================
-
-with music_player_slot:
-
-    st.markdown(
-        """
-        <div style="
-            height: 18px;
-            width: 100%;
-        "></div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    render_music_player()
-
-    st.markdown(
-        """
-        <div style="
-            height: 12px;
-            width: 100%;
-        "></div>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 # =====================================
