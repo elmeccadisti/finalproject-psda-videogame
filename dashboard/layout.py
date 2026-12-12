@@ -593,8 +593,8 @@ def show_arcade_banner(
                     and "pv_pages" in st.session_state
                     and key in st.session_state["pv_pages"]
                 ):
+                    st.session_state["selected_game"] = None
                     st.switch_page(
-                        st.session_state["selected_game"] = None
                         st.session_state["pv_pages"][key]
                     )
 
