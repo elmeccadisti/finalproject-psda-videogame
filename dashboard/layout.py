@@ -192,7 +192,7 @@ p, li, label {
     overflow: hidden;
     padding: 56px 24px 300px 24px;
     margin-top: -0.5rem;
-    margin-bottom: -245px;
+    margin-bottom: -255px;
     text-align: center;
 }
 
