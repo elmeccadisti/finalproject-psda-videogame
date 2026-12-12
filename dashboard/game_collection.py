@@ -1,4 +1,3 @@
-
 import random
 from pathlib import Path
 from html import escape
@@ -261,6 +260,12 @@ def _get_unique_games(df):
 
 
 @st.cache_data(show_spinner=False)
+def _get_all_records(df):
+    # Semua data tanpa membuang judul yang sama di platform berbeda.
+    return quick_sort_sales(df).reset_index(drop=True)
+
+
+@st.cache_data(show_spinner=False)
 def _get_collection_hash_index(games):
     return build_filter_hash_index(games)
 
@@ -477,11 +482,12 @@ def _get_recommendations(game, all_games):
     if not names:
         return []
 
+    # Satu kartu per judul: ambil versi dengan penjualan tertinggi.
     rows = {
         row["Name"]: row
-        for row in all_games[
-            all_games["Name"].isin(names)
-        ].to_dict("records")
+        for row in all_games[all_games["Name"].isin(names)]
+        .drop_duplicates(subset="Name", keep="first")
+        .to_dict("records")
     }
 
     cover_map = get_game_covers(names)
@@ -935,7 +941,7 @@ def show_game_collection(df):
     _apply_collection_style()
     _initialize_game_state()
 
-    all_games = _get_unique_games(df)
+    all_games = _get_all_records(df)
     total_records = len(df)
 
     show_arcade_banner(
