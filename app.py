@@ -6,7 +6,6 @@ from dashboard.layout import apply_retro_style
 from dashboard.music_player import render_music_player
 from dashboard.game_collection import show_game_collection
 from dashboard.overview import show_overview
-from dashboard.sorting_searching import show_sorting_searching
 from dashboard.tree_explorer import show_tree_explorer
 
 
@@ -56,10 +55,6 @@ def overview_page():
     show_overview(df)
 
 
-def sorting_searching_page():
-    show_sorting_searching(df)
-
-
 def tree_explorer_page():
     show_tree_explorer(df)
 
@@ -85,11 +80,6 @@ pages = [
         url_path="game-collection",
     ),
     st.Page(
-        sorting_searching_page,
-        title="Sorting & Searching",
-        url_path="sorting-searching",
-    ),
-    st.Page(
         tree_explorer_page,
         title="Tree Explorer",
         url_path="tree-explorer",
@@ -99,8 +89,7 @@ pages = [
 st.session_state["pv_pages"] = {
     "overview": pages[0],
     "game_collection": pages[1],
-    "sorting_searching": pages[2],
-    "tree_explorer": pages[3],
+    "tree_explorer": pages[2],
 }
 
 nav = st.navigation(
@@ -113,9 +102,6 @@ nav = st.navigation(
 # MUSIC PLAYER POSITION
 # =====================================
 
-# Menyiapkan tempat pemutar musik.
-# Posisi container berada setelah navigasi
-# dan sebelum konten halaman.
 music_player_slot = st.container()
 
 
@@ -130,8 +116,6 @@ nav.run()
 # GLOBAL MUSIC PLAYER
 # =====================================
 
-# Mengisi container yang sudah disiapkan.
-# Pemutar tetap berada di atas konten halaman.
 with music_player_slot:
 
     st.markdown(
