@@ -1,4 +1,5 @@
 
+import html
 import streamlit as st
 
 from dashboard.layout import show_arcade_banner
@@ -74,20 +75,17 @@ def _show_pagination(total_items, total_pages):
             st.rerun()
 
     with col_info:
-        st.markdown(
-            f"""
+        st.html(f"""
             <div style="
-                text-align:center;
-                padding:8px;
-                font-weight:bold;
+                text-align: center;
+                padding: 8px;
+                font-weight: bold;
             ">
                 Halaman {current_page} dari {total_pages}
                 <br>
                 <small>{total_items:,} game ditemukan</small>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        """)
 
     with col_next:
         if st.button(
@@ -135,8 +133,6 @@ def show_tree_explorer(df):
     # COLLECTION STYLE
     # -----------------------------------------------------
 
-    # Gunakan CSS asli dari Game Collection.
-    # Jangan menuliskan ulang CSS di halaman ini.
     _apply_collection_style()
 
     # -----------------------------------------------------
@@ -145,8 +141,7 @@ def show_tree_explorer(df):
 
     tree = _get_tree(df)
 
-    st.markdown(
-        """
+    st.html("""
         <div style="
             margin: 18px 0 12px 0;
             font-size: 1.05rem;
@@ -154,9 +149,7 @@ def show_tree_explorer(df):
         ">
             🧭 Jelajahi Berdasarkan Kategori
         </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    """)
 
     col_genre, col_platform, col_publisher = st.columns(3)
 
@@ -200,8 +193,10 @@ def show_tree_explorer(df):
 
     path_label = " → ".join(["Semua Game"] + path)
 
-    st.markdown(
-        f"""
+    # Escape teks dari dataset sebelum dimasukkan ke HTML.
+    safe_path_label = html.escape(path_label)
+
+    st.html(f"""
         <div style="
             background: rgba(15, 20, 45, 0.75);
             border: 1px solid #6554c0;
@@ -221,12 +216,10 @@ def show_tree_explorer(df):
                 color: #ffffff;
                 font-weight: bold;
             ">
-                {path_label}
+                {safe_path_label}
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    """)
 
     # -----------------------------------------------------
     # EMPTY SELECTION
@@ -267,8 +260,7 @@ def show_tree_explorer(df):
     # RESULT INFORMATION
     # -----------------------------------------------------
 
-    st.markdown(
-        f"""
+    st.html(f"""
         <div style="
             margin: 12px 0 18px 0;
             padding: 15px;
@@ -293,9 +285,7 @@ def show_tree_explorer(df):
                 penjualan global tertinggi.
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    """)
 
     # -----------------------------------------------------
     # RESET PAGINATION WHEN CATEGORY CHANGES
@@ -336,8 +326,7 @@ def show_tree_explorer(df):
     # GAME CARDS
     # -----------------------------------------------------
 
-    st.markdown(
-        """
+    st.html("""
         <div style="
             margin: 18px 0 12px 0;
             font-size: 1.05rem;
@@ -345,13 +334,10 @@ def show_tree_explorer(df):
         ">
             🎮 Hasil Penelusuran Game
         </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    """)
 
-    # PENTING:
-    # Fungsi ini mengembalikan SATU list dictionary game.
-    # Setiap dictionary sudah memiliki cover dan informasi game.
+    # Fungsi mengembalikan satu list dictionary game
+    # yang sudah dilengkapi cover dan informasi game.
     games = _prepare_game_data(page_result)
 
     # -----------------------------------------------------
